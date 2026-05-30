@@ -119,7 +119,7 @@ Code Mode executes in a process-level V8 isolate with defense-in-depth protectio
 | **Proxy nullified**           | `Proxy` constructor replaced to block Proxy-based escape vectors                       |
 | **Blocked globals**           | `require`, `process`, `global`, `globalThis`, `module`, `exports` strictly undefined   |
 | **Blocked timers**            | `setTimeout`, `setInterval`, `setImmediate` — no async scheduling                      |
-| **Static pattern analysis**   | 20 regex rules reject dangerous patterns (`import()`, `__proto__`, `constructor.constructor`, etc.) |
+| **Static pattern analysis**   | 29 regex rules reject dangerous patterns (`import()`, `__proto__`, `constructor.constructor`, etc.) |
 | **Unicode escape blocking**   | `\u` and `\x` escape sequences blocked to prevent obfuscation                          |
 | **Comment stripping**         | Code comments stripped before validation to prevent evasion                             |
 | **RPC allowlist**             | Only authorized API methods are bridgeable through the MessagePort                     |
