@@ -1,1 +1,141 @@
-Welcome to the db-mcp wiki!
+# SQLite MCP Server Wiki
+
+_Status: Production/Stable_
+
+[![GitHub](https://img.shields.io/badge/GitHub-neverinfamous/db--mcp-blue?logo=github)](https://github.com/neverinfamous/db-mcp)
+![GitHub Release](https://img.shields.io/github/v/release/neverinfamous/db-mcp)
+[![npm](https://img.shields.io/npm/v/db-mcp)](https://www.npmjs.com/package/db-mcp)
+[![Docker Pulls](https://img.shields.io/docker/pulls/writenotenow/db-mcp)](https://hub.docker.com/r/writenotenow/db-mcp)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+![Status](https://img.shields.io/badge/status-Production%2FStable-brightgreen)
+
+---
+
+> 🤖 **Can't find what you're looking for?** Try our [**AI-Powered Wiki Search**](https://search.adamic.tech) — Ask questions in natural language and get instant answers with source attribution.
+
+---
+
+## 🔍 Overview
+
+The **db-mcp SQLite MCP Server** enables AI assistants (AntiGravity, Claude, Cursor, etc.) to interact with SQLite databases through the Model Context Protocol. It features 170+ specialized tools, dual SQLite backends (WASM and Native), Code Mode for token efficiency, deterministic error handling, dual HTTP transport (Streamable HTTP + legacy SSE), OAuth 2.1 authentication, flexible tool filtering, audit logging with DDL backup snapshots, and support for SQLite extensions including FTS5, SpatiaLite, and CSV virtual tables.
+
+---
+
+## 📋 Wiki Navigation
+
+### 🚀 Getting Started
+
+- **[Quick Start](Quick-Start)** — Installation, configuration, and first queries
+- **[HTTP Transport](HTTP-Transport)** — Streamable HTTP and legacy SSE endpoints for remote access
+- **[Tool Filtering](Tool-Filtering)** — Stay within AI IDE tool limits with shortcuts and group filters
+- **[Code Mode](Code-Mode)** — 70–90% token reduction via sandboxed JavaScript execution
+- **[Tool Reference](Tool-Reference)** — Complete reference of all tools organized by group
+
+### 🔌 SQLite
+
+- **[Extensions](SQLite-Extensions)** — Built-in and loadable SQLite extensions (FTS5, SpatiaLite, CSV)
+
+### 🤖 AI Integration
+
+- **[Resources & Prompts](Resources-and-Prompts)** — MCP resources and AI-powered prompts
+
+### 🔐 Enterprise Features
+
+- **[OAuth & Security](OAuth-and-Security)** — OAuth 2.1, scopes, supply chain security
+- **[Audit Trail](Audit-Trail)** — JSONL audit logging and pre-mutation DDL snapshots
+- **[Troubleshooting](Troubleshooting)** — Common issues and solutions
+
+---
+
+## 🎯 What Sets Us Apart
+
+| Feature                          | Description                                                                                                                                                                                                                        |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Code Mode (V8 Isolate)**       | **Massive Token Savings:** Execute complex, multi-step operations inside a secure V8 isolate with process-level isolation and hard timeouts. Stop burning tokens on back-and-forth tool calls — reduce AI overhead by 70–90%.       |
+| **Deterministic Error Handling** | No more cryptic SQLite error codes. Every tool returns structured `{success, error, code, category, suggestion, recoverable}` responses with actionable remediation so agents recover without guessing.                            |
+| **170+ Token-Optimized Tools**   | The most comprehensive SQLite MCP server available. Every response includes `_meta.tokenEstimate` and tools support `compact`, `nodesOnly`, `maxOutliers` parameters — letting agents control payload size.                        |
+| **Dual SQLite Backends**         | WASM (sql.js) for zero-compilation portability, Native (better-sqlite3) for full features including transactions, window functions, and SpatiaLite GIS.                                                                            |
+| **OAuth 2.1 + Granular Control** | Enterprise-ready security with RFC 9728/8414 compliance, granular scopes (`full`, `read`, `write`, `admin`), and Keycloak integration.                                                                                            |
+| **Audit Trails & DDL Snapshots** | Track what AI is doing with JSONL logs, automatically snapshot schemas before destructive operations, and review diffs before restoring.                                                                                           |
+| **Resources & Prompts**          | Agents automatically read real-time schema, health, and configuration metadata. Built-in prompt workflows guide schema exploration, query building, optimization, and migration.                                                   |
+| **Smart Tool Filtering**         | 10 tool groups + 7 shortcuts let you stay within IDE limits while exposing exactly what you need. Code Mode provides access to all tools through a single endpoint.                                                                |
+| **Enterprise Infrastructure**    | SQL injection protection, sandboxed code execution, CORS deny-all default, fail-closed scope enforcement, 7 security headers, rate limiting, slowloris timeouts, non-root Docker, and build provenance.                           |
+
+### Backend Options
+
+| Feature              | WASM (sql.js)                | Native (better-sqlite3)         |
+| -------------------- | ---------------------------- | ------------------------------- |
+| **Transactions**     | ❌                           | ✅ 8 tools                      |
+| **Window Functions** | ❌                           | ✅ 6 tools                      |
+| **SpatiaLite GIS**   | ❌                           | ✅ 7 tools                      |
+| **FTS5**             | ❌                           | ✅ 5 tools                      |
+| **Cross-platform**   | ✅ Pure JavaScript            | Compiled natively               |
+| **Performance**      | ⚠️ Synchronous (blocks loop) | 🚀 High-performance, concurrent |
+
+> **Backend Choice:** Use `--sqlite-native` for full features (transactions, window functions, SpatiaLite). Use `--sqlite` for WASM mode (zero native dependencies, cross-platform). See [Quick Start](Quick-Start) for configuration.
+
+### Tool Groups
+
+| Group           | WASM | Native | Description                                |
+| --------------- | ---- | ------ | ------------------------------------------ |
+| `codemode`      | 1    | 1      | Code Mode (sandboxed code execution) 🧠    |
+| `core`          | 21   | 21     | Basic CRUD, schema, tables                 |
+| `json`          | 25   | 25     | JSON/JSONB operations, analysis            |
+| `text`          | 14   | 19     | Text processing + FTS5 + advanced search   |
+| `stats`         | 17   | 23     | Descriptive, inference, window functions   |
+| `vector`        | 11   | 11     | Vector storage, similarity search          |
+| `admin`         | 31   | 32     | DB maintenance, backup, virtual tables     |
+| `transactions`  | 0    | 8      | Commit, rollback, savepoints (Native only) |
+| `geo`           | 4    | 11     | Geospatial + SpatiaLite (Native only)      |
+| `introspection` | 10   | 10     | Schema mapping, FK graph, analysis         |
+| `migration`     | 6    | 6      | Schema migration tracking (opt-in)         |
+
+> +4 built-in tools (`server_info`, `server_health`, `list_adapters`, `sqlite_execute_code`) are injected into every group. See [Tool Reference](Tool-Reference) for the complete inventory.
+
+---
+
+## 🎛️ Quick Start: Tool Filtering
+
+AI IDEs have tool limits. Use Code Mode to bypass limits entirely:
+
+```bash
+# Recommended (access all tools via sandbox)
+--tool-filter codemode
+
+# Combine specific groups
+--tool-filter core,json,stats
+```
+
+See **[Tool Filtering](Tool-Filtering)** for all customization options.
+
+---
+
+## 🛠️ Development
+
+After cloning the repository:
+
+```bash
+npm install                  # Install dependencies
+npm run check                # Lint + TypeScript strict-mode
+npm run bench                # Run performance benchmarks
+npm test                     # Run full test suite
+```
+
+### Benchmarks
+
+The project includes a performance benchmark suite powered by [Vitest Bench](https://vitest.dev/guide/features.html#benchmarking). Benchmarks cover handler dispatch, identifier sanitization, auth middleware, schema parsing, Code Mode, logging, and more.
+
+```bash
+npm run bench            # Standard output
+npm run bench:verbose    # Detailed table output
+```
+
+---
+
+## 📚 Additional Resources
+
+- **[GitHub Repository](https://github.com/neverinfamous/db-mcp)** — Source code & issues
+- **[Docker Hub](https://hub.docker.com/r/writenotenow/db-mcp)** — Container images
+- **[npm Package](https://www.npmjs.com/package/db-mcp)** — Node.js distribution
+- **[MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.neverinfamous/db-mcp)** — Official listing
+- **[🔍 AI-Powered Wiki Search](https://search.adamic.tech)** — Natural language documentation search
