@@ -2,6 +2,10 @@
 
 This page tracks changes to the **wiki documentation** only. For project release notes, see the [project Changelog](https://github.com/neverinfamous/db-mcp/blob/main/CHANGELOG.md).
 
+## 2026-06-01: Pagination & Index Features
+- **Tool Reference**: Updated `sqlite_read_query` and `sqlite_fts_search` descriptions to mention cursor pagination support.
+- **Tool Reference**: Updated `sqlite_index_audit` to include its new capability to recommend composite indexes based on query plan scanning.
+
 ## 2026-05-30: Initial Wiki Creation
 
 The db-mcp GitHub Wiki has been created with comprehensive documentation covering all aspects of the SQLite MCP Server.
