@@ -24,6 +24,9 @@ Live database state — automatically available to connected agents:
 | `sqlite://pragma`           | Common PRAGMA values (journal_mode, page_size, etc.)           | Any backend   |
 | `memo://insights`           | Accumulated analysis insights (writable via `append_insight`)  | Any backend   |
 
+**Resource Subscriptions**  
+`sqlite://schema` and `sqlite://health` support live update push notifications via MCP resource subscriptions. When subscribed, structural changes will trigger an automatic push notification. `sqlite://health` polls in the background and sends a notification every 60 seconds.
+
 ### Help Resources
 
 Dynamic documentation — filtered by your `--tool-filter` selection. Only groups you've enabled appear:

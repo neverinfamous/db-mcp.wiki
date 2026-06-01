@@ -9,10 +9,10 @@ Complete reference of all db-mcp tools organized by group. Each group automatica
 | Scope           | What it includes                                    |  Native |    WASM | Notes                                           |
 | --------------- | --------------------------------------------------- | ------: | ------: | ----------------------------------------------- |
 | **Group tools** | 10 adapter-registered groups                        |     168 |     141 | Accessible via Code Mode `sqlite.help()`        |
-| **Audit tools** | 6 server-level snapshot tools                       |       6 |       6 | MCP-only — not exposed in Code Mode             |
-| **Inventory**   | Group + Audit                                       | **174** | **147** | All filterable/functional tools                 |
+| **Audit tools** | 7 server-level snapshot and config tools            |       7 |       7 | MCP-only — not exposed in Code Mode             |
+| **Inventory**   | Group + Audit                                       | **175** | **148** | All filterable/functional tools                 |
 | **Built-in**    | `server_info`, `health`, `adapters`, `execute_code` |       4 |       4 | Always on (Code Mode can be excluded via rules) |
-| **MCP total**   | Inventory + Built-in (`tools/list`)                 | **178** | **151** | **What a client sees via `tools/list`**         |
+| **MCP total**   | Inventory + Built-in (`tools/list`)                 | **179** | **152** | **What a client sees via `tools/list`**         |
 
 > Use [Tool Filtering](Tool-Filtering) to select the groups you need. See [Code Mode](Code-Mode) for the `sqlite.*` API that exposes every group tool through sandboxed JavaScript.
 
@@ -173,7 +173,7 @@ Vector storage, similarity search, and distance calculations for embeddings and 
 
 ---
 
-## admin (32 Native / 31 WASM group tools + 6 audit + Code Mode)
+## admin (32 Native / 31 WASM group tools + 7 audit + Code Mode)
 
 Database maintenance — backup/restore, PRAGMA, views, virtual tables, and WAL management.
 
@@ -224,6 +224,7 @@ Database maintenance — backup/restore, PRAGMA, views, virtual tables, and WAL 
 | `sqlite_audit_restore_backup` | —              | Restore schema from an audit snapshot with dry-run support.     |
 | `sqlite_audit_cleanup`        | —              | Enforce retention policy and remove expired audit snapshots.    |
 | `sqlite_audit_search`         | —              | Search audit logs by operation, entity, or timestamp.           |
+| `sqlite_server_config`        | —              | Dynamically get or set server configuration (e.g., logLevel).   |
 
 ---
 
