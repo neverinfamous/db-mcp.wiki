@@ -81,7 +81,7 @@ The **db-mcp SQLite MCP Server** enables AI assistants (AntiGravity, Claude, Cur
 | `codemode`      | 1    | 1      | Code Mode (sandboxed code execution) 🧠    |
 | `core`          | 21   | 21     | Basic CRUD, schema, tables                 |
 | `json`          | 25   | 25     | JSON/JSONB operations, analysis            |
-| `text`          | 14   | 19     | Text processing + FTS5 + advanced search   |
+| `text`          | 15   | 20     | Text processing + FTS5 + advanced search   |
 | `stats`         | 17   | 23     | Descriptive, inference, window functions   |
 | `vector`        | 11   | 11     | Vector storage, similarity search          |
 | `admin`         | 31   | 32     | DB maintenance, backup, virtual tables     |
