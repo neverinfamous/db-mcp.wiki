@@ -13,6 +13,7 @@
 ### 🚀 Getting Started
 
 - [Quick Start](Quick-Start)
+- [Configuration](Configuration)
 - [HTTP Transport](HTTP-Transport)
 - [Tool Filtering](Tool-Filtering)
 - [Code Mode](Code-Mode)
