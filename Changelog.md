@@ -2,6 +2,9 @@
 
 This page tracks changes to the **wiki documentation** only. For project release notes, see the [project Changelog](https://github.com/neverinfamous/db-mcp/blob/main/CHANGELOG.md).
 
+## 2026-06-01: Audit Tools Sync
+- **Tool Reference**: Added `sqlite_audit_search` tool and updated Taxonomy count to 178 Native / 151 WASM tools.
+
 ## 2026-06-01: Hybrid Search & Taxonomy Sync
 - **Tool Reference**: Added `sqlite_hybrid_search` tool combining FTS5 and vector embeddings via RRF.
 - **Tool Reference**: Synchronized `Tool Count Taxonomy` to reflect total of 177 Native / 150 WASM tools.
