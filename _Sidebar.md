@@ -37,6 +37,7 @@
 
 - [OAuth & Security](OAuth-and-Security)
 - [Audit Trail](Audit-Trail)
+- [Capacity Planning](Capacity-Planning)
 - [Troubleshooting](Troubleshooting)
 
 ---

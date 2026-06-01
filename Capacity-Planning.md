@@ -1,0 +1,60 @@
+# Capacity Planning Guide
+
+When operating db-mcp in production, especially for large datasets or complex AI workloads, it's essential to understand its scaling characteristics. This guide covers database growth implications, memory usage, token budgets, and maintenance operations.
+
+## 1. Database Size & Performance
+
+The scale of your SQLite database directly influences db-mcp's performance, but the impact differs based on the backend you choose.
+
+### Native Backend (`better-sqlite3`)
+- **Capacity**: Can handle databases well into the hundreds of gigabytes or terabytes.
+- **Performance**: High concurrency and minimal overhead. Indexing operations remain fast due to direct disk I/O.
+- **Recommendation**: Always use Native for databases larger than 500MB or when high concurrent throughput is required.
+
+### WASM Backend (`sql.js`)
+- **Capacity**: Must load the *entire database* into memory. A 1GB database requires >1GB of Node.js heap memory.
+- **Performance**: Single-threaded. Writes block reads entirely.
+- **Recommendation**: Restrict WASM to databases under 100MB (like config databases, small logs, or edge deployments where native binaries cannot be compiled).
+
+## 2. Vector Storage Memory Requirements (`sqlite-vss`)
+
+Vector embeddings require significant memory and disk space.
+
+- **Storage Overhead**: Each 1536-dimensional vector (e.g., OpenAI `text-embedding-3-small`) requires roughly ~6KB of storage. 100,000 vectors will consume about ~600MB.
+- **Memory Footprint**: FANN/Faiss indices used by vector search are often loaded directly into memory for fast similarity matching. Plan for 1GB+ of memory for large vector indices (e.g., >200k embeddings).
+- **Recommendation**: Consider adjusting `mmap_size` (via `sqlite_execute_pragma`) to allow SQLite to map index files efficiently into memory rather than caching them.
+
+## 3. Schema Cache Footprint
+
+db-mcp aggressively caches schema metadata to save thousands of redundant introspection queries. 
+
+- **Footprint**: A database with 500 tables and 5,000 columns will consume approximately 15MB-30MB of memory for the AST and metadata cache.
+- **TTL Adjustments**: Controlled via `METADATA_CACHE_TTL_MS` (default: 5000ms).
+  - For **read-heavy production workloads** with rare schema changes: Increase TTL to `60000` (1 minute) or higher.
+  - For **dynamic schema environments** (e.g., AI actively migrating tables): Keep it low, or rely on db-mcp's automatic cache invalidation triggered on DDL commands.
+
+## 4. Maintenance Operations
+
+As your database grows and AI agents rapidly insert/delete data, SQLite files can become fragmented, affecting query times and disk usage.
+
+### When to use `VACUUM`
+SQLite does not automatically reclaim disk space from deleted rows.
+- **Use case**: After large data deletions or archive operations.
+- **How**: AI agents or cron jobs can execute `VACUUM;` via the `sqlite_execute_pragma` or Code Mode.
+- **Note**: `VACUUM` rewrites the entire database. Ensure disk space is at least 2x the current DB size before executing.
+
+### When to use `ANALYZE`
+- **Use case**: If complex queries suddenly slow down after major data bulk-loads.
+- **How**: Execute `ANALYZE;`. This updates the internal statistics table (`sqlite_stat1`), allowing the query planner to choose optimal indexes.
+
+### Database Splitting
+If a database exceeds 50GB and contains disjointed domains (e.g., analytical logs vs. core application state), consider splitting it into multiple databases and attaching them via the `ATTACH DATABASE` SQL command.
+
+## 5. Token Budget Planning
+
+Passing raw database results to an LLM context window is the most common scaling bottleneck in MCP servers.
+
+- **Code Mode is your primary shield**: Use `sqlite_execute_code` for data aggregation. Instead of fetching 10,000 rows to find an anomaly, instruct the agent to write a script that processes the 10,000 rows within the V8 sandbox and returns only the 5 anomalous rows.
+- **Limits and Pagination**: db-mcp enforces a default `LIMIT 50` on generic queries. 
+- **Cursor Pagination**: For scanning large tables, agents should use the `cursor` parameter (returned as `nextCursor`) rather than `OFFSET`. `OFFSET 100000` requires SQLite to scan and discard 100,000 rows. Cursor pagination uses keyset ordering (e.g. `WHERE id > X`) which is O(1).
+- **Proactive Formatting**: Encourage agents to use the `compact: true` or `nodesOnly: true` flags where applicable to reduce JSON structural overhead in responses.

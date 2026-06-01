@@ -2,6 +2,10 @@
 
 This page tracks changes to the **wiki documentation** only. For project release notes, see the [project Changelog](https://github.com/neverinfamous/db-mcp/blob/main/CHANGELOG.md).
 
+## 2026-06-01: Capacity Planning Guide
+- **Capacity Planning**: Created new page covering database scaling, vector memory requirements, and token budgeting.
+- **Sidebar**: Added Capacity Planning link to the Enterprise section.
+
 ## 2026-06-01: Encryption at Rest Sync
 - **Configuration**: Added `--encryption-key` and `DB_ENCRYPTION_KEY` to configuration options.
 - **Quick Start**: Added "Encryption at Rest" as a configuration variant.
