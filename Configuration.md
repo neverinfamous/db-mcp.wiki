@@ -33,6 +33,7 @@ The db-mcp server can be started with various options. CLI flags override corres
 | ---- | ------- |
 | `--sqlite <path>` | Add SQLite database (WASM/sql.js backend) |
 | `--sqlite-native <path>` | Add SQLite database (native/better-sqlite3 backend) |
+| `--encryption-key <key>` | SQLCipher encryption key (native only) |
 
 ### Extension Options (Native only)
 
@@ -68,6 +69,7 @@ The db-mcp server can be started with various options. CLI flags override corres
 | -------- | ------- | ----------- |
 | `MCP_HOST` | `127.0.0.1` | Host/IP to bind to (CLI: `--server-host`) |
 | `SQLITE_DATABASE` | — | SQLite database path (CLI: `--sqlite` / `--sqlite-native`) |
+| `DB_ENCRYPTION_KEY` | — | SQLCipher encryption key (CLI: `--encryption-key`) (Native only) |
 | `DB_MCP_TOOL_FILTER` | — | Tool filter string (CLI: `--tool-filter`) |
 | `METRICS_EXPORT` | — | Export metrics at HTTP `/metrics` (e.g., `prometheus`) (CLI: `--metrics-export`) |
 | `OAUTH_ENABLED` | `false` | Enable OAuth 2.1 (CLI: `--oauth-enabled`) |

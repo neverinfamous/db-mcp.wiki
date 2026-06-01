@@ -2,6 +2,10 @@
 
 This page tracks changes to the **wiki documentation** only. For project release notes, see the [project Changelog](https://github.com/neverinfamous/db-mcp/blob/main/CHANGELOG.md).
 
+## 2026-06-01: Encryption at Rest Sync
+- **Configuration**: Added `--encryption-key` and `DB_ENCRYPTION_KEY` to configuration options.
+- **Quick Start**: Added "Encryption at Rest" as a configuration variant.
+
 ## 2026-06-01: Audit Tools Sync
 - **Tool Reference**: Added `sqlite_audit_search` and `sqlite_server_config` tools, and updated Taxonomy count to 179 Native / 152 WASM tools.
 - **Resources & Prompts**: Documented the Resource Subscriptions feature with live update push notifications for `sqlite://schema` and `sqlite://health`.

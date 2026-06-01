@@ -118,6 +118,7 @@ Add to your MCP configuration file (`~/.cursor/mcp.json` or equivalent):
 | ---------------------- | --------------------------------------------------------------------- |
 | **WASM backend**       | Replace `--sqlite-native` with `--sqlite`                             |
 | **In-memory database** | Replace the database path with `:memory:`                             |
+| **Encryption at Rest** | Add `"--encryption-key"` followed by your key (native only)           |
 | **Starter preset**     | Replace `"codemode"` with `"starter"` for individual tool calls       |
 | **CSV extension**      | Add `"--csv"` before `"--tool-filter"` (native only)                  |
 | **SpatiaLite**         | Add `"--spatialite"` and set `SPATIALITE_PATH` env var (native only)  |
