@@ -8,11 +8,11 @@ Complete reference of all db-mcp tools organized by group. Each group automatica
 
 | Scope           | What it includes                                    |  Native |    WASM | Notes                                           |
 | --------------- | --------------------------------------------------- | ------: | ------: | ----------------------------------------------- |
-| **Group tools** | 10 adapter-registered groups                        |     168 |     141 | Accessible via Code Mode `sqlite.help()`        |
+| **Group tools** | 10 adapter-registered groups                        |     166 |     139 | Accessible via Code Mode `sqlite.help()`        |
 | **Audit tools** | 7 server-level snapshot and config tools            |       7 |       7 | MCP-only — not exposed in Code Mode             |
-| **Inventory**   | Group + Audit                                       | **175** | **148** | All filterable/functional tools                 |
+| **Inventory**   | Group + Audit                                       | **173** | **146** | All filterable/functional tools                 |
 | **Built-in**    | `server_info`, `health`, `adapters`, `execute_code` |       4 |       4 | Always on (Code Mode can be excluded via rules) |
-| **MCP total**   | Inventory + Built-in (`tools/list`)                 | **179** | **152** | **What a client sees via `tools/list`**         |
+| **MCP total**   | Inventory + Built-in (`tools/list`)                 | **177** | **150** | **What a client sees via `tools/list`**         |
 
 > Use [Tool Filtering](Tool-Filtering) to select the groups you need. See [Code Mode](Code-Mode) for the `sqlite.*` API that exposes every group tool through sandboxed JavaScript.
 
@@ -173,7 +173,7 @@ Vector storage, similarity search, and distance calculations for embeddings and 
 
 ---
 
-## admin (32 Native / 31 WASM group tools + 7 audit + Code Mode)
+## admin (31 Native / 30 WASM group tools + 7 audit + Code Mode)
 
 Database maintenance — backup/restore, PRAGMA, views, virtual tables, and WAL management.
 

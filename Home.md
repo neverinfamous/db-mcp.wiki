@@ -17,7 +17,7 @@ _Status: Production/Stable_
 
 ## 🔍 Overview
 
-The **db-mcp SQLite MCP Server** enables AI assistants (AntiGravity, Claude, Cursor, etc.) to interact with SQLite databases through the Model Context Protocol. It features 179 native / 152 WASM specialized tools, dual SQLite backends (WASM and Native), Code Mode for token efficiency, deterministic error handling, dual HTTP transport (Streamable HTTP + legacy SSE), OAuth 2.1 authentication, flexible tool filtering, audit logging with DDL backup snapshots, and support for SQLite extensions including FTS5, SpatiaLite, and CSV virtual tables.
+The **db-mcp SQLite MCP Server** enables AI assistants (AntiGravity, Claude, Cursor, etc.) to interact with SQLite databases through the Model Context Protocol. It features 177 native / 150 WASM specialized tools, dual SQLite backends (WASM and Native), Code Mode for token efficiency, deterministic error handling, dual HTTP transport (Streamable HTTP + legacy SSE), OAuth 2.1 authentication, flexible tool filtering, audit logging with DDL backup snapshots, and support for SQLite extensions including FTS5, SpatiaLite, and CSV virtual tables.
 
 ---
 
@@ -65,7 +65,7 @@ The codebase is organized into modular components under `src/`:
 | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Code Mode (V8 Isolate)**       | **Massive Token Savings:** Execute complex, multi-step operations inside a secure V8 isolate with process-level isolation and hard timeouts. Stop burning tokens on back-and-forth tool calls — reduce AI overhead by 70–90%.       |
 | **Deterministic Error Handling** | No more cryptic SQLite error codes. Every tool returns structured `{success, error, code, category, suggestion, recoverable}` responses with actionable remediation so agents recover without guessing.                            |
-| **179 Token-Optimized Tools**    | The most comprehensive SQLite MCP server available. Every response includes `_meta.tokenEstimate` and tools support `compact`, `nodesOnly`, `maxOutliers` parameters — letting agents control payload size.                        |
+| **177 Token-Optimized Tools**    | The most comprehensive SQLite MCP server available. Every response includes `_meta.tokenEstimate` and tools support `compact`, `nodesOnly`, `maxOutliers` parameters — letting agents control payload size.                        |
 | **Dual SQLite Backends**         | WASM (sql.js) for zero-compilation portability, Native (better-sqlite3) for full features including transactions, window functions, and SpatiaLite GIS.                                                                            |
 | **OAuth 2.1 + Granular Control** | Enterprise-ready security with RFC 9728/8414 compliance, granular scopes (`full`, `read`, `write`, `admin`), and Keycloak integration.                                                                                            |
 | **Audit Trails & DDL Snapshots** | Track what AI is doing with JSONL logs, automatically snapshot schemas before destructive operations, and review diffs before restoring.                                                                                           |
@@ -97,7 +97,7 @@ The codebase is organized into modular components under `src/`:
 | `text`          | 15   | 20     | Text processing + FTS5 + advanced search   |
 | `stats`         | 17   | 23     | Descriptive, inference, window functions   |
 | `vector`        | 11   | 11     | Vector storage, similarity search          |
-| `admin`         | 31   | 32     | DB maintenance, backup, virtual tables     |
+| `admin`         | 30   | 31     | DB maintenance, backup, virtual tables     |
 | `transactions`  | 0    | 8      | Commit, rollback, savepoints (Native only) |
 | `geo`           | 4    | 11     | Geospatial + SpatiaLite (Native only)      |
 | `introspection` | 10   | 10     | Schema mapping, FK graph, analysis         |
