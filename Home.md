@@ -45,6 +45,18 @@ The **db-mcp SQLite MCP Server** enables AI assistants (AntiGravity, Claude, Cur
 - **[Audit Trail](Audit-Trail)** — JSONL audit logging and pre-mutation DDL snapshots
 - **[Troubleshooting](Troubleshooting)** — Common issues and solutions
 
+## 🏗️ Architecture
+
+The codebase is organized into modular components under `src/`:
+
+- **`adapters/`** — SQLite specific logic, implementing both Native (better-sqlite3) and WASM (sql.js) backends, plus prompt and resource handlers.
+- **`auth/`** — OAuth 2.1 implementation and granular scope enforcement.
+- **`filtering/`** — Tool filtering logic, dynamic group selection, and configuration.
+- **`observability/`** — JSONL audit logging, pre-mutation DDL snapshots, and Prometheus metrics.
+- **`server/`** — Core MCP server implementation, tool registration, and resource subscription management.
+- **`transports/`** — HTTP (Streamable + SSE) and standard Stdio transport layers.
+- **`utils/`** — Core utilities including cache management and Code Mode's V8 isolate sandbox runtime.
+
 ---
 
 ## 🎯 What Sets Us Apart

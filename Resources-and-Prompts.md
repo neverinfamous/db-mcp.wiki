@@ -17,11 +17,13 @@ Live database state — automatically available to connected agents:
 | `sqlite://indexes`          | All indexes with column details                                | Any backend   |
 | `sqlite://views`            | All view definitions                                           | Any backend   |
 | `sqlite://health`           | Database health metrics (size, page count, integrity status)   | Any backend   |
-| `sqlite://metadata`         | SQLite version, compile options, connection info               | Any backend   |
+| `sqlite://meta`             | SQLite version, compile options, connection info               | Any backend   |
 | `sqlite://insights`         | Business insights captured via `sqlite_append_insight`         | Any backend   |
 | `sqlite://audit`            | Recent audit log entries with session summary                  | `--audit-log` |
 | `sqlite://compile_options`  | SQLite compile-time options                                    | Any backend   |
 | `sqlite://pragma`           | Common PRAGMA values (journal_mode, page_size, etc.)           | Any backend   |
+| `sqlite://metrics`          | Internal server observability metrics and timings              | Any backend   |
+| `sqlite://table/{tableName}/schema` | Schema definition for a specific table                 | Any backend   |
 | `memo://insights`           | Accumulated analysis insights (writable via `append_insight`)  | Any backend   |
 
 **Resource Subscriptions**  
