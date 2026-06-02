@@ -30,7 +30,7 @@ If you prefer individual tool calls, use a shortcut or custom group combination.
 | `spatial`    | 36     | 43     | +4         | Core, Geo, Vector              |
 | `dev-schema` | 37     | 37     | +4         | Core, Introspection, Migration |
 | `minimal`    | 21     | 21     | +4         | Core only                      |
-| `full`       | 139    | 166    | +4         | Everything enabled             |
+| `full`       | 141    | 168    | +4         | Everything enabled             |
 
 ---
 
@@ -43,7 +43,7 @@ If you prefer individual tool calls, use a shortcut or custom group combination.
 | `codemode`      | 1    | 1      | +4         | Code Mode (sandboxed code execution) 🧠    |
 | `core`          | 21   | 21     | +4         | Basic CRUD, schema, tables                 |
 | `json`          | 25   | 25     | +4         | JSON/JSONB operations, analysis            |
-| `text`          | 14   | 19     | +4         | Text processing + FTS5 + advanced search   |
+| `text`          | 15   | 20     | +4         | Text processing + FTS5 + advanced search   |
 | `stats`         | 17   | 23     | +4         | Descriptive, inference, window functions   |
 | `vector`        | 11   | 11     | +4         | Vector storage, similarity search          |
 | `admin`         | 31   | 32     | +4         | DB maintenance, backup, virtual tables     |
