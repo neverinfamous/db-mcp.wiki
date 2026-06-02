@@ -56,6 +56,8 @@ The db-mcp server can be started with various options. CLI flags override corres
 
 | Flag | Purpose |
 | ---- | ------- |
+| `--config`, `-c <path>` | Load configuration from YAML/JSON file |
+| `--dump-config` | Print the resolved configuration and exit |
 | `--name <name>` | Server name (default: `db-mcp`) |
 | `--version <version>` | Server version |
 | `--metrics-export <type>` | Export metrics at HTTP `/metrics` (e.g., `prometheus`) |
@@ -79,6 +81,7 @@ The db-mcp server can be started with various options. CLI flags override corres
 | `OAUTH_CLOCK_TOLERANCE` | `60` | Clock tolerance in seconds (CLI: `--oauth-clock-tolerance`) |
 | `MCP_AUTH_TOKEN` | — | Simple bearer token for HTTP auth |
 | `MCP_ENABLE_HSTS` | `false` | Enable HSTS header |
+| `CORS_ORIGINS` | — | Comma-separated list of allowed CORS origins |
 | `NO_AUTH_ENFORCEMENT` | `false` | Bypass auth enforcement |
 | `LOG_LEVEL` | `info` | Log verbosity: `debug`, `info`, `warning`, `error` |
 | `METADATA_CACHE_TTL_MS` | `5000` | Schema cache TTL in ms (auto-invalidated on DDL operations) |

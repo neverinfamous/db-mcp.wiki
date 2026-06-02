@@ -122,6 +122,7 @@ Add to your MCP configuration file (`~/.cursor/mcp.json` or equivalent):
 | **Starter preset**     | Replace `"codemode"` with `"starter"` for individual tool calls       |
 | **CSV extension**      | Add `"--csv"` before `"--tool-filter"` (native only)                  |
 | **SpatiaLite**         | Add `"--spatialite"` and set `SPATIALITE_PATH` env var (native only)  |
+| **Configuration File** | Add `"--config"` followed by the path to your `.yaml` or `.json` file |
 | **Linux/macOS**        | Use forward-slash Unix paths                                          |
 
 ---

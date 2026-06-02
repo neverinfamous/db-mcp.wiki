@@ -72,9 +72,10 @@ Legacy protocol (MCP 2024-11-05) — for clients like Python `mcp.client.sse`:
 
 ## Utility Endpoints
 
-| Method | Endpoint  | Purpose                                                                |
-| ------ | --------- | ---------------------------------------------------------------------- |
-| `GET`  | `/health` | Health check (bypasses rate limiting, always available for monitoring) |
+| Method | Endpoint   | Purpose                                                                |
+| ------ | ---------- | ---------------------------------------------------------------------- |
+| `GET`  | `/health`  | Health check (bypasses rate limiting, always available for monitoring) |
+| `GET`  | `/metrics` | Prometheus metrics export (requires `--metrics-export prometheus`)     |
 
 ---
 
@@ -87,7 +88,7 @@ The HTTP transport includes comprehensive security protections:
 | **DNS Rebinding Guard**    | `validateHostHeader()` validates Host headers                             |
 | **Security Headers**       | CSP, X-Content-Type-Options, X-Frame-Options, Cache-Control, and more    |
 | **Rate Limiting**          | 100 requests/minute per IP (configurable via `MCP_RATE_LIMIT_MAX`)       |
-| **CORS**                   | Deny-all by default — explicit `--cors-origins` required                 |
+| **CORS**                   | Deny-all by default — explicit `CORS_ORIGINS` env var required           |
 | **Body Size Limits**       | Configurable via `--max-body-bytes` (default 1MB)                        |
 | **Slowloris Protection**   | Configurable read timeouts via `MCP_REQUEST_TIMEOUT`                     |
 | **HSTS**                   | Opt-in via `--enableHSTS` for HTTPS deployments                          |
@@ -103,6 +104,7 @@ The HTTP transport includes comprehensive security protections:
 | --------------------- | --------- | ---------------------------------------------------------- |
 | `MCP_HOST`            | `0.0.0.0` | Host/IP to bind to (CLI: `--server-host`)                  |
 | `MCP_RATE_LIMIT_MAX`  | `100`     | Max requests/minute per IP                                 |
+| `CORS_ORIGINS`        | —         | Comma-separated list of allowed CORS origins               |
 | `MCP_REQUEST_TIMEOUT` | —         | Read timeout in ms (slowloris protection)                  |
 | `MCP_HEADERS_TIMEOUT` | —         | Headers timeout in ms                                      |
 
