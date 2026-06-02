@@ -38,6 +38,7 @@
 - [OAuth & Security](OAuth-and-Security)
 - [Audit Trail](Audit-Trail)
 - [Capacity Planning](Capacity-Planning)
+- [Performance Tuning](Performance-Tuning)
 - [Troubleshooting](Troubleshooting)
 
 ---
