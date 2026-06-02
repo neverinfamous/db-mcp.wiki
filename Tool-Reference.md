@@ -191,7 +191,6 @@ Database maintenance — backup/restore, PRAGMA, views, virtual tables, and WAL 
 | `sqlite_pragma_optimize`        | `sqlite.admin.pragmaOptimize`       | Run `PRAGMA optimize` to improve query performance based on usage patterns.                                               |
 | `sqlite_pragma_settings`        | `sqlite.admin.pragmaSettings`       | Get or set a PRAGMA value.                                                                                                |
 | `sqlite_pragma_table_info`      | `sqlite.admin.pragmaTableInfo`      | Get detailed column information for a table.                                                                              |
-| `sqlite_append_insight`         | `sqlite.admin.appendInsight`        | Add a business insight to the `memo://insights` resource.                                                                 |
 | `sqlite_generate_series`        | `sqlite.admin.generateSeries`       | Generate a series of numbers using `generate_series()` virtual table.                                                     |
 | `sqlite_create_view`            | `sqlite.admin.createView`           | Create a view based on a SELECT query.                                                                                    |
 | `sqlite_list_views`             | `sqlite.admin.listViews`            | List all views in the database.                                                                                           |

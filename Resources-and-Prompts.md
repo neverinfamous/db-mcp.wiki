@@ -18,13 +18,11 @@ Live database state — automatically available to connected agents:
 | `sqlite://views`            | All view definitions                                           | Any backend   |
 | `sqlite://health`           | Database health metrics (size, page count, integrity status)   | Any backend   |
 | `sqlite://meta`             | SQLite version, compile options, connection info               | Any backend   |
-| `sqlite://insights`         | Business insights captured via `sqlite_append_insight`         | Any backend   |
 | `sqlite://audit`            | Recent audit log entries with session summary                  | `--audit-log` |
 | `sqlite://compile_options`  | SQLite compile-time options                                    | Any backend   |
 | `sqlite://pragma`           | Common PRAGMA values (journal_mode, page_size, etc.)           | Any backend   |
 | `sqlite://metrics`          | Internal server observability metrics and timings              | Any backend   |
 | `sqlite://table/{tableName}/schema` | Schema definition for a specific table                 | Any backend   |
-| `memo://insights`           | Accumulated analysis insights (writable via `append_insight`)  | Any backend   |
 
 **Resource Subscriptions**  
 `sqlite://schema` and `sqlite://health` support live update push notifications via MCP resource subscriptions. When subscribed, structural changes will trigger an automatic push notification. `sqlite://health` polls in the background and sends a notification every 60 seconds.
@@ -42,6 +40,7 @@ Dynamic documentation — filtered by your `--tool-filter` selection. Only group
 | `sqlite://help/stats`        | Stats group tool reference                |
 | `sqlite://help/vector`       | Vector group tool reference               |
 | `sqlite://help/admin`        | Admin group tool reference                |
+| `sqlite://help/transactions` | Transactions group tool reference         |
 | `sqlite://help/geo`          | Geo group tool reference                  |
 | `sqlite://help/introspection`| Introspection group tool reference        |
 | `sqlite://help/migration`    | Migration group tool reference            |
