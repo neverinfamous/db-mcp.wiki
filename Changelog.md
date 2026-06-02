@@ -3,7 +3,7 @@
 This page tracks changes to the **wiki documentation** only. For project release notes, see the [project Changelog](https://github.com/neverinfamous/db-mcp/blob/main/CHANGELOG.md).
 
 ## 2026-06-02: Documentation Audit
-- **Audit**: Completed a comprehensive `/doc-audit` workflow across the repository and wiki. Confirmed 179-tool native / 152-tool WASM capabilities are properly documented, reduced `DOCKER_README.md` length to comply with Docker Hub limits, and regenerated GitHub Actions workflow files for strict YAML compliance.
+- **Audit**: Completed a comprehensive `/doc-audit` workflow across the repository and wiki. Confirmed 177-tool native / 150-tool WASM capabilities are properly documented, reduced `DOCKER_README.md` length to comply with Docker Hub limits, and regenerated GitHub Actions workflow files for strict YAML compliance.
 - **Exhaustive Wiki Audit**: Resolved documentation drift by adding missing CLI flags (`--config`, `--dump-config`), environment variables (`CORS_ORIGINS`), utility endpoints (`/metrics`), and tool capability updates (`sqlite_advanced_search` pagination) across `Configuration.md`, `HTTP-Transport.md`, `Quick-Start.md`, `Home.md`, and `Tool-Reference.md`. Also corrected the tool counts for the `full` shortcut and `text` group in `Tool-Filtering.md`.
 
 ## 2026-06-01: Capacity Planning Guide
@@ -15,7 +15,7 @@ This page tracks changes to the **wiki documentation** only. For project release
 - **Quick Start**: Added "Encryption at Rest" as a configuration variant.
 
 ## 2026-06-01: Audit Tools Sync
-- **Tool Reference**: Added `sqlite_audit_search` and `sqlite_server_config` tools, and updated Taxonomy count to 179 Native / 152 WASM tools.
+- **Tool Reference**: Added `sqlite_audit_search` and `sqlite_server_config` tools, and updated Taxonomy count to 177 Native / 150 WASM tools.
 - **Resources & Prompts**: Documented the Resource Subscriptions feature with live update push notifications for `sqlite://schema` and `sqlite://health`.
 
 ## 2026-06-01: Hybrid Search & Taxonomy Sync

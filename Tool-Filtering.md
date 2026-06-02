@@ -36,7 +36,7 @@ If you prefer individual tool calls, use a shortcut or custom group combination.
 
 ## Tool Groups
 
-> +4 built-in tools (`server_info`, `server_health`, `list_adapters`, `sqlite_execute_code`) are injected into every group.
+> +4 built-in tools (`server_info`, `server_health`, `list_adapters`, `sqlite_execute_code`) are injected into every group. (Note: There are also 7 admin/audit tools that are always available but not part of any group, making the total MCP tool count 177 Native / 150 WASM).
 
 | Group           | WASM | Native | + Built-in | Description                                |
 | --------------- | ---- | ------ | ---------- | ------------------------------------------ |
