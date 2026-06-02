@@ -2,6 +2,9 @@
 
 This page tracks changes to the **wiki documentation** only. For project release notes, see the [project Changelog](https://github.com/neverinfamous/db-mcp/blob/main/CHANGELOG.md).
 
+## 2026-06-02: Documentation Audit
+- **Audit**: Completed a comprehensive `/doc-audit` workflow across the repository and wiki. Confirmed 179-tool native / 152-tool WASM capabilities are properly documented, reduced `DOCKER_README.md` length to comply with Docker Hub limits, and regenerated GitHub Actions workflow files for strict YAML compliance.
+
 ## 2026-06-01: Capacity Planning Guide
 - **Capacity Planning**: Created new page covering database scaling, vector memory requirements, and token budgeting.
 - **Sidebar**: Added Capacity Planning link to the Enterprise section.
