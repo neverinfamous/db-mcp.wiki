@@ -52,13 +52,16 @@ The codebase is organized into modular components under `src/`:
 - **`adapters/`** — SQLite specific logic, implementing both Native (better-sqlite3) and WASM (sql.js) backends, plus prompt and resource handlers.
 - **`audit/`** — Audit types and constants.
 - **`auth/`** — OAuth 2.1 implementation and granular scope enforcement.
+- **`cli.ts`** — CLI argument parsing, server bootstrap, and entry point.
 - **`codemode/`** — Code Mode API constants and V8 isolate sandbox runtime.
 - **`constants/`** — System-wide configurations and limits.
 - **`filtering/`** — Tool filtering logic, dynamic group selection, and configuration.
 - **`observability/`** — JSONL audit logging, pre-mutation DDL snapshots, and Prometheus metrics.
 - **`server/`** — Core MCP server implementation, tool registration, and resource subscription management.
 - **`transports/`** — HTTP (Streamable + SSE) and standard Stdio transport layers.
+- **`types/`** — Core type definitions.
 - **`utils/`** — Core utilities including cache management.
+- **`version.ts`** — Package version.
 
 ---
 

@@ -89,6 +89,7 @@ The HTTP transport includes comprehensive security protections:
 | **Security Headers**       | CSP, X-Content-Type-Options, X-Frame-Options, Cache-Control, and more    |
 | **Rate Limiting**          | 100 requests/minute per IP (configurable via `MCP_RATE_LIMIT_MAX`)       |
 | **CORS**                   | Deny-all by default                                                       |
+| **Trust Proxy**            | Rate limiting supports reverse proxies via `trustedProxyIps`              |
 | **Slowloris Protection**   | Protected via internal HTTP transport defaults                            |
 | **HSTS**                   | Opt-in via `--enableHSTS` for HTTPS deployments                          |
 | **Session Ownership**      | Sessions bound to authenticated subjects (prevents hijacking)            |
