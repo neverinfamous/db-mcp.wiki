@@ -40,7 +40,6 @@ If you prefer individual tool calls, use a shortcut or custom group combination.
 
 | Group           | WASM | Native | + Built-in | Description                                |
 | --------------- | ---- | ------ | ---------- | ------------------------------------------ |
-| `codemode`      | 1    | 1      | +4         | Code Mode (sandboxed code execution) 🧠    |
 | `core`          | 21   | 21     | +4         | Basic CRUD, schema, tables                 |
 | `json`          | 25   | 25     | +4         | JSON/JSONB operations, analysis            |
 | `text`          | 15   | 20     | +4         | Text processing + FTS5 + advanced search   |

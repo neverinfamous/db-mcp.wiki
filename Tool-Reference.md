@@ -18,13 +18,16 @@ Complete reference of all db-mcp tools organized by group. Each group automatica
 
 ---
 
-## codemode (1 tool)
+## Built-in Tools (4 tools)
 
-Sandboxed JavaScript execution that exposes all tool groups through the `sqlite.*` API.
+These tools are injected into every group.
 
 | MCP Tool Name         | Code Mode Name           | Description                                                                                                                                                                             |
 | :-------------------- | :----------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `sqlite_execute_code` | _N/A (Sandbox Executor)_ | Execute JavaScript in a sandboxed environment with access to all SQLite tools via the `sqlite.*` API. Enables complex multi-step operations in a single call with 70–90% token savings. |
+| `server_info`         | —                        | Get server information and active tool groups.                                                                                                                                          |
+| `server_health`       | —                        | Get basic health metrics.                                                                                                                                                               |
+| `list_adapters`       | —                        | List all registered database adapters.                                                                                                                                                  |
 
 ---
 

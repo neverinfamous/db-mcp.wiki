@@ -94,7 +94,6 @@ The codebase is organized into modular components under `src/`:
 
 | Group           | WASM | Native | Description                                |
 | --------------- | ---- | ------ | ------------------------------------------ |
-| `codemode`      | 1    | 1      | Code Mode (sandboxed code execution) 🧠    |
 | `core`          | 21   | 21     | Basic CRUD, schema, tables                 |
 | `json`          | 25   | 25     | JSON/JSONB operations, analysis            |
 | `text`          | 15   | 20     | Text processing + FTS5 + advanced search   |
