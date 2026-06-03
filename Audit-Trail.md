@@ -149,7 +149,7 @@ node dist/cli.js --audit-log /var/log/audit.jsonl --audit-backup --sqlite-native
 node dist/cli.js --audit-log /var/log/audit.jsonl --audit-backup --audit-backup-data --sqlite-native ./database.db
 ```
 
-| Variable                     | Default    | Description                                |-
+| Variable                     | Default    | Description                                |
 | ---------------------------- | ---------- | ------------------------------------------ |
 | `AUDIT_BACKUP`               | `false`    | Enable pre-mutation snapshots              |
 | `AUDIT_BACKUP_DATA`          | `false`    | Include sample data rows in snapshots      |

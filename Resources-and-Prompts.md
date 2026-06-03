@@ -53,18 +53,18 @@ Dynamic documentation — filtered by your `--tool-filter` selection. Only group
 
 AI-powered prompt workflows that guide agents through common database tasks:
 
-| Prompt Name                   | Description                                                                                     |
-| ----------------------------- | ----------------------------------------------------------------------------------------------- |
-| `sqlite_explore_schema`       | Guide through database structure exploration — tables, columns, relationships, and constraints  |
-| `sqlite_query_builder`        | Step-by-step query construction with validation and optimization suggestions                    |
-| `sqlite_data_analysis`        | Structured data analysis workflow — statistics, distributions, outliers, and visualizations     |
-| `sqlite_optimize`             | Database optimization guide — indexes, VACUUM, ANALYZE, and query plan analysis                |
-| `sqlite_migration_guide`      | Schema migration planning — risk assessment, safe execution order, and rollback strategy       |
-| `sqlite_debug_query`          | Query debugging workflow — EXPLAIN plans, index usage, and performance bottlenecks             |
-| `sqlite_json_workflow`        | JSON data management guide — schema analysis, querying, and optimization                       |
-| `sqlite_backup_workflow`      | Backup and restore workflow — create, verify, and restore database backups                     |
-| `sqlite_vector_workflow`      | Vector/embedding workflow — storage, indexing, and similarity search setup                     |
-| `sqlite_hybrid_search`        | Hybrid search combining FTS5 full-text and vector similarity for relevance ranking             |
+| Prompt Name                     | Description                                      |
+| ------------------------------- | ------------------------------------------------ |
+| `sqlite_explain_schema`         | Explain database structure and relationships     |
+| `sqlite_query_builder`          | Help construct SQL queries for common operations |
+| `sqlite_data_analysis`          | Analyze data patterns and provide insights       |
+| `sqlite_optimization`           | Analyze and suggest database optimizations       |
+| `sqlite_migration`              | Help create database migration scripts           |
+| `sqlite_debug_query`            | Debug SQL queries that aren't working            |
+| `sqlite_documentation`          | Generate documentation for the database schema   |
+| `sqlite_summarize_table`        | Intelligent table analysis and summary           |
+| `sqlite_hybrid_search_workflow` | Hybrid FTS5 + vector search workflow             |
+| `sqlite_demo`                   | Interactive demo of MCP capabilities             |
 
 > **Usage:** Agents can invoke prompts to get structured guidance. For example, an agent might invoke `sqlite_explore_schema` to systematically understand a database before writing queries.
 
