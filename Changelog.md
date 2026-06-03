@@ -2,6 +2,9 @@
 
 This page tracks changes to the **wiki documentation** only. For project release notes, see the [project Changelog](https://github.com/neverinfamous/db-mcp/blob/main/CHANGELOG.md).
 
+## 2026-06-03: Tool-Filtering Examples Update
+- **Tool Filtering**: Updated CLI filtering examples in `Tool-Filtering.md` to remove invalid tool groups (e.g., `fts5`, `backup`, `monitoring`, `window`), ensuring all examples reflect the current canonical `TOOL_GROUPS` definitions.
+
 ## 2026-06-02: Prompt Synchronization
 - **Resources & Prompts**: Synchronized the AI-powered Prompts table with the main repository `README.md`, correcting 7 outdated prompt names (e.g., `sqlite_explain_schema`, `sqlite_optimization`, `sqlite_demo`).
 - **Formatting**: Fixed a minor markdown table formatting typo in `Audit-Trail.md`.

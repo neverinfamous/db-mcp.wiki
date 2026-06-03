@@ -91,13 +91,13 @@ You can list individual tool names (without `+` prefix) to create a fully custom
 --tool-filter "starter"
 
 # Multiple groups
---tool-filter "core,json,text,fts5"
+--tool-filter "core,json,text,stats"
 
 # Additive
 --tool-filter "starter,+stats"
 
 # Subtractive
---tool-filter "starter,-fts5"
+--tool-filter "starter,-text"
 ```
 
 ### Legacy Syntax (still supported)
@@ -105,7 +105,7 @@ You can list individual tool names (without `+` prefix) to create a fully custom
 If you start with a negative filter (e.g., `-vector,-geo`), it assumes you want to start with _all_ tools enabled and then subtract:
 
 ```bash
---tool-filter "-stats,-vector,-geo,-backup,-monitoring,-transactions,-window"
+--tool-filter "-stats,-vector,-geo,-transactions"
 ```
 
 ---
