@@ -7,12 +7,12 @@ Complete reference of all 177 db-mcp tools organized by 10 tool groups + codemod
 | Scope           | What it includes                                    |  Native |    WASM | Notes                                           |
 | --------------- | --------------------------------------------------- | ------: | ------: | ----------------------------------------------- |
 | **Group tools** | 10 adapter-registered groups                        |     170 |     143 | Accessible via Code Mode `sqlite.help()`        |
-| **Audit tools** | 7 server-level audit & admin tools                  |       7 |       7 | MCP-only — not exposed in Code Mode             |
+| **Audit tools** | 7 server-level audit & admin tools                  |       7 |       7 | MCP-only â€” not exposed in Code Mode             |
 | **Inventory**   | Group + Audit                                       | **177** | **150** | All filterable/functional tools                 |
 | **Built-in**    | `server_info`, `health`, `adapters`, `execute_code` |       4 |       4 | Always on (Code Mode can be excluded via rules) |
 | **MCP total**   | Inventory + Built-in (`tools/list`)                 | **181** | **154** | **What a client sees via `tools/list`**         |
 
-> Use [Tool Filtering](#️-tool-filtering) to select the groups you need. See [Code Mode](#-recommended-code-mode-maximum-token-savings) for the `sqlite.*` API that exposes every group tool through sandboxed JavaScript.
+> Use [Tool Filtering](#ï¸�-tool-filtering) to select the groups you need. See [Code Mode](#-recommended-code-mode-maximum-token-savings) for the `sqlite.*` API that exposes every group tool through sandboxed JavaScript.
 
 ---
 
@@ -22,7 +22,7 @@ Sandboxed JavaScript execution that exposes all 9 tool groups through the `sqlit
 
 | MCP Tool Name         | Code Mode Name           | Description                                                                                                                                                                             |
 | :-------------------- | :----------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sqlite_execute_code` | _N/A (Sandbox Executor)_ | Execute JavaScript in a sandboxed environment with access to all SQLite tools via the `sqlite.*` API. Enables complex multi-step operations in a single call with 70–90% token savings. |
+| `sqlite_execute_code` | _N/A (Sandbox Executor)_ | Execute JavaScript in a sandboxed environment with access to all SQLite tools via the `sqlite.*` API. Enables complex multi-step operations in a single call with 70â€“90% token savings. |
 
 ---
 
@@ -62,7 +62,7 @@ Read/write queries, table and index management, and schema discovery.
 
 ## json (25 tools + Code Mode)
 
-Comprehensive JSON manipulation — read, write, transform, validate, and analyze JSON documents stored in SQLite.
+Comprehensive JSON manipulation â€” read, write, transform, validate, and analyze JSON documents stored in SQLite.
 
 | MCP Tool Name                   | Code Mode Name                     | Description                                                                                                          |
 | :------------------------------ | :--------------------------------- | :------------------------------------------------------------------------------------------------------------------- |
@@ -108,7 +108,7 @@ Text processing, regex, fuzzy matching, phonetic search, sentiment analysis, hyb
 | `sqlite_text_trim`       | `sqlite.text.trim`           | Trim whitespace from text column values.                                                                                                                                         |
 | `sqlite_text_case`       | `sqlite.text.case`           | Convert text to uppercase or lowercase.                                                                                                                                          |
 | `sqlite_text_substring`  | `sqlite.text.substring`      | Extract a substring from text column using `substr()`.                                                                                                                           |
-| `sqlite_fuzzy_match`     | `sqlite.text.fuzzyMatch`     | Find fuzzy matches using Levenshtein distance. Splits values into tokens by default (`tokenize: false` to match entire value). Use `maxDistance` 1–3 for similar-length strings. |
+| `sqlite_fuzzy_match`     | `sqlite.text.fuzzyMatch`     | Find fuzzy matches using Levenshtein distance. Splits values into tokens by default (`tokenize: false` to match entire value). Use `maxDistance` 1â€“3 for similar-length strings. |
 | `sqlite_phonetic_match`  | `sqlite.text.phoneticMatch`  | Find phonetically similar values using Soundex (SQLite native) or Metaphone algorithm.                                                                                           |
 | `sqlite_text_normalize`  | `sqlite.text.normalize`      | Normalize text using Unicode normalization (NFC, NFD, NFKC, NFKD) or strip accents.                                                                                              |
 | `sqlite_text_validate`   | `sqlite.text.validate`       | Validate text values against patterns: email, phone, URL, UUID, IPv4, or custom regex.                                                                                           |
@@ -125,7 +125,7 @@ Text processing, regex, fuzzy matching, phonetic search, sentiment analysis, hyb
 
 ## stats (23 Native / 17 WASM tools + Code Mode)
 
-Statistical analysis — descriptive stats, percentiles, correlation, regression, distributions, anomaly detection, and window functions.
+Statistical analysis â€” descriptive stats, percentiles, correlation, regression, distributions, anomaly detection, and window functions.
 
 | MCP Tool Name                      | Code Mode Name                        | Description                                                                                                             |
 | :--------------------------------- | :------------------------------------ | :---------------------------------------------------------------------------------------------------------------------- |
@@ -147,7 +147,7 @@ Statistical analysis — descriptive stats, percentiles, correlation, regression
 | `sqlite_stats_detect_schema_risks` | `sqlite.stats.statsDetectSchemaRisks` | Score tables by schema health risk: missing FK indexes, no PKs, wide tables, large unindexed tables. Risk scores 0-100. |
 | `sqlite_stats_sample`              | `sqlite.stats.statsSample`            | Get a random sample of rows for exploratory analysis. Configurable sample size (max 1000).                              |
 | `sqlite_window_row_number`         | `sqlite.stats.windowRowNumber`        | Assign sequential row numbers based on ordering. Useful for pagination and ranking. `[NATIVE ONLY]`                     |
-| `sqlite_window_rank`               | `sqlite.stats.windowRank`             | Calculate rank of rows. RANK leaves gaps after ties, DENSE_RANK does not, PERCENT_RANK gives 0–1 range. `[NATIVE ONLY]` |
+| `sqlite_window_rank`               | `sqlite.stats.windowRank`             | Calculate rank of rows. RANK leaves gaps after ties, DENSE_RANK does not, PERCENT_RANK gives 0â€“1 range. `[NATIVE ONLY]` |
 | `sqlite_window_lag_lead`           | `sqlite.stats.windowLagLead`          | Access previous (LAG) or next (LEAD) row values. Useful for comparing consecutive rows. `[NATIVE ONLY]`                 |
 | `sqlite_window_running_total`      | `sqlite.stats.windowRunningTotal`     | Calculate running (cumulative) total. Useful for balance tracking, cumulative metrics. `[NATIVE ONLY]`                  |
 | `sqlite_window_moving_avg`         | `sqlite.stats.windowMovingAvg`        | Calculate moving (rolling) average. Useful for smoothing time series data. `[NATIVE ONLY]`                              |
@@ -177,7 +177,7 @@ Vector storage, similarity search, and distance calculations for embeddings and 
 
 ## admin (31N/30W group + 7 audit + Code Mode)
 
-Database maintenance — backup/restore, PRAGMA, views, and virtual tables.
+Database maintenance â€” backup/restore, PRAGMA, views, and virtual tables.
 
 | MCP Tool Name                   | Code Mode Name                      | Description                                                                                                               |
 | :------------------------------ | :---------------------------------- | :------------------------------------------------------------------------------------------------------------------------ |
@@ -205,7 +205,7 @@ Database maintenance — backup/restore, PRAGMA, views, and virtual tables.
 | `sqlite_drop_virtual_table` | `sqlite.admin.dropVirtualTable` | Drop a virtual table. |
 | `sqlite_create_csv_table` | `sqlite.admin.createCsvTable` | Create a virtual table from a CSV file. Requires the csv extension. |
 | `sqlite_analyze_csv_schema` | `sqlite.admin.analyzeCsvSchema` | Analyze a CSV file structure and infer column types. Uses a temporary virtual table. |
-| `sqlite_create_rtree_table` | `sqlite.admin.createRtreeTable` | Create an R-Tree virtual table for spatial indexing. Supports 2–5 dimensions. |
+| `sqlite_create_rtree_table` | `sqlite.admin.createRtreeTable` | Create an R-Tree virtual table for spatial indexing. Supports 2â€“5 dimensions. |
 | `sqlite_create_series_table` | `sqlite.admin.createSeriesTable` | Create a table populated with a series of numbers. Unlike `generate_series`, this creates a persistent table. |
 | `sqlite_attach_database` | `sqlite.admin.attachDatabase` | Attach an external SQLite database file under a schema alias. Restricted to same directory as primary database. |
 | `sqlite_detach_database` | `sqlite.admin.detachDatabase` | Detach a previously attached database by its schema alias. Cannot detach 'main' or 'temp'. |
@@ -220,19 +220,19 @@ Database maintenance — backup/restore, PRAGMA, views, and virtual tables.
 
 | MCP Tool Name                 | Code Mode Name | Description                                                       |
 | :---------------------------- | :------------- | :---------------------------------------------------------------- |
-| `sqlite_server_config`        | —              | Change server configuration dynamically (e.g., log levels).       |
-| `sqlite_audit_list_backups`   | —              | List all available schema audit snapshots.                        |
-| `sqlite_audit_get_backup`     | —              | Retrieve the contents of a specific audit snapshot by filename.   |
-| `sqlite_audit_diff_backup`    | —              | Compare an audit snapshot against the live database schema.       |
-| `sqlite_audit_restore_backup` | —              | Restore schema from an audit snapshot with dry-run support.       |
-| `sqlite_audit_cleanup`        | —              | Enforce retention policy and remove expired audit snapshots.      |
-| `sqlite_audit_search`         | —              | Search and filter structured audit logs from the System Database. |
+| `sqlite_server_config`        | â€”              | Change server configuration dynamically (e.g., log levels).       |
+| `sqlite_audit_list_backups`   | â€”              | List all available schema audit snapshots.                        |
+| `sqlite_audit_get_backup`     | â€”              | Retrieve the contents of a specific audit snapshot by filename.   |
+| `sqlite_audit_diff_backup`    | â€”              | Compare an audit snapshot against the live database schema.       |
+| `sqlite_audit_restore_backup` | â€”              | Restore schema from an audit snapshot with dry-run support.       |
+| `sqlite_audit_cleanup`        | â€”              | Enforce retention policy and remove expired audit snapshots.      |
+| `sqlite_audit_search`         | â€”              | Search and filter structured audit logs from the System Database. |
 
 ---
 
 ## transactions (8 Native tools + Code Mode)
 
-Transaction control — begin, commit, rollback, savepoints, and atomic multi-statement execution.
+Transaction control â€” begin, commit, rollback, savepoints, and atomic multi-statement execution.
 
 | MCP Tool Name                    | Code Mode Name                   | Description                                                                                                                       |
 | :------------------------------- | :------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------- |
@@ -249,7 +249,7 @@ Transaction control — begin, commit, rollback, savepoints, and atomic multi-st
 
 ## geo (11 Native / 4 WASM tools + Code Mode)
 
-Geospatial operations — Haversine distance/radius queries and SpatiaLite advanced GIS.
+Geospatial operations â€” Haversine distance/radius queries and SpatiaLite advanced GIS.
 
 | MCP Tool Name                    | Code Mode Name                     | Description                                                                                                       |
 | :------------------------------- | :--------------------------------- | :---------------------------------------------------------------------------------------------------------------- |
@@ -269,15 +269,15 @@ Geospatial operations — Haversine distance/radius queries and SpatiaLite advan
 
 ## introspection (10 tools + Code Mode)
 
-Read-only schema analysis — dependency graphs, cascade simulation, diagnostics, and migration risk assessment.
+Read-only schema analysis â€” dependency graphs, cascade simulation, diagnostics, and migration risk assessment.
 
 | MCP Tool Name                | Code Mode Name                            | Description                                                                                                                                                                                                                           |
 | :--------------------------- | :---------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `sqlite_dependency_graph`    | `sqlite.introspection.dependencyGraph`    | Build a foreign key dependency graph showing relationships between all tables. Returns nodes (tables), edges (FK references), circular dependency detection, and root/leaf table identification.                                      |
 | `sqlite_topological_sort`    | `sqlite.introspection.topologicalSort`    | Generate a safe DDL execution order for tables based on foreign key dependencies. `create` direction lists parent tables first; `drop` direction lists child tables first.                                                            |
 | `sqlite_cascade_simulator`   | `sqlite.introspection.cascadeSimulator`   | Simulate the impact of a DELETE, DROP, or TRUNCATE on a table. Shows which tables would be affected through cascading foreign key actions, with severity scoring.                                                                     |
-| `sqlite_schema_snapshot`     | `sqlite.introspection.schemaSnapshot`     | Generate a comprehensive snapshot of the database schema — tables, views, indexes, and triggers — in a single call.                                                                                                                   |
-| `sqlite_schema_diff`         | `sqlite.introspection.schemaDiff`         | Compare two schema snapshots and report structured drift — added, removed, and modified tables, views, indexes, and triggers. Accepts 'current' for live DB or inline snapshot objects.                                               |
+| `sqlite_schema_snapshot`     | `sqlite.introspection.schemaSnapshot`     | Generate a comprehensive snapshot of the database schema â€” tables, views, indexes, and triggers â€” in a single call.                                                                                                                   |
+| `sqlite_schema_diff`         | `sqlite.introspection.schemaDiff`         | Compare two schema snapshots and report structured drift â€” added, removed, and modified tables, views, indexes, and triggers. Accepts 'current' for live DB or inline snapshot objects.                                               |
 | `sqlite_constraint_analysis` | `sqlite.introspection.constraintAnalysis` | Analyze database schema for constraint health issues: missing primary keys, columns that should be NOT NULL, foreign keys without indexes, and tables that could benefit from FK relationships.                                       |
 | `sqlite_migration_risks`     | `sqlite.introspection.migrationRisks`     | Analyze DDL statements for SQLite-specific migration risks. Detects ALTER TABLE limitations, large table operations, column type changes, destructive operations, and FTS5 rebuild requirements.                                      |
 | `sqlite_storage_analysis`    | `sqlite.introspection.storageAnalysis`    | Analyze database storage health: fragmentation, size breakdown per table, and optimization recommendations.                                                                                                                           |
@@ -288,22 +288,22 @@ Read-only schema analysis — dependency graphs, cascade simulation, diagnostics
 
 ## migration (6 tools + Code Mode)
 
-Schema migration tracking — initialize, record, apply, rollback, and audit migrations with SHA-256 deduplication.
+Schema migration tracking â€” initialize, record, apply, rollback, and audit migrations with SHA-256 deduplication.
 
 | MCP Tool Name               | Code Mode Name                       | Description                                                                                                                                                              |
 | :-------------------------- | :----------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sqlite_migration_init`     | `sqlite.migration.migrationInit`     | Initialize the migration tracking system by creating the `_mcp_migrations` table. Safe to call multiple times — idempotent.                                              |
-| `sqlite_migration_record`   | `sqlite.migration.migrationRecord`   | Record a migration that was applied externally (not executed by this tool). Uses SHA-256 hashing for dedup — duplicate SQL blocks are rejected.                          |
+| `sqlite_migration_init`     | `sqlite.migration.migrationInit`     | Initialize the migration tracking system by creating the `_mcp_migrations` table. Safe to call multiple times â€” idempotent.                                              |
+| `sqlite_migration_record`   | `sqlite.migration.migrationRecord`   | Record a migration that was applied externally (not executed by this tool). Uses SHA-256 hashing for dedup â€” duplicate SQL blocks are rejected.                          |
 | `sqlite_migration_apply`    | `sqlite.migration.migrationApply`    | Execute migration SQL and record it atomically. If the SQL fails, no record is created. Uses SHA-256 hashing for dedup.                                                  |
 | `sqlite_migration_rollback` | `sqlite.migration.migrationRollback` | Roll back a migration by ID or version. Requires that rollback SQL was recorded with the migration. Supports dry-run mode to preview the rollback SQL without executing. |
 | `sqlite_migration_history`  | `sqlite.migration.migrationHistory`  | Query migration history with optional filters by status and source system. Supports pagination.                                                                          |
-| `sqlite_migration_status`   | `sqlite.migration.migrationStatus`   | Get a summary of migration tracking state — latest version, counts by status, and unique source systems.                                                                 |
+| `sqlite_migration_status`   | `sqlite.migration.migrationStatus`   | Get a summary of migration tracking state â€” latest version, counts by status, and unique source systems.                                                                 |
 
 ---
 
 ## outputSchema Registry
 
-Every tool in db-mcp has a mandatory `outputSchema` defined via Zod. The Vitest invariant test (`tests/adapters/tool-output-schemas.test.ts`) enforces this — adding a tool without an outputSchema will fail CI.
+Every tool in db-mcp has a mandatory `outputSchema` defined via Zod. The Vitest invariant test (`tests/adapters/tool-output-schemas.test.ts`) enforces this â€” adding a tool without an outputSchema will fail CI.
 
 All schemas are centralized in `src/adapters/sqlite/schemas/` with named exports. **No inline `z.object()` definitions** exist in handler files.
 
@@ -330,6 +330,6 @@ All schemas are centralized in `src/adapters/sqlite/schemas/` with named exports
 
 ## Related
 
-- **[Tool Filtering](Tool-Filtering)** � Shortcuts, groups, and custom selection
-- **[Code Mode](Code-Mode)** � `sqlite.*` API and token savings
-- **[Home](Home#tool-groups)** � Tool groups overview
+- **[Tool Filtering](Tool-Filtering)** - Shortcuts, groups, and custom selection
+- **[Code Mode](Code-Mode)** — `sqlite.*` API and token savings
+- **[Home](Home#tool-groups)** — Tool groups overview

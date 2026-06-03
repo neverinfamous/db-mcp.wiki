@@ -2,6 +2,10 @@
 
 This page tracks changes to the **wiki documentation** only. For project release notes, see the [project Changelog](https://github.com/neverinfamous/db-mcp/blob/main/CHANGELOG.md).
 
+## 2026-06-03: Formatting & Typo Fixes
+- **Formatting**: Fixed corrupted dash (`â€”`) and ellipsis (`â€¦`) characters across `Tool-Reference.md` output schema definitions and "Related" links.
+- **Audit Verification**: Completed a follow-up exhaustive verification of the entire wiki to confirm all platform limits, tool counts, and configuration defaults mirror the upstream `db-mcp` documentation.
+
 ## 2026-06-03: Documentation Drift and Tool Counts
 - **Audit**: Completed a comprehensive `/doc-audit` of the wiki repository against the current `db-mcp` source codebase.
 - **Parity Sync**: Synchronized tool counts in `Home.md` and `Tool-Filtering.md` to reflect the current expansion of the `core` group to 25 tools, bringing the final inventory to 181 Native / 154 WASM specialized tools. 
