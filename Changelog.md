@@ -10,6 +10,7 @@ This page tracks changes to the **wiki documentation** only. For project release
 - **Audit**: Completed a comprehensive `/doc-audit` workflow across the repository and wiki. Confirmed 177-tool native / 150-tool WASM capabilities are properly documented, reduced `DOCKER_README.md` length to comply with Docker Hub limits, and regenerated GitHub Actions workflow files for strict YAML compliance.
 - **Exhaustive Wiki Audit**: Resolved documentation drift by adding missing CLI flags (`--config`, `--dump-config`), utility endpoints (`/metrics`), and tool capability updates (`sqlite_advanced_search` pagination) across `Configuration.md`, `HTTP-Transport.md`, `Quick-Start.md`, `Home.md`, and `Tool-Reference.md`. Also corrected the tool counts for the `full`, `starter`, and `search` shortcuts, and the `text` group in `Tool-Filtering.md`.
 - **Code Mode Sync**: Removed the redundant Code Mode group row from Tool Groups tables across the wiki and updated the Tool Reference to explicitly document the 4 Built-in tools.
+- **Parity Sync**: Appended the `## outputSchema Registry` section to `Tool-Reference.md` to match the canonical codebase, and confirmed the removal of the defunct `--auth-token` CLI flag from `Configuration.md` per the May 2026 security audit.
 
 ## 2026-06-01: Capacity Planning Guide
 - **Capacity Planning**: Created new page covering database scaling, vector memory requirements, and token budgeting.
