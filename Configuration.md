@@ -62,6 +62,7 @@ The db-mcp server can be started with various options. CLI flags override corres
 
 | Flag | Purpose |
 | ---- | ------- |
+| `--help`, `-h` | Show help |
 | `--config`, `-c <path>` | Load configuration from YAML/JSON file |
 | `--dump-config` | Print the resolved configuration and exit |
 | `--name <name>` | Server name (default: `db-mcp`) |
@@ -75,6 +76,8 @@ The db-mcp server can be started with various options. CLI flags override corres
 
 | Variable | Default | Description |
 | -------- | ------- | ----------- |
+| `PROJECT_REGISTRY` | — | Path to the project registry |
+| `TEAM_DB_PATH` | — | Path to the team database |
 | `MCP_HOST` | `127.0.0.1` | Host/IP to bind to (CLI: `--server-host`) |
 | `SQLITE_DATABASE` | — | SQLite database path (CLI: `--sqlite` / `--sqlite-native`) |
 | `DB_ENCRYPTION_KEY` | — | SQLCipher encryption key (CLI: `--encryption-key`) (Native only) |

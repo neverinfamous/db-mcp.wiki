@@ -3,6 +3,11 @@
 This page tracks changes to the **wiki documentation** only. For project release notes, see the [project Changelog](https://github.com/neverinfamous/db-mcp/blob/main/CHANGELOG.md).
 
 ## [2026-06-03]
+### Added
+- `--help` / `-h` flag to CLI Server Options in `Configuration.md`.
+- `PROJECT_REGISTRY` and `TEAM_DB_PATH` to Environment Variables in `Configuration.md`.
+- `index.ts` to `src/` module tree in `Home.md`.
+
 ### Changed
 - Synchronized tool counts in `Home.md` and `Tool-Filtering.md` for the expanded `core` group (25 tools; 181 Native / 154 WASM).
 - Replaced `Tool-Reference.md` with the latest canonical version to ensure `outputSchema` and type safety parity.

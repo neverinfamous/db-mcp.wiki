@@ -61,6 +61,7 @@ The codebase is organized into modular components under `src/`:
 - **`transports/`** — HTTP (Streamable + SSE) and standard Stdio transport layers.
 - **`types/`** — Core type definitions.
 - **`utils/`** — Core utilities including cache management.
+- **`index.ts`** — Package exports and entry point.
 - **`version.ts`** — Package version.
 
 ---
