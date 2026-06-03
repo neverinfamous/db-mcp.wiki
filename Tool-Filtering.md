@@ -24,23 +24,23 @@ If you prefer individual tool calls, use a shortcut or custom group combination.
 
 | Shortcut     | WASM   | Native | + Built-in | What's Included                |
 | ------------ | ------ | ------ | ---------- | ------------------------------ |
-| `starter`    | **61** | **66** | +4         | Core, JSON, Text               |
-| `analytics`  | 63     | 69     | +4         | Core, JSON, Stats              |
-| `search`     | 47     | 52     | +4         | Core, Text, Vector             |
-| `spatial`    | 36     | 43     | +4         | Core, Geo, Vector              |
-| `dev-schema` | 37     | 37     | +4         | Core, Introspection, Migration |
-| `minimal`    | 21     | 21     | +4         | Core only                      |
-| `full`       | 139    | 166    | +4         | Everything enabled             |
+| `starter`    | **65** | **70** | +4         | Core, JSON, Text               |
+| `analytics`  | 67     | 73     | +4         | Core, JSON, Stats              |
+| `search`     | 51     | 56     | +4         | Core, Text, Vector             |
+| `spatial`    | 40     | 47     | +4         | Core, Geo, Vector              |
+| `dev-schema` | 41     | 41     | +4         | Core, Introspection, Migration |
+| `minimal`    | 25     | 25     | +4         | Core only                      |
+| `full`       | 143    | 170    | +4         | Everything enabled             |
 
 ---
 
 ## Tool Groups
 
-> +4 built-in tools (`server_info`, `server_health`, `list_adapters`, `sqlite_execute_code`) are injected into every group. (Note: There are also 7 admin/audit tools that are always available but not part of any group, making the total MCP tool count 177 Native / 150 WASM).
+> +4 built-in tools (`server_info`, `server_health`, `list_adapters`, `sqlite_execute_code`) are injected into every group. (Note: There are also 7 admin/audit tools that are always available but not part of any group, making the total MCP tool count 181 Native / 154 WASM).
 
 | Group           | WASM | Native | + Built-in | Description                                |
 | --------------- | ---- | ------ | ---------- | ------------------------------------------ |
-| `core`          | 21   | 21     | +4         | Basic CRUD, schema, tables                 |
+| `core`          | 25   | 25     | +4         | Basic CRUD, schema, tables                 |
 | `json`          | 25   | 25     | +4         | JSON/JSONB operations, analysis            |
 | `text`          | 15   | 20     | +4         | Text processing + FTS5 + advanced search   |
 | `stats`         | 17   | 23     | +4         | Descriptive, inference, window functions   |

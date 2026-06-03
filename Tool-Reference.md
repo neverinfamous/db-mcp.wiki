@@ -1,43 +1,38 @@
 # Tool Reference
 
-Complete reference of all db-mcp tools organized by group. Each group automatically includes Code Mode (`sqlite_execute_code`) for token-efficient operations.
-
----
+Complete reference of all 177 db-mcp tools organized by 10 tool groups + codemode. Each group automatically includes Code Mode (`sqlite_execute_code`) for token-efficient operations.
 
 ## Tool Count Taxonomy
 
 | Scope           | What it includes                                    |  Native |    WASM | Notes                                           |
 | --------------- | --------------------------------------------------- | ------: | ------: | ----------------------------------------------- |
-| **Group tools** | 10 adapter-registered groups                        |     166 |     139 | Accessible via Code Mode `sqlite.help()`        |
-| **Audit tools** | 7 server-level snapshot and config tools            |       7 |       7 | MCP-only — not exposed in Code Mode             |
-| **Inventory**   | Group + Audit                                       | **173** | **146** | All filterable/functional tools                 |
+| **Group tools** | 10 adapter-registered groups                        |     170 |     143 | Accessible via Code Mode `sqlite.help()`        |
+| **Audit tools** | 7 server-level audit & admin tools                  |       7 |       7 | MCP-only — not exposed in Code Mode             |
+| **Inventory**   | Group + Audit                                       | **177** | **150** | All filterable/functional tools                 |
 | **Built-in**    | `server_info`, `health`, `adapters`, `execute_code` |       4 |       4 | Always on (Code Mode can be excluded via rules) |
-| **MCP total**   | Inventory + Built-in (`tools/list`)                 | **177** | **150** | **What a client sees via `tools/list`**         |
+| **MCP total**   | Inventory + Built-in (`tools/list`)                 | **181** | **154** | **What a client sees via `tools/list`**         |
 
-> Use [Tool Filtering](Tool-Filtering) to select the groups you need. See [Code Mode](Code-Mode) for the `sqlite.*` API that exposes every group tool through sandboxed JavaScript.
+> Use [Tool Filtering](#️-tool-filtering) to select the groups you need. See [Code Mode](#-recommended-code-mode-maximum-token-savings) for the `sqlite.*` API that exposes every group tool through sandboxed JavaScript.
 
 ---
 
-## Built-in Tools (4 tools)
+## codemode (1 tool)
 
-These tools are injected into every group.
+Sandboxed JavaScript execution that exposes all 9 tool groups through the `sqlite.*` API.
 
 | MCP Tool Name         | Code Mode Name           | Description                                                                                                                                                                             |
 | :-------------------- | :----------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `sqlite_execute_code` | _N/A (Sandbox Executor)_ | Execute JavaScript in a sandboxed environment with access to all SQLite tools via the `sqlite.*` API. Enables complex multi-step operations in a single call with 70–90% token savings. |
-| `server_info`         | —                        | Get server information and active tool groups.                                                                                                                                          |
-| `server_health`       | —                        | Get basic health metrics.                                                                                                                                                               |
-| `list_adapters`       | —                        | List all registered database adapters.                                                                                                                                                  |
 
 ---
 
-## core (21 tools + Code Mode)
+## core (25 tools + Code Mode)
 
 Read/write queries, table and index management, and schema discovery.
 
 | MCP Tool Name             | Code Mode Name                | Description                                                                                                                          |
 | :------------------------ | :---------------------------- | :----------------------------------------------------------------------------------------------------------------------------------- |
-| `sqlite_read_query`       | `sqlite.core.readQuery`       | Execute a SELECT query on the SQLite database. Returns rows as JSON. Use parameter binding for safety. Supports cursor pagination.                               |
+| `sqlite_read_query`       | `sqlite.core.readQuery`       | Execute a SELECT query on the SQLite database. Returns rows as JSON. Use parameter binding for safety. Supports cursor pagination and row streaming via `stream: true`.   |
 | `sqlite_write_query`      | `sqlite.core.writeQuery`      | Execute an INSERT, UPDATE, or DELETE query. Returns affected row count. Use parameter binding for safety.                            |
 | `sqlite_upsert`           | `sqlite.core.upsert`          | Insert a row or update it if it already exists (INSERT ON CONFLICT DO UPDATE / INSERT OR REPLACE).                                   |
 | `sqlite_batch_insert`     | `sqlite.core.batchInsert`     | Insert multiple rows in a single statement.                                                                                          |
@@ -56,6 +51,10 @@ Read/write queries, table and index management, and schema discovery.
 | `sqlite_date_add`         | `sqlite.core.dateAdd`         | Add or subtract time from a date/time column using native SQLite datetime modifiers.                                                 |
 | `sqlite_date_diff`        | `sqlite.core.dateDiff`        | Calculate the difference between two date/time columns, returning the result in days, hours, minutes, or seconds.                    |
 | `sqlite_alter_table`      | `sqlite.core.alterTable`      | Alter a table's structure: add, rename, or drop columns, or rename the table. Validates constraints and SQLite-specific limitations. |
+| `sqlite_enable_versioning`| `sqlite.core.enableVersioning`| Add a `_version` column and a BEFORE UPDATE trigger to enforce optimistic concurrency control on a table.                            |
+| `sqlite_disable_versioning`| `sqlite.core.disableVersioning`| Remove the `_version` column and concurrency trigger from a versioned table.                                                       |
+| `sqlite_check_version`    | `sqlite.core.checkVersion`    | Get the current `_version` of a row. Returns null if row doesn't exist.                                                              |
+| `sqlite_conditional_update`| `sqlite.core.conditionalUpdate`| Safely update a row, incrementing `_version` atomically. Will fail if `expectedVersion` does not match the database state.         |
 | `sqlite_create_trigger`   | `sqlite.core.createTrigger`   | Create a database trigger with BEFORE/AFTER/INSTEAD OF timing, column-specific UPDATE triggers, and optional WHEN conditions.        |
 | `sqlite_drop_trigger`     | `sqlite.core.dropTrigger`     | Drop a database trigger with existence checking.                                                                                     |
 
@@ -82,7 +81,7 @@ Comprehensive JSON manipulation — read, write, transform, validate, and analyz
 | `sqlite_json_type`              | `sqlite.json.type`                 | Get the JSON type (null, true, false, integer, real, text, array, object) at a path.                                 |
 | `sqlite_json_array_length`      | `sqlite.json.arrayLength`          | Get the length of a JSON array at the specified path.                                                                |
 | `sqlite_json_array_append`      | `sqlite.json.arrayAppend`          | Append a value to a JSON array using `json_insert()`.                                                                |
-| `sqlite_json_keys`              | `sqlite.json.keys`                 | Get the distinct keys of JSON objects at the specified path.                                                          |
+| `sqlite_json_keys`              | `sqlite.json.keys`                 | Get the distinct keys of JSON objects at the specified path (returns unique keys across all matching rows).          |
 | `sqlite_json_each`              | `sqlite.json.each`                 | Expand a JSON array or object into rows using `json_each()`.                                                         |
 | `sqlite_json_group_array`       | `sqlite.json.groupArray`           | Aggregate column values into a JSON array using `json_group_array()`.                                                |
 | `sqlite_json_group_object`      | `sqlite.json.groupObject`          | Aggregate key-value pairs into a JSON object using `json_group_object()`.                                            |
@@ -109,15 +108,15 @@ Text processing, regex, fuzzy matching, phonetic search, sentiment analysis, hyb
 | `sqlite_text_trim`       | `sqlite.text.trim`           | Trim whitespace from text column values.                                                                                                                                         |
 | `sqlite_text_case`       | `sqlite.text.case`           | Convert text to uppercase or lowercase.                                                                                                                                          |
 | `sqlite_text_substring`  | `sqlite.text.substring`      | Extract a substring from text column using `substr()`.                                                                                                                           |
-| `sqlite_fuzzy_match`     | `sqlite.text.fuzzyMatch`     | Find fuzzy matches using Levenshtein distance. Splits values into tokens by default. Use `maxDistance` 1–3 for similar-length strings.                                           |
+| `sqlite_fuzzy_match`     | `sqlite.text.fuzzyMatch`     | Find fuzzy matches using Levenshtein distance. Splits values into tokens by default (`tokenize: false` to match entire value). Use `maxDistance` 1–3 for similar-length strings. |
 | `sqlite_phonetic_match`  | `sqlite.text.phoneticMatch`  | Find phonetically similar values using Soundex (SQLite native) or Metaphone algorithm.                                                                                           |
 | `sqlite_text_normalize`  | `sqlite.text.normalize`      | Normalize text using Unicode normalization (NFC, NFD, NFKC, NFKD) or strip accents.                                                                                              |
 | `sqlite_text_validate`   | `sqlite.text.validate`       | Validate text values against patterns: email, phone, URL, UUID, IPv4, or custom regex.                                                                                           |
-| `sqlite_advanced_search` | `sqlite.text.advancedSearch` | Advanced search combining exact, fuzzy (Levenshtein), and phonetic (Soundex) matching. Supports cursor pagination and faceted search results.                                    |
+| `sqlite_advanced_search` | `sqlite.text.advancedSearch` | Advanced search combining exact, fuzzy (Levenshtein), and phonetic (Soundex) matching.                                                                                           |
 | `sqlite_hybrid_search`   | `sqlite.text.hybridSearch`   | Hybrid search combining FTS5 text search and vector embedding search using Reciprocal Rank Fusion (RRF). Returns a unified, scored result set.                                   |
-| `sqlite_text_sentiment`  | `sqlite.text.sentiment`      | Perform basic keyword-based sentiment analysis on raw text. Returns sentiment classification, score, confidence, and optionally matched words.                                   |
+| `sqlite_text_sentiment`  | `sqlite.text.sentiment`      | Perform basic keyword-based sentiment analysis on raw text. Returns sentiment classification, score, confidence, and optionally matched words. No database query needed.         |
 | `sqlite_fts_create`      | `sqlite.text.ftsCreate`      | Create an FTS5 full-text search virtual table. `[NATIVE ONLY]`                                                                                                                   |
-| `sqlite_fts_search`      | `sqlite.text.ftsSearch`      | Search an FTS5 table using full-text query syntax. Supports cursor pagination. `[NATIVE ONLY]`                                                                                                               |
+| `sqlite_fts_search`      | `sqlite.text.ftsSearch`      | Search an FTS5 table using full-text query syntax. Supports cursor pagination. `[NATIVE ONLY]`                                                                                   |
 | `sqlite_fts_rebuild`     | `sqlite.text.ftsRebuild`     | Rebuild an FTS5 index to optimize search performance. `[NATIVE ONLY]`                                                                                                            |
 | `sqlite_fts_match_info`  | `sqlite.text.ftsMatchInfo`   | Get FTS5 match ranking information using bm25. `[NATIVE ONLY]`                                                                                                                   |
 | `sqlite_fts_headline`    | `sqlite.text.ftsHeadline`    | Generate highlighted snippets from FTS5 search results using `highlight()` and `snippet()`. `[NATIVE ONLY]`                                                                      |
@@ -143,16 +142,16 @@ Statistical analysis — descriptive stats, percentiles, correlation, regression
 | `sqlite_stats_outliers`            | `sqlite.stats.statsOutliers`          | Detect outliers using IQR (Interquartile Range) or Z-score method.                                                      |
 | `sqlite_stats_regression`          | `sqlite.stats.statsRegression`        | Perform linear or polynomial regression analysis between two columns.                                                   |
 | `sqlite_stats_hypothesis`          | `sqlite.stats.statsHypothesis`        | Perform statistical hypothesis tests: one-sample t-test, two-sample t-test, or chi-square test.                         |
-| `sqlite_stats_detect_anomalies`    | `sqlite.stats.statsDetectAnomalies`   | Detect data distribution anomalies using z-score analysis across numeric columns.                                       |
-| `sqlite_stats_detect_bloat`        | `sqlite.stats.statsDetectBloat`       | Score tables by fragmentation/bloat risk using PRAGMA + dbstat metrics. Risk scores 0–100.                              |
-| `sqlite_stats_detect_schema_risks` | `sqlite.stats.statsDetectSchemaRisks` | Score tables by schema health risk: missing FK indexes, no PKs, wide tables. Risk scores 0–100.                         |
+| `sqlite_stats_detect_anomalies`    | `sqlite.stats.statsDetectAnomalies`   | Detect data distribution anomalies using z-score analysis across numeric columns. Returns per-column risk assessment.   |
+| `sqlite_stats_detect_bloat`        | `sqlite.stats.statsDetectBloat`       | Score tables by fragmentation/bloat risk using PRAGMA + dbstat metrics. Returns weighted risk scores (0-100).           |
+| `sqlite_stats_detect_schema_risks` | `sqlite.stats.statsDetectSchemaRisks` | Score tables by schema health risk: missing FK indexes, no PKs, wide tables, large unindexed tables. Risk scores 0-100. |
 | `sqlite_stats_sample`              | `sqlite.stats.statsSample`            | Get a random sample of rows for exploratory analysis. Configurable sample size (max 1000).                              |
-| `sqlite_window_row_number`         | `sqlite.stats.windowRowNumber`        | Assign sequential row numbers based on ordering. `[NATIVE ONLY]`                                                        |
-| `sqlite_window_rank`               | `sqlite.stats.windowRank`             | Calculate rank of rows (RANK, DENSE_RANK, PERCENT_RANK). `[NATIVE ONLY]`                                               |
-| `sqlite_window_lag_lead`           | `sqlite.stats.windowLagLead`          | Access previous (LAG) or next (LEAD) row values. `[NATIVE ONLY]`                                                        |
-| `sqlite_window_running_total`      | `sqlite.stats.windowRunningTotal`     | Calculate running (cumulative) total. `[NATIVE ONLY]`                                                                   |
-| `sqlite_window_moving_avg`         | `sqlite.stats.windowMovingAvg`        | Calculate moving (rolling) average for time series. `[NATIVE ONLY]`                                                     |
-| `sqlite_window_ntile`              | `sqlite.stats.windowNtile`            | Divide rows into N buckets (quartiles, deciles, percentiles). `[NATIVE ONLY]`                                           |
+| `sqlite_window_row_number`         | `sqlite.stats.windowRowNumber`        | Assign sequential row numbers based on ordering. Useful for pagination and ranking. `[NATIVE ONLY]`                     |
+| `sqlite_window_rank`               | `sqlite.stats.windowRank`             | Calculate rank of rows. RANK leaves gaps after ties, DENSE_RANK does not, PERCENT_RANK gives 0–1 range. `[NATIVE ONLY]` |
+| `sqlite_window_lag_lead`           | `sqlite.stats.windowLagLead`          | Access previous (LAG) or next (LEAD) row values. Useful for comparing consecutive rows. `[NATIVE ONLY]`                 |
+| `sqlite_window_running_total`      | `sqlite.stats.windowRunningTotal`     | Calculate running (cumulative) total. Useful for balance tracking, cumulative metrics. `[NATIVE ONLY]`                  |
+| `sqlite_window_moving_avg`         | `sqlite.stats.windowMovingAvg`        | Calculate moving (rolling) average. Useful for smoothing time series data. `[NATIVE ONLY]`                              |
+| `sqlite_window_ntile`              | `sqlite.stats.windowNtile`            | Divide rows into N buckets. E.g., 4 buckets = quartiles, 10 = deciles, 100 = percentiles. `[NATIVE ONLY]`               |
 
 ---
 
@@ -176,9 +175,9 @@ Vector storage, similarity search, and distance calculations for embeddings and 
 
 ---
 
-## admin (31 Native / 30 WASM group tools + 7 audit + Code Mode)
+## admin (31N/30W group + 7 audit + Code Mode)
 
-Database maintenance — backup/restore, PRAGMA, views, virtual tables, and WAL management.
+Database maintenance — backup/restore, PRAGMA, views, and virtual tables.
 
 | MCP Tool Name                   | Code Mode Name                      | Description                                                                                                               |
 | :------------------------------ | :---------------------------------- | :------------------------------------------------------------------------------------------------------------------------ |
@@ -186,47 +185,48 @@ Database maintenance — backup/restore, PRAGMA, views, virtual tables, and WAL 
 | `sqlite_analyze`                | `sqlite.admin.analyze`              | Analyze table statistics to improve query performance.                                                                    |
 | `sqlite_integrity_check`        | `sqlite.admin.integrityCheck`       | Check database integrity for corruption or errors.                                                                        |
 | `sqlite_optimize`               | `sqlite.admin.optimize`             | Optimize database by reindexing and/or analyzing.                                                                         |
-| `sqlite_restore`                | `sqlite.admin.restore`              | Restore database from a backup file. WARNING: replaces the current database.                                              |
+| `sqlite_restore`                | `sqlite.admin.restore`              | Restore database from a backup file. WARNING: This replaces the current database.                                         |
 | `sqlite_verify_backup`          | `sqlite.admin.verifyBackup`         | Verify a backup file's integrity without restoring it.                                                                    |
 | `sqlite_index_stats`            | `sqlite.admin.indexStats`           | Get detailed statistics for database indexes.                                                                             |
-| `sqlite_pragma_compile_options` | `sqlite.admin.pragmaCompileOptions` | Get the compile-time options used to build SQLite. Use the `filter` parameter to reduce output.                           |
+| `sqlite_pragma_compile_options` | `sqlite.admin.pragmaCompileOptions` | Get the compile-time options used to build SQLite. Use the `filter` parameter to reduce output (~50+ options by default). |
 | `sqlite_pragma_database_list`   | `sqlite.admin.pragmaDatabaseList`   | List all attached databases.                                                                                              |
 | `sqlite_pragma_optimize`        | `sqlite.admin.pragmaOptimize`       | Run `PRAGMA optimize` to improve query performance based on usage patterns.                                               |
 | `sqlite_pragma_settings`        | `sqlite.admin.pragmaSettings`       | Get or set a PRAGMA value.                                                                                                |
 | `sqlite_pragma_table_info`      | `sqlite.admin.pragmaTableInfo`      | Get detailed column information for a table.                                                                              |
-| `sqlite_generate_series`        | `sqlite.admin.generateSeries`       | Generate a series of numbers using `generate_series()` virtual table.                                                     |
-| `sqlite_create_view`            | `sqlite.admin.createView`           | Create a view based on a SELECT query.                                                                                    |
-| `sqlite_list_views`             | `sqlite.admin.listViews`            | List all views in the database.                                                                                           |
-| `sqlite_drop_view`              | `sqlite.admin.dropView`             | Drop (delete) a view from the database.                                                                                   |
-| `sqlite_dbstat`                 | `sqlite.admin.dbstat`               | Get database storage statistics using dbstat virtual table.                                                                |
-| `sqlite_vacuum`                 | `sqlite.admin.vacuum`               | Rebuild the database to reclaim space and optimize structure.                                                              |
-| `sqlite_list_virtual_tables`    | `sqlite.admin.listVirtualTables`    | List all virtual tables in the database.                                                                                  |
-| `sqlite_virtual_table_info`     | `sqlite.admin.virtualTableInfo`     | Get metadata about a specific virtual table.                                                                              |
-| `sqlite_drop_virtual_table`     | `sqlite.admin.dropVirtualTable`     | Drop a virtual table.                                                                                                     |
-| `sqlite_create_csv_table`       | `sqlite.admin.createCsvTable`       | Create a virtual table from a CSV file. Requires the csv extension.                                                       |
-| `sqlite_analyze_csv_schema`     | `sqlite.admin.analyzeCsvSchema`     | Analyze a CSV file structure and infer column types.                                                                       |
-| `sqlite_create_rtree_table`     | `sqlite.admin.createRtreeTable`     | Create an R-Tree virtual table for spatial indexing. Supports 2–5 dimensions.                                             |
-| `sqlite_create_series_table`    | `sqlite.admin.createSeriesTable`    | Create a table populated with a series of numbers.                                                                        |
-| `sqlite_attach_database`        | `sqlite.admin.attachDatabase`       | Attach an external SQLite database file under a schema alias. Restricted to same directory as primary database.            |
-| `sqlite_detach_database`        | `sqlite.admin.detachDatabase`       | Detach a previously attached database by its schema alias. Cannot detach 'main' or 'temp'.                                |
-| `sqlite_vacuum_into`            | `sqlite.admin.vacuumInto`           | Create a compacted, defragmented copy of the database using VACUUM INTO.                                                  |
-| `sqlite_dump`                   | `sqlite.admin.dump`                 | Export the database schema and data as a SQL text dump. `[NATIVE ONLY]`                                                   |
-| `sqlite_reindex`                | `sqlite.admin.reindex`              | Rebuild indexes targeting a specific index, table, or the entire database.                                                |
-| `sqlite_wal`                    | `sqlite.admin.wal`                  | WAL mode management: check status, enable/disable WAL mode, or run checkpoints.                                           |
 
-### Server Audit Tools
+| `sqlite_generate_series` | `sqlite.admin.generateSeries` | Generate a series of numbers using `generate_series()` virtual table. |
+| `sqlite_create_view` | `sqlite.admin.createView` | Create a view based on a SELECT query. |
+| `sqlite_list_views` | `sqlite.admin.listViews` | List all views in the database. |
+| `sqlite_drop_view` | `sqlite.admin.dropView` | Drop (delete) a view from the database. |
+| `sqlite_dbstat` | `sqlite.admin.dbstat` | Get database storage statistics using dbstat virtual table. |
+| `sqlite_vacuum` | `sqlite.admin.vacuum` | Rebuild the database to reclaim space and optimize structure. |
+| `sqlite_list_virtual_tables` | `sqlite.admin.listVirtualTables` | List all virtual tables in the database. |
+| `sqlite_virtual_table_info` | `sqlite.admin.virtualTableInfo` | Get metadata about a specific virtual table. |
+| `sqlite_drop_virtual_table` | `sqlite.admin.dropVirtualTable` | Drop a virtual table. |
+| `sqlite_create_csv_table` | `sqlite.admin.createCsvTable` | Create a virtual table from a CSV file. Requires the csv extension. |
+| `sqlite_analyze_csv_schema` | `sqlite.admin.analyzeCsvSchema` | Analyze a CSV file structure and infer column types. Uses a temporary virtual table. |
+| `sqlite_create_rtree_table` | `sqlite.admin.createRtreeTable` | Create an R-Tree virtual table for spatial indexing. Supports 2–5 dimensions. |
+| `sqlite_create_series_table` | `sqlite.admin.createSeriesTable` | Create a table populated with a series of numbers. Unlike `generate_series`, this creates a persistent table. |
+| `sqlite_attach_database` | `sqlite.admin.attachDatabase` | Attach an external SQLite database file under a schema alias. Restricted to same directory as primary database. |
+| `sqlite_detach_database` | `sqlite.admin.detachDatabase` | Detach a previously attached database by its schema alias. Cannot detach 'main' or 'temp'. |
+| `sqlite_vacuum_into` | `sqlite.admin.vacuumInto` | Create a compacted, defragmented copy of the database using VACUUM INTO. Does not modify the original. |
+| `sqlite_dump` | `sqlite.admin.dump` | Export the database schema and data as a SQL text dump to a specified file. `[NATIVE ONLY]` |
+| `sqlite_reindex` | `sqlite.admin.reindex` | Rebuild indexes targeting a specific index, table, or the entire database. |
+| `sqlite_wal` | `sqlite.admin.wal` | WAL mode management: check status, enable/disable WAL mode, or run checkpoints with configurable modes. |
 
-> These tools manage pre-mutation DDL snapshots. They are not exposed in Code Mode.
+### Server Management & Audit Tools
 
-| MCP Tool Name                 | Code Mode Name | Description                                                     |
-| :---------------------------- | :------------- | :-------------------------------------------------------------- |
-| `sqlite_audit_list_backups`   | —              | List all available schema audit snapshots.                      |
-| `sqlite_audit_get_backup`     | —              | Retrieve the contents of a specific audit snapshot by filename. |
-| `sqlite_audit_diff_backup`    | —              | Compare an audit snapshot against the live database schema.     |
-| `sqlite_audit_restore_backup` | —              | Restore schema from an audit snapshot with dry-run support.     |
-| `sqlite_audit_cleanup`        | —              | Enforce retention policy and remove expired audit snapshots.    |
-| `sqlite_audit_search`         | —              | Search audit logs by operation, entity, or timestamp.           |
-| `sqlite_server_config`        | —              | Dynamically get or set server configuration (e.g., logLevel).   |
+> These tools manage server configuration and pre-mutation DDL snapshots. They are not exposed in Code Mode.
+
+| MCP Tool Name                 | Code Mode Name | Description                                                       |
+| :---------------------------- | :------------- | :---------------------------------------------------------------- |
+| `sqlite_server_config`        | —              | Change server configuration dynamically (e.g., log levels).       |
+| `sqlite_audit_list_backups`   | —              | List all available schema audit snapshots.                        |
+| `sqlite_audit_get_backup`     | —              | Retrieve the contents of a specific audit snapshot by filename.   |
+| `sqlite_audit_diff_backup`    | —              | Compare an audit snapshot against the live database schema.       |
+| `sqlite_audit_restore_backup` | —              | Restore schema from an audit snapshot with dry-run support.       |
+| `sqlite_audit_cleanup`        | —              | Enforce retention policy and remove expired audit snapshots.      |
+| `sqlite_audit_search`         | —              | Search and filter structured audit logs from the System Database. |
 
 ---
 
@@ -234,12 +234,10 @@ Database maintenance — backup/restore, PRAGMA, views, virtual tables, and WAL 
 
 Transaction control — begin, commit, rollback, savepoints, and atomic multi-statement execution.
 
-> All transaction tools require the **Native backend** (`--sqlite-native`). They are unavailable in WASM mode.
-
 | MCP Tool Name                    | Code Mode Name                   | Description                                                                                                                       |
 | :------------------------------- | :------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------- |
 | `sqlite_transaction_begin`       | `sqlite.transactions.begin`      | Begin a new transaction. Use immediate or exclusive mode for write-heavy operations. `[NATIVE ONLY]`                              |
-| `sqlite_transaction_status`      | `sqlite.transactions.status`     | Check whether a transaction is currently active. Returns status and a boolean flag. `[NATIVE ONLY]`                               |
+| `sqlite_transaction_status`      | `sqlite.transactions.status`     | Check whether a transaction is currently active. Returns status and a boolean flag. Read-only. `[NATIVE ONLY]`                    |
 | `sqlite_transaction_commit`      | `sqlite.transactions.commit`     | Commit the current transaction, making all changes permanent. `[NATIVE ONLY]`                                                     |
 | `sqlite_transaction_rollback`    | `sqlite.transactions.rollback`   | Rollback the current transaction, discarding all changes. `[NATIVE ONLY]`                                                         |
 | `sqlite_transaction_savepoint`   | `sqlite.transactions.savepoint`  | Create a savepoint within the current transaction for partial rollback. `[NATIVE ONLY]`                                           |
@@ -261,7 +259,7 @@ Geospatial operations — Haversine distance/radius queries and SpatiaLite advan
 | `sqlite_geo_cluster`             | `sqlite.geo.cluster`               | Cluster geographic points into grid cells.                                                                        |
 | `sqlite_spatialite_load`         | `sqlite.geo.spatialiteLoad`        | Load SpatiaLite extension for geospatial capabilities. Required before using other spatial tools. `[NATIVE ONLY]` |
 | `sqlite_spatialite_create_table` | `sqlite.geo.spatialiteCreateTable` | Create a spatial table with geometry column using SpatiaLite. `[NATIVE ONLY]`                                     |
-| `sqlite_spatialite_query`        | `sqlite.geo.spatialiteQuery`       | Execute spatial SQL queries using SpatiaLite functions. `[NATIVE ONLY]`                                           |
+| `sqlite_spatialite_query`        | `sqlite.geo.spatialiteQuery`       | Execute spatial SQL queries using SpatiaLite functions (`ST_Distance`, `ST_Within`, etc.). `[NATIVE ONLY]`        |
 | `sqlite_spatialite_analyze`      | `sqlite.geo.spatialiteAnalyze`     | Perform spatial analysis: nearest neighbor, point in polygon, distance matrix. `[NATIVE ONLY]`                    |
 | `sqlite_spatialite_index`        | `sqlite.geo.spatialiteIndex`       | Create, drop, or check spatial R-Tree index on geometry column. `[NATIVE ONLY]`                                   |
 | `sqlite_spatialite_transform`    | `sqlite.geo.spatialiteTransform`   | Perform geometry operations: buffer, intersection, union, centroid, simplify. `[NATIVE ONLY]`                     |
@@ -273,18 +271,18 @@ Geospatial operations — Haversine distance/radius queries and SpatiaLite advan
 
 Read-only schema analysis — dependency graphs, cascade simulation, diagnostics, and migration risk assessment.
 
-| MCP Tool Name                | Code Mode Name                            | Description                                                                                                                                |
-| :--------------------------- | :---------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------- |
-| `sqlite_dependency_graph`    | `sqlite.introspection.dependencyGraph`    | Build a foreign key dependency graph showing relationships between all tables.                                                             |
-| `sqlite_topological_sort`    | `sqlite.introspection.topologicalSort`    | Generate a safe DDL execution order for tables based on foreign key dependencies.                                                          |
-| `sqlite_cascade_simulator`   | `sqlite.introspection.cascadeSimulator`   | Simulate the impact of a DELETE, DROP, or TRUNCATE on a table with severity scoring.                                                       |
-| `sqlite_schema_snapshot`     | `sqlite.introspection.schemaSnapshot`     | Generate a comprehensive snapshot of the database schema — tables, views, indexes, and triggers.                                           |
-| `sqlite_schema_diff`         | `sqlite.introspection.schemaDiff`         | Compare two schema snapshots and report structured drift — added, removed, and modified objects.                                           |
-| `sqlite_constraint_analysis` | `sqlite.introspection.constraintAnalysis` | Analyze database schema for constraint health issues: missing PKs, NULL risks, missing FK indexes.                                        |
-| `sqlite_migration_risks`     | `sqlite.introspection.migrationRisks`     | Analyze DDL statements for SQLite-specific migration risks. Detects ALTER TABLE limitations and destructive operations.                    |
-| `sqlite_storage_analysis`    | `sqlite.introspection.storageAnalysis`    | Analyze database storage health: fragmentation, size breakdown per table, and optimization recommendations.                                |
-| `sqlite_index_audit`         | `sqlite.introspection.indexAudit`         | Audit index effectiveness: find redundant indexes, missing FK indexes, and large unindexed tables. Can recommend composite indexes for specific queries.                                         |
-| `sqlite_query_plan`          | `sqlite.introspection.queryPlan`          | Analyze a SQL query's execution plan. Returns structured EXPLAIN QUERY PLAN output with scan-type classification.                          |
+| MCP Tool Name                | Code Mode Name                            | Description                                                                                                                                                                                                                           |
+| :--------------------------- | :---------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `sqlite_dependency_graph`    | `sqlite.introspection.dependencyGraph`    | Build a foreign key dependency graph showing relationships between all tables. Returns nodes (tables), edges (FK references), circular dependency detection, and root/leaf table identification.                                      |
+| `sqlite_topological_sort`    | `sqlite.introspection.topologicalSort`    | Generate a safe DDL execution order for tables based on foreign key dependencies. `create` direction lists parent tables first; `drop` direction lists child tables first.                                                            |
+| `sqlite_cascade_simulator`   | `sqlite.introspection.cascadeSimulator`   | Simulate the impact of a DELETE, DROP, or TRUNCATE on a table. Shows which tables would be affected through cascading foreign key actions, with severity scoring.                                                                     |
+| `sqlite_schema_snapshot`     | `sqlite.introspection.schemaSnapshot`     | Generate a comprehensive snapshot of the database schema — tables, views, indexes, and triggers — in a single call.                                                                                                                   |
+| `sqlite_schema_diff`         | `sqlite.introspection.schemaDiff`         | Compare two schema snapshots and report structured drift — added, removed, and modified tables, views, indexes, and triggers. Accepts 'current' for live DB or inline snapshot objects.                                               |
+| `sqlite_constraint_analysis` | `sqlite.introspection.constraintAnalysis` | Analyze database schema for constraint health issues: missing primary keys, columns that should be NOT NULL, foreign keys without indexes, and tables that could benefit from FK relationships.                                       |
+| `sqlite_migration_risks`     | `sqlite.introspection.migrationRisks`     | Analyze DDL statements for SQLite-specific migration risks. Detects ALTER TABLE limitations, large table operations, column type changes, destructive operations, and FTS5 rebuild requirements.                                      |
+| `sqlite_storage_analysis`    | `sqlite.introspection.storageAnalysis`    | Analyze database storage health: fragmentation, size breakdown per table, and optimization recommendations.                                                                                                                           |
+| `sqlite_index_audit`         | `sqlite.introspection.indexAudit`         | Audit index effectiveness: find redundant indexes (prefix duplicates), missing foreign key indexes, and large tables without secondary indexes. Can recommend composite indexes for specific queries. Returns actionable suggestions. |
+| `sqlite_query_plan`          | `sqlite.introspection.queryPlan`          | Analyze a SQL query's execution plan. Returns structured EXPLAIN QUERY PLAN output with scan-type classification and optimization suggestions.                                                                                        |
 
 ---
 
@@ -292,14 +290,14 @@ Read-only schema analysis — dependency graphs, cascade simulation, diagnostics
 
 Schema migration tracking — initialize, record, apply, rollback, and audit migrations with SHA-256 deduplication.
 
-| MCP Tool Name               | Code Mode Name                       | Description                                                                                                                           |
-| :-------------------------- | :----------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------ |
-| `sqlite_migration_init`     | `sqlite.migration.migrationInit`     | Initialize the migration tracking system by creating the `_mcp_migrations` table. Idempotent.                                        |
-| `sqlite_migration_record`   | `sqlite.migration.migrationRecord`   | Record a migration that was applied externally (not executed by this tool). SHA-256 dedup.                                            |
-| `sqlite_migration_apply`    | `sqlite.migration.migrationApply`    | Execute migration SQL and record it atomically. If the SQL fails, no record is created.                                               |
-| `sqlite_migration_rollback` | `sqlite.migration.migrationRollback` | Roll back a migration by ID or version. Requires rollback SQL was recorded. Supports dry-run mode.                                    |
-| `sqlite_migration_history`  | `sqlite.migration.migrationHistory`  | Query migration history with optional filters by status and source system. Supports pagination.                                       |
-| `sqlite_migration_status`   | `sqlite.migration.migrationStatus`   | Get a summary of migration tracking state — latest version, counts by status, and unique source systems.                              |
+| MCP Tool Name               | Code Mode Name                       | Description                                                                                                                                                              |
+| :-------------------------- | :----------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sqlite_migration_init`     | `sqlite.migration.migrationInit`     | Initialize the migration tracking system by creating the `_mcp_migrations` table. Safe to call multiple times — idempotent.                                              |
+| `sqlite_migration_record`   | `sqlite.migration.migrationRecord`   | Record a migration that was applied externally (not executed by this tool). Uses SHA-256 hashing for dedup — duplicate SQL blocks are rejected.                          |
+| `sqlite_migration_apply`    | `sqlite.migration.migrationApply`    | Execute migration SQL and record it atomically. If the SQL fails, no record is created. Uses SHA-256 hashing for dedup.                                                  |
+| `sqlite_migration_rollback` | `sqlite.migration.migrationRollback` | Roll back a migration by ID or version. Requires that rollback SQL was recorded with the migration. Supports dry-run mode to preview the rollback SQL without executing. |
+| `sqlite_migration_history`  | `sqlite.migration.migrationHistory`  | Query migration history with optional filters by status and source system. Supports pagination.                                                                          |
+| `sqlite_migration_status`   | `sqlite.migration.migrationStatus`   | Get a summary of migration tracking state — latest version, counts by status, and unique source systems.                                                                 |
 
 ---
 
@@ -309,29 +307,29 @@ Every tool in db-mcp has a mandatory `outputSchema` defined via Zod. The Vitest 
 
 All schemas are centralized in `src/adapters/sqlite/schemas/` with named exports. **No inline `z.object()` definitions** exist in handler files.
 
-| Schema File        | Groups                       | Key Schemas                                                                                                                                                                                                                                                                                                                     |
-| :----------------- | :--------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `core.ts`          | core                         | `ReadQueryOutputSchema`, `WriteQueryOutputSchema`, `CreateTableOutputSchema`, `ListTablesOutputSchema`, `DescribeTableOutputSchema`, `DropTableOutputSchema`, `GetIndexesOutputSchema`, `CreateIndexOutputSchema`, `DropIndexOutputSchema`, `ListTriggersOutputSchema`, `ListConstraintsOutputSchema`, `DateMathOutputSchema`   |
-| `json.ts`          | json                         | `JsonDiffOutputSchema` + schemas for all 25 JSON tools                                                                                                                                                                                                                                                                          |
-| `text.ts`          | text                         | `TextConcatOutputSchema`, `TextTrimOutputSchema`, `TextCaseOutputSchema`, `TextSubstringOutputSchema`, `AdvancedSearchOutputSchema`, `HybridSearchOutputSchema` + schemas for all 15 text tools                                                                                                                                                             |
-| `fts.ts`           | text (FTS5)                  | `FtsCreateOutputSchema`, `FtsSearchOutputSchema`, `FtsRebuildOutputSchema`                                                                                                                                                                                                                                                      |
-| `stats.ts`         | stats                        | `StatsBasicOutputSchema`, `StatsCountOutputSchema`, `StatsGroupByOutputSchema`, `StatsHistogramOutputSchema`, `StatsPercentileOutputSchema`, `StatsCorrelationOutputSchema`, `StatsHypothesisOutputSchema`, `StatsDetectAnomaliesOutputSchema`, `StatsDetectBloatOutputSchema`, `StatsDetectSchemaRisksOutputSchema`            |
-| `vector.ts`        | vector                       | `VectorSearchOutputSchema`, `VectorStoreOutputSchema`, `VectorBatchStoreOutputSchema`, `VectorGetOutputSchema`, `VectorDeleteOutputSchema`, `VectorCountOutputSchema`, `VectorStatsOutputSchema`, `VectorDimensionsOutputSchema`, `VectorNormalizeOutputSchema`, `VectorDistanceOutputSchema`                                   |
-| `geo.ts`           | geo                          | Schemas for all 4 geo tools                                                                                                                                                                                                                                                                                                     |
+| Schema File        | Groups                       | Key Schemas                                                                                                                                                                                                                                                                                                                   |
+| :----------------- | :--------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `core.ts`          | core                         | `ReadQueryOutputSchema`, `WriteQueryOutputSchema`, `CreateTableOutputSchema`, `ListTablesOutputSchema`, `DescribeTableOutputSchema`, `DropTableOutputSchema`, `GetIndexesOutputSchema`, `CreateIndexOutputSchema`, `DropIndexOutputSchema`, `ListTriggersOutputSchema`, `ListConstraintsOutputSchema`, `DateMathOutputSchema` |
+| `json.ts`          | json                         | `JsonDiffOutputSchema` + schemas for all 25 JSON tools                                                                                                                                                                                                                                                                        |
+| `text.ts`          | text                         | `TextConcatOutputSchema`, `TextTrimOutputSchema`, `TextCaseOutputSchema`, `TextSubstringOutputSchema`, `AdvancedSearchOutputSchema`, `HybridSearchOutputSchema` + schemas for all 15 text tools                                                                                                                               |
+| `fts.ts`           | text (FTS5)                  | `FtsCreateOutputSchema`, `FtsSearchOutputSchema`, `FtsRebuildOutputSchema`                                                                                                                                                                                                                                                    |
+| `stats.ts`         | stats                        | `StatsBasicOutputSchema`, `StatsCountOutputSchema`, `StatsGroupByOutputSchema`, `StatsHistogramOutputSchema`, `StatsPercentileOutputSchema`, `StatsCorrelationOutputSchema`, `StatsHypothesisOutputSchema`, `StatsDetectAnomaliesOutputSchema`, `StatsDetectBloatOutputSchema`, `StatsDetectSchemaRisksOutputSchema`          |
+| `vector.ts`        | vector                       | `VectorSearchOutputSchema`, `VectorStoreOutputSchema`, `VectorBatchStoreOutputSchema`, `VectorGetOutputSchema`, `VectorDeleteOutputSchema`, `VectorCountOutputSchema`, `VectorStatsOutputSchema`, `VectorDimensionsOutputSchema`, `VectorNormalizeOutputSchema`, `VectorDistanceOutputSchema`                                 |
+| `geo.ts`           | geo                          | Schemas for all 4 geo tools                                                                                                                                                                                                                                                                                                   |
 | `admin.ts`         | admin                        | `BackupOutputSchema`, `RestoreOutputSchema`, `VerifyBackupOutputSchema`, `AnalyzeOutputSchema`, `OptimizeOutputSchema`, `IntegrityCheckOutputSchema`, `PragmaSettingsOutputSchema`, `DbstatOutputSchema`, `AttachDatabaseOutputSchema`, `DetachDatabaseOutputSchema`, `VacuumIntoCopyOutputSchema`, `AuditSearchOutputSchema` |
-| `virtual.ts`       | admin (virtual)              | `ListVirtualTablesOutputSchema`, `VirtualTableInfoOutputSchema`, `DropVirtualTableOutputSchema`, `CreateCsvTableOutputSchema`, `AnalyzeCsvSchemaOutputSchema`, `CreateRtreeTableOutputSchema`, `CreateSeriesTableOutputSchema`                                                                                                  |
-| `introspection.ts` | introspection                | `DependencyGraphOutputSchema`, `TopologicalSortOutputSchema`, `CascadeSimulatorOutputSchema`, `SchemaSnapshotOutputSchema`, `SchemaDiffOutputSchema`, `ConstraintAnalysisOutputSchema`, `MigrationRisksOutputSchema`, `StorageAnalysisOutputSchema`, `IndexAuditOutputSchema`, `QueryPlanOutputSchema`                          |
-| `migration.ts`     | migration                    | `MigrationInitOutputSchema`, `MigrationRecordOutputSchema`, `MigrationApplyOutputSchema`, `MigrationRollbackOutputSchema`, `MigrationHistoryOutputSchema`, `MigrationStatusOutputSchema`                                                                                                                                        |
-| `native.ts`        | transactions, stats (window) | `TransactionBeginOutputSchema` … `TransactionExecuteOutputSchema` (8 schemas), `WindowRowNumberOutputSchema` … `WindowNtileOutputSchema` (6 schemas)                                                                                                                                                                            |
-| `spatialite.ts`    | geo (SpatiaLite)             | `SpatialiteLoadOutputSchema` … `SpatialiteImportOutputSchema` (7 schemas)                                                                                                                                                                                                                                                       |
-| `codemode.ts`      | codemode                     | `ExecuteCodeOutputSchema`                                                                                                                                                                                                                                                                                                       |
-| `common.ts`        | _(shared)_                   | `RowRecordSchema` — base row shape                                                                                                                                                                                                                                                                                              |
-| `error-mixin.ts`   | _(shared)_                   | `ErrorFieldsMixin` — 6 optional error fields merged into all output schemas                                                                                                                                                                                                                                                     |
+| `virtual.ts`       | admin (virtual)              | `ListVirtualTablesOutputSchema`, `VirtualTableInfoOutputSchema`, `DropVirtualTableOutputSchema`, `CreateCsvTableOutputSchema`, `AnalyzeCsvSchemaOutputSchema`, `CreateRtreeTableOutputSchema`, `CreateSeriesTableOutputSchema`                                                                                                |
+| `introspection.ts` | introspection                | `DependencyGraphOutputSchema`, `TopologicalSortOutputSchema`, `CascadeSimulatorOutputSchema`, `SchemaSnapshotOutputSchema`, `SchemaDiffOutputSchema`, `ConstraintAnalysisOutputSchema`, `MigrationRisksOutputSchema`, `StorageAnalysisOutputSchema`, `IndexAuditOutputSchema`, `QueryPlanOutputSchema`                        |
+| `migration.ts`     | migration                    | `MigrationInitOutputSchema`, `MigrationRecordOutputSchema`, `MigrationApplyOutputSchema`, `MigrationRollbackOutputSchema`, `MigrationHistoryOutputSchema`, `MigrationStatusOutputSchema`                                                                                                                                      |
+| `native.ts`        | transactions, stats (window) | `TransactionBeginOutputSchema` … `TransactionExecuteOutputSchema` (8 schemas), `WindowRowNumberOutputSchema` … `WindowNtileOutputSchema` (6 schemas)                                                                                                                                                                          |
+| `spatialite.ts`    | geo (SpatiaLite)             | `SpatialiteLoadOutputSchema` … `SpatialiteImportOutputSchema` (7 schemas)                                                                                                                                                                                                                                                     |
+| `codemode.ts`      | codemode                     | `ExecuteCodeOutputSchema`                                                                                                                                                                                                                                                                                                     |
+| `common.ts`        | _(shared)_                   | `RowRecordSchema` — base row shape                                                                                                                                                                                                                                                                                            |
+| `error-mixin.ts`   | _(shared)_                   | `ErrorFieldsMixin` — 6 optional error fields merged into all output schemas                                                                                                                                                                                                                                                   |
 
 ---
 
 ## Related
 
-- **[Tool Filtering](Tool-Filtering)** — Shortcuts, groups, and custom selection
-- **[Code Mode](Code-Mode)** — `sqlite.*` API and token savings
-- **[Home](Home#tool-groups)** — Tool groups overview
+- **[Tool Filtering](Tool-Filtering)** � Shortcuts, groups, and custom selection
+- **[Code Mode](Code-Mode)** � `sqlite.*` API and token savings
+- **[Home](Home#tool-groups)** � Tool groups overview

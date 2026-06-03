@@ -2,6 +2,11 @@
 
 This page tracks changes to the **wiki documentation** only. For project release notes, see the [project Changelog](https://github.com/neverinfamous/db-mcp/blob/main/CHANGELOG.md).
 
+## 2026-06-03: Documentation Drift and Tool Counts
+- **Audit**: Completed a comprehensive `/doc-audit` of the wiki repository against the current `db-mcp` source codebase.
+- **Parity Sync**: Synchronized tool counts in `Home.md` and `Tool-Filtering.md` to reflect the current expansion of the `core` group to 25 tools, bringing the final inventory to 181 Native / 154 WASM specialized tools. 
+- **Tool Reference**: Replaced `Tool-Reference.md` with the latest generated canonical version to accurately document all `outputSchema` implementations and ensure full type safety documentation parity.
+
 ## 2026-06-03: Security & Filesystem Boundary
 - **HTTP Transport**: Updated `HTTP-Transport.md` and `Configuration.md` to document that `ALLOWED_IO_ROOTS` is now a hard requirement for the HTTP transport. Updated docker HTTP examples to include this flag to ensure servers do not crash on startup.
 
