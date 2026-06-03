@@ -16,6 +16,7 @@ This page tracks changes to the **wiki documentation** only. For project release
 
 ### Fixed
 - Corrupted dash (`â€”`) and ellipsis (`â€¦`) characters in `Tool-Reference.md`.
+- Typographical error in `Tool-Reference.md` claiming 9 tool groups for Code Mode instead of 10.
 
 ## [2026-06-02]
 ### Added
