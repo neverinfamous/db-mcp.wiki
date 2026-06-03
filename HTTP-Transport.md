@@ -12,7 +12,8 @@ For remote access, web-based clients, or HTTP-compatible MCP hosts, use the HTTP
 node dist/cli.js \
   --transport http \
   --port 3000 \
-  --sqlite-native ./database.db
+  --sqlite-native ./database.db \
+  --allowed-io-roots $(pwd)
 ```
 
 ### Docker
@@ -22,7 +23,8 @@ docker run --rm -p 3000:3000 \
   -v ./data:/app/data \
   writenotenow/db-mcp:latest \
   --transport http --port 3000 --server-host 0.0.0.0 \
-  --sqlite-native /app/data/database.db
+  --sqlite-native /app/data/database.db \
+  --allowed-io-roots /app/data
 ```
 
 > **Important:** Use `--server-host 0.0.0.0` to bind to all interfaces in Docker. Without this, the server may only listen on `localhost` inside the container.
@@ -48,7 +50,7 @@ Sessions are managed via the `Mcp-Session-Id` header.
 For serverless or stateless deployments where sessions are not needed:
 
 ```bash
-node dist/cli.js --transport http --port 3000 --stateless --sqlite-native ./database.db
+node dist/cli.js --transport http --port 3000 --stateless --sqlite-native ./database.db --allowed-io-roots $(pwd)
 ```
 
 In stateless mode:
@@ -85,6 +87,7 @@ The HTTP transport includes comprehensive security protections:
 
 | Feature                    | Description                                                               |
 | -------------------------- | ------------------------------------------------------------------------- |
+| **Filesystem Hard Gate**   | **Requires `ALLOWED_IO_ROOTS`** to explicitly define authorized IO boundaries |
 | **DNS Rebinding Guard**    | `validateHostHeader()` validates Host headers                             |
 | **Security Headers**       | CSP, X-Content-Type-Options, X-Frame-Options, Cache-Control, and more    |
 | **Rate Limiting**          | 100 requests/minute per IP (configurable via `MCP_RATE_LIMIT_MAX`)       |
@@ -116,7 +119,8 @@ docker run --rm -p 3000:3000 \
   -v ./data:/app/data \
   writenotenow/db-mcp:latest \
   --transport http --port 3000 --server-host 0.0.0.0 \
-  --sqlite-native /app/data/database.db
+  --sqlite-native /app/data/database.db \
+  --allowed-io-roots /app/data
 ```
 
 ### HTTP with OAuth
@@ -127,7 +131,8 @@ docker run --rm -p 3000:3000 \
   writenotenow/db-mcp:latest \
   --transport http --port 3000 --server-host 0.0.0.0 \
   --oauth-enabled --oauth-issuer http://keycloak:8080/realms/db-mcp --oauth-audience db-mcp-server \
-  --sqlite-native /app/data/database.db
+  --sqlite-native /app/data/database.db \
+  --allowed-io-roots /app/data
 ```
 
 ### Stateless + Audit
@@ -138,7 +143,8 @@ docker run --rm -p 3000:3000 \
   writenotenow/db-mcp:latest \
   --transport http --port 3000 --server-host 0.0.0.0 --stateless \
   --audit-log stderr \
-  --sqlite-native /app/data/database.db
+  --sqlite-native /app/data/database.db \
+  --allowed-io-roots /app/data
 ```
 
 ---

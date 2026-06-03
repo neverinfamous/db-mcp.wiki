@@ -88,6 +88,7 @@ Every tool is mapped to a scope. Tools within the `core` group default to `read`
 - **Identifier sanitization** — table/column names are validated against `[a-zA-Z0-9_]` patterns and double-quoted
 - **WHERE clause validation** — Unicode-normalized validation prevents injection through SQL-like characters
 - **Read query enforcement** — `sqlite_read_query` rejects `INSERT`, `UPDATE`, `DELETE`, `DROP`, `CREATE`, `ALTER` statements
+- **Path Traversal Prevention** — database exports, backups, dumps, and CSV imports enforce strict path boundaries preventing arbitrary file reads/writes. `ALLOWED_IO_ROOTS` enforces a sandbox using symlink-aware realpath resolution.
 
 ### Structured Error Handling
 
