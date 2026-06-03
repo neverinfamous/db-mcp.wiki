@@ -12,17 +12,17 @@ Complete reference of all 177 db-mcp tools organized by 10 tool groups + codemod
 | **Built-in**    | `server_info`, `health`, `adapters`, `execute_code` |       4 |       4 | Always on (Code Mode can be excluded via rules) |
 | **MCP total**   | Inventory + Built-in (`tools/list`)                 | **181** | **154** | **What a client sees via `tools/list`**         |
 
-> Use [Tool Filtering](#ï¸�-tool-filtering) to select the groups you need. See [Code Mode](#-recommended-code-mode-maximum-token-savings) for the `sqlite.*` API that exposes every group tool through sandboxed JavaScript.
+> Use [Tool Filtering](#️-tool-filtering) to select the groups you need. See [Code Mode](#-recommended-code-mode-maximum-token-savings) for the `sqlite.*` API that exposes every group tool through sandboxed JavaScript.
 
 ---
 
 ## codemode (1 tool)
 
-Sandboxed JavaScript execution that exposes all 10 tool groups through the `sqlite.*` API.
+Sandboxed JavaScript execution that exposes all 9 tool groups through the `sqlite.*` API.
 
 | MCP Tool Name         | Code Mode Name           | Description                                                                                                                                                                             |
 | :-------------------- | :----------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sqlite_execute_code` | _N/A (Sandbox Executor)_ | Execute JavaScript in a sandboxed environment with access to all SQLite tools via the `sqlite.*` API. Enables complex multi-step operations in a single call with 70â€“90% token savings. |
+| `sqlite_execute_code` | _N/A (Sandbox Executor)_ | Execute JavaScript in a sandboxed environment with access to all SQLite tools via the `sqlite.*` API. Enables complex multi-step operations in a single call with 70–90% token savings. |
 
 ---
 
@@ -108,7 +108,7 @@ Text processing, regex, fuzzy matching, phonetic search, sentiment analysis, hyb
 | `sqlite_text_trim`       | `sqlite.text.trim`           | Trim whitespace from text column values.                                                                                                                                         |
 | `sqlite_text_case`       | `sqlite.text.case`           | Convert text to uppercase or lowercase.                                                                                                                                          |
 | `sqlite_text_substring`  | `sqlite.text.substring`      | Extract a substring from text column using `substr()`.                                                                                                                           |
-| `sqlite_fuzzy_match`     | `sqlite.text.fuzzyMatch`     | Find fuzzy matches using Levenshtein distance. Splits values into tokens by default (`tokenize: false` to match entire value). Use `maxDistance` 1â€“3 for similar-length strings. |
+| `sqlite_fuzzy_match`     | `sqlite.text.fuzzyMatch`     | Find fuzzy matches using Levenshtein distance. Splits values into tokens by default (`tokenize: false` to match entire value). Use `maxDistance` 1–3 for similar-length strings. |
 | `sqlite_phonetic_match`  | `sqlite.text.phoneticMatch`  | Find phonetically similar values using Soundex (SQLite native) or Metaphone algorithm.                                                                                           |
 | `sqlite_text_normalize`  | `sqlite.text.normalize`      | Normalize text using Unicode normalization (NFC, NFD, NFKC, NFKD) or strip accents.                                                                                              |
 | `sqlite_text_validate`   | `sqlite.text.validate`       | Validate text values against patterns: email, phone, URL, UUID, IPv4, or custom regex.                                                                                           |
@@ -147,7 +147,7 @@ Statistical analysis — descriptive stats, percentiles, correlation, regression
 | `sqlite_stats_detect_schema_risks` | `sqlite.stats.statsDetectSchemaRisks` | Score tables by schema health risk: missing FK indexes, no PKs, wide tables, large unindexed tables. Risk scores 0-100. |
 | `sqlite_stats_sample`              | `sqlite.stats.statsSample`            | Get a random sample of rows for exploratory analysis. Configurable sample size (max 1000).                              |
 | `sqlite_window_row_number`         | `sqlite.stats.windowRowNumber`        | Assign sequential row numbers based on ordering. Useful for pagination and ranking. `[NATIVE ONLY]`                     |
-| `sqlite_window_rank`               | `sqlite.stats.windowRank`             | Calculate rank of rows. RANK leaves gaps after ties, DENSE_RANK does not, PERCENT_RANK gives 0â€“1 range. `[NATIVE ONLY]` |
+| `sqlite_window_rank`               | `sqlite.stats.windowRank`             | Calculate rank of rows. RANK leaves gaps after ties, DENSE_RANK does not, PERCENT_RANK gives 0–1 range. `[NATIVE ONLY]` |
 | `sqlite_window_lag_lead`           | `sqlite.stats.windowLagLead`          | Access previous (LAG) or next (LEAD) row values. Useful for comparing consecutive rows. `[NATIVE ONLY]`                 |
 | `sqlite_window_running_total`      | `sqlite.stats.windowRunningTotal`     | Calculate running (cumulative) total. Useful for balance tracking, cumulative metrics. `[NATIVE ONLY]`                  |
 | `sqlite_window_moving_avg`         | `sqlite.stats.windowMovingAvg`        | Calculate moving (rolling) average. Useful for smoothing time series data. `[NATIVE ONLY]`                              |
@@ -205,7 +205,7 @@ Database maintenance — backup/restore, PRAGMA, views, and virtual tables.
 | `sqlite_drop_virtual_table` | `sqlite.admin.dropVirtualTable` | Drop a virtual table. |
 | `sqlite_create_csv_table` | `sqlite.admin.createCsvTable` | Create a virtual table from a CSV file. Requires the csv extension. |
 | `sqlite_analyze_csv_schema` | `sqlite.admin.analyzeCsvSchema` | Analyze a CSV file structure and infer column types. Uses a temporary virtual table. |
-| `sqlite_create_rtree_table` | `sqlite.admin.createRtreeTable` | Create an R-Tree virtual table for spatial indexing. Supports 2â€“5 dimensions. |
+| `sqlite_create_rtree_table` | `sqlite.admin.createRtreeTable` | Create an R-Tree virtual table for spatial indexing. Supports 2–5 dimensions. |
 | `sqlite_create_series_table` | `sqlite.admin.createSeriesTable` | Create a table populated with a series of numbers. Unlike `generate_series`, this creates a persistent table. |
 | `sqlite_attach_database` | `sqlite.admin.attachDatabase` | Attach an external SQLite database file under a schema alias. Restricted to same directory as primary database. |
 | `sqlite_detach_database` | `sqlite.admin.detachDatabase` | Detach a previously attached database by its schema alias. Cannot detach 'main' or 'temp'. |
@@ -325,11 +325,3 @@ All schemas are centralized in `src/adapters/sqlite/schemas/` with named exports
 | `codemode.ts`      | codemode                     | `ExecuteCodeOutputSchema`                                                                                                                                                                                                                                                                                                     |
 | `common.ts`        | _(shared)_                   | `RowRecordSchema` — base row shape                                                                                                                                                                                                                                                                                            |
 | `error-mixin.ts`   | _(shared)_                   | `ErrorFieldsMixin` — 6 optional error fields merged into all output schemas                                                                                                                                                                                                                                                   |
-
----
-
-## Related
-
-- **[Tool Filtering](Tool-Filtering)** - Shortcuts, groups, and custom selection
-- **[Code Mode](Code-Mode)** — `sqlite.*` API and token savings
-- **[Home](Home#tool-groups)** — Tool groups overview
