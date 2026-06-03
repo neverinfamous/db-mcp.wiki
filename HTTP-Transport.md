@@ -88,9 +88,8 @@ The HTTP transport includes comprehensive security protections:
 | **DNS Rebinding Guard**    | `validateHostHeader()` validates Host headers                             |
 | **Security Headers**       | CSP, X-Content-Type-Options, X-Frame-Options, Cache-Control, and more    |
 | **Rate Limiting**          | 100 requests/minute per IP (configurable via `MCP_RATE_LIMIT_MAX`)       |
-| **CORS**                   | Deny-all by default — explicit `CORS_ORIGINS` env var required           |
-| **Body Size Limits**       | Configurable via `--max-body-bytes` (default 1MB)                        |
-| **Slowloris Protection**   | Configurable read timeouts via `MCP_REQUEST_TIMEOUT`                     |
+| **CORS**                   | Deny-all by default                                                       |
+| **Slowloris Protection**   | Protected via internal HTTP transport defaults                            |
 | **HSTS**                   | Opt-in via `--enableHSTS` for HTTPS deployments                          |
 | **Session Ownership**      | Sessions bound to authenticated subjects (prevents hijacking)            |
 
@@ -104,9 +103,6 @@ The HTTP transport includes comprehensive security protections:
 | --------------------- | --------- | ---------------------------------------------------------- |
 | `MCP_HOST`            | `0.0.0.0` | Host/IP to bind to (CLI: `--server-host`)                  |
 | `MCP_RATE_LIMIT_MAX`  | `100`     | Max requests/minute per IP                                 |
-| `CORS_ORIGINS`        | —         | Comma-separated list of allowed CORS origins               |
-| `MCP_REQUEST_TIMEOUT` | —         | Read timeout in ms (slowloris protection)                  |
-| `MCP_HEADERS_TIMEOUT` | —         | Headers timeout in ms                                      |
 
 ---
 
