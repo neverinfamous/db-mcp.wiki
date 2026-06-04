@@ -18,12 +18,14 @@
 - [Tool Filtering](Tool-Filtering)
 - [Code Mode](Code-Mode)
 - [Tool Reference](Tool-Reference)
+- [Docker Deployment](Docker-Deployment)
 
 ---
 
 ### 🔌 SQLite
 
 - [Extensions](SQLite-Extensions)
+- [Database Encryption](Database-Encryption)
 
 ---
 
