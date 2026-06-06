@@ -16,13 +16,13 @@ The scale of your SQLite database directly influences db-mcp's performance, but 
 - **Performance**: Single-threaded. Writes block reads entirely.
 - **Recommendation**: Restrict WASM to databases under 100MB (like config databases, small logs, or edge deployments where native binaries cannot be compiled).
 
-## 2. Vector Storage Memory Requirements (`sqlite-vss`)
+## 2. Vector Storage Memory Requirements
 
-Vector embeddings require significant memory and disk space.
+Vector embeddings are stored as JSON arrays in db-mcp and processed in memory via V8 JavaScript.
 
 - **Storage Overhead**: Each 1536-dimensional vector (e.g., OpenAI `text-embedding-3-small`) requires roughly ~6KB of storage. 100,000 vectors will consume about ~600MB.
-- **Memory Footprint**: FANN/Faiss indices used by vector search are often loaded directly into memory for fast similarity matching. Plan for 1GB+ of memory for large vector indices (e.g., >200k embeddings).
-- **Recommendation**: Consider adjusting `mmap_size` (via `sqlite_execute_pragma`) to allow SQLite to map index files efficiently into memory rather than caching them.
+- **Memory Footprint**: Because similarity calculations (cosine, dot, euclidean) are computed in JavaScript, vector searches require fetching the vector column into the Node.js process. Searching across large datasets will temporarily increase V8 heap usage.
+- **Recommendation**: Filter down the search space with standard `WHERE` clauses before calculating distances to prevent memory pressure.
 
 ## 3. Schema Cache Footprint
 

@@ -126,7 +126,7 @@ Code Mode executes in a process-level V8 isolate with defense-in-depth protectio
 | **RPC allowlist**             | Only authorized API methods are bridgeable through the MessagePort                     |
 | **Hard timeout**              | Worker terminated if execution exceeds limit (default 30s)                             |
 | **Result size cap**           | Output capped at `CODE_MODE_MAX_RESULT_SIZE` (default 10MB, max 50MB)                  |
-| **Rate limiting**             | 60 executions per minute per client (env-overridable)                                  |
+| **Rate limiting**             | 10 executions per minute per client                                                    |
 | **Sandbox pool**              | LRU pool of 10 sandboxes prevents memory exhaustion                                    |
 | **Readonly enforcement**      | Proxy traps provide structured errors for stripped methods                              |
 

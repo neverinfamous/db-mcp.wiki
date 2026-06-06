@@ -35,8 +35,8 @@ docker run -i --rm \
 ```bash
 git clone https://github.com/neverinfamous/db-mcp.git
 cd db-mcp
-npm install
-npm run build
+pnpm install
+pnpm run build
 ```
 
 Run the server with **Native backend** (better-sqlite3 — full features):
@@ -54,7 +54,7 @@ node dist/cli.js --transport stdio --sqlite ./database.db
 ### Option 3: npm
 
 ```bash
-npm install db-mcp
+pnpm install db-mcp
 ```
 
 ---
@@ -159,7 +159,7 @@ Expected output:
 Run the test suite:
 
 ```bash
-npm run test
+pnpm run test
 ```
 
 ---

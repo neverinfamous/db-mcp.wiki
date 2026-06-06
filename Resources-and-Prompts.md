@@ -66,7 +66,7 @@ AI-powered prompt workflows that guide agents through common database tasks:
 | `sqlite_hybrid_search_workflow` | Hybrid FTS5 + vector search workflow             |
 | `sqlite_demo`                   | Interactive demo of MCP capabilities             |
 
-> **Usage:** Agents can invoke prompts to get structured guidance. For example, an agent might invoke `sqlite_explore_schema` to systematically understand a database before writing queries.
+> **Usage:** Agents can invoke prompts to get structured guidance. For example, an agent might invoke `sqlite_explain_schema` to systematically understand a database before writing queries.
 
 ---
 
@@ -79,7 +79,7 @@ Agents typically start by reading `sqlite://schema` and `sqlite://tables` to und
 ```
 1. Read sqlite://schema → understand tables, columns, types
 2. Read sqlite://health → check database status
-3. Invoke sqlite_explore_schema prompt → guided exploration
+3. Invoke sqlite_explain_schema prompt → guided exploration
 4. Use tools based on discovered schema
 ```
 

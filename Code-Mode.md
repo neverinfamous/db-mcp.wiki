@@ -134,7 +134,7 @@ Code Mode executes inside a secure V8 isolate with defense-in-depth protections:
 | Execution timeout       | 30s        | Hard limit, enforced by isolate engine            |
 | Code input size         | 50KB       | Maximum code payload                             |
 | Result output size      | 10MB       | Default max result (configurable up to 50MB)     |
-| Rate limit              | 60/min     | Per-client execution rate (env-overridable)      |
+| Rate limit              | 10/min     | Per-client execution rate                        |
 | Sandbox pool            | 10 max     | LRU pool prevents memory exhaustion              |
 | RPC call quota          | 100/exec   | Maximum API calls per execution                  |
 

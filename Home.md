@@ -134,10 +134,10 @@ See **[Tool Filtering](Tool-Filtering)** for all customization options.
 After cloning the repository:
 
 ```bash
-npm install                  # Install dependencies
-npm run check                # Lint + TypeScript strict-mode
-npm run bench                # Run performance benchmarks
-npm test                     # Run full test suite
+pnpm install                 # Install dependencies
+pnpm run check               # Lint + TypeScript strict-mode
+pnpm run bench               # Run performance benchmarks
+pnpm test                    # Run full test suite
 ```
 
 ### Benchmarks
@@ -145,8 +145,8 @@ npm test                     # Run full test suite
 The project includes a performance benchmark suite powered by [Vitest Bench](https://vitest.dev/guide/features.html#benchmarking). Benchmarks cover handler dispatch, identifier sanitization, auth middleware, schema parsing, Code Mode, logging, and more.
 
 ```bash
-npm run bench            # Standard output
-npm run bench:verbose    # Detailed table output
+pnpm run bench           # Standard output
+pnpm run bench:verbose   # Detailed table output
 ```
 
 ---

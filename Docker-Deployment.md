@@ -10,7 +10,7 @@ This repository uses a **gatekeeper-orchestrated CI/CD pipeline** that fans out 
 
 ### ✅ Production-Ready Deployment
 
-- **Version**: v1.0.0 (Production/Stable)
+- **Version**: v4.0.0 (Production/Stable)
 - **Base Image**: `node:24-alpine` (Alpine Linux)
 - **Docker Hub**: `writenotenow/db-mcp`
 - **Platforms**: `linux/amd64`, `linux/arm64` (Apple Silicon support)
@@ -63,8 +63,8 @@ Before the Docker deployment workflow can run, add these secrets to your GitHub 
 
 ### Image Configuration
 
-- **Native Backend**: better-sqlite3 with full 122 tools (transactions, window functions, SpatiaLite support)
-- **WASM Fallback**: sql.js with 102 tools (pure JavaScript, no native dependencies)
+- **Native Backend**: better-sqlite3 with full 181 tools (transactions, window functions, SpatiaLite support)
+- **WASM Fallback**: sql.js with 154 tools (pure JavaScript, no native dependencies)
 - **Base**: Node.js 24 on Alpine Linux
 
 ### Supported Platforms
