@@ -125,7 +125,7 @@ Common issues and solutions for db-mcp.
 | ------------------------------------------ | ---------------------------------------- | ------------------------------------------------------------ |
 | TypeScript compilation errors               | Wrong Node.js version                    | Use Node.js 24+ (check `engines` in `package.json`)         |
 | `better-sqlite3` build fails               | Missing C++ build tools                  | Install `build-essential` (Linux), Xcode CLT (macOS), or use Docker |
-| `isolated-vm` build fails                  | Incompatible platform                    | Use Docker or set `CODEMODE_ISOLATION=vm` with `CODEMODE_ISOLATION_INSECURE=1` |
+| `isolated-vm` build fails                  | Incompatible platform                    | Use Docker or install build essentials |
 | Tests fail with `SQLITE_ERROR`             | SQLite version mismatch                  | Ensure SQLite supports features used in tests                |
 
 ---

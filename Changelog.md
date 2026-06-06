@@ -5,6 +5,8 @@ This page tracks changes to the **wiki documentation** only. For project release
 ## [2026-06-06]
 ### Changed
 - Removed deprecated `vm` and `worker` Code Mode isolation options from `Code-Mode.md` and `Configuration.md`, as they were disabled for security.
+- Removed deprecated `vm` isolation fallback advice from `Troubleshooting.md`.
+- Corrected `Audit-Trail.md` to reflect that `sqlite_audit_search` is not exposed in Code Mode.
 - Corrected `CODE_MODE_MAX_RESULT_SIZE` default value in `Configuration.md` from `102400` (100KB) to `10485760` (10MB) to match the actual runtime default.
 
 ## [2026-06-03]

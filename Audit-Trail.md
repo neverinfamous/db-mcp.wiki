@@ -180,7 +180,7 @@ Five MCP tools provide agent access to backup snapshots:
 | `sqlite_audit_diff_backup`  | Compare a snapshot against the live schema                      |
 | `sqlite_audit_restore_backup`| Restore schema from a snapshot (supports dry-run)              |
 | `sqlite_audit_cleanup`      | Enforce retention policy and remove expired snapshots           |
-| `sqlite_audit_search`       | Search and filter structured audit logs with Code Mode support  |
+| `sqlite_audit_search`       | Search and filter structured audit logs                           |
 
 ### Retention
 
