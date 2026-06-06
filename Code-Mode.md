@@ -19,7 +19,7 @@ All `sqlite.*` API calls are forwarded to the main thread via a `MessagePort`-ba
 - **RPC allowlist** — host-side validation prevents workers from invoking unauthorized API methods
 - **Full API access** — all 10 tool groups available via `sqlite.*` namespaces
 
-Set `CODEMODE_ISOLATION=vm` with `CODEMODE_ISOLATION_INSECURE=1` to fall back to the in-process `vm` module sandbox if needed (not recommended for production).
+
 
 ---
 
@@ -152,7 +152,7 @@ Code Mode executes inside a secure V8 isolate with defense-in-depth protections:
 
 | Variable                    | Default   | Description                                                        |
 | --------------------------- | --------- | ------------------------------------------------------------------ |
-| `CODEMODE_ISOLATION`        | `isolate` | Sandbox type: `isolate` (native V8) or `vm` (requires `_INSECURE`)|
+| `CODEMODE_ISOLATION`        | `isolate` | Sandbox type (only `isolate` is supported for security reasons)    |
 | `CODE_MODE_MAX_RESULT_SIZE` | `10485760`| Max result payload in bytes (default 10MB, cap 50MB)               |
 
 ---

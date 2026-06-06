@@ -93,8 +93,8 @@ The db-mcp server can be started with various options. CLI flags override corres
 | `NO_AUTH_ENFORCEMENT` | `false` | Bypass auth enforcement |
 | `LOG_LEVEL` | `info` | Log verbosity: `debug`, `info`, `warning`, `error` |
 | `METADATA_CACHE_TTL_MS` | `5000` | Schema cache TTL in ms (auto-invalidated on DDL operations) |
-| `CODEMODE_ISOLATION` | `isolate` | Code Mode sandbox: `isolate` (isolated-vm native) or `worker` |
-| `CODE_MODE_MAX_RESULT_SIZE` | `102400` | Max Code Mode result payload in bytes |
+| `CODEMODE_ISOLATION` | `isolate` | Code Mode sandbox (`isolate` only) |
+| `CODE_MODE_MAX_RESULT_SIZE` | `10485760` | Max Code Mode result payload in bytes |
 | `MCP_RATE_LIMIT_MAX` | `100` | Max requests/minute per IP (HTTP transport) |
 | `CSV_EXTENSION_PATH` | — | Custom path to CSV extension binary (native only) |
 | `SPATIALITE_PATH` | — | Custom path to SpatiaLite extension binary (native only) |

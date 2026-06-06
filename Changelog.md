@@ -2,6 +2,11 @@
 
 This page tracks changes to the **wiki documentation** only. For project release notes, see the [project Changelog](https://github.com/neverinfamous/db-mcp/blob/main/CHANGELOG.md).
 
+## [2026-06-06]
+### Changed
+- Removed deprecated `vm` and `worker` Code Mode isolation options from `Code-Mode.md` and `Configuration.md`, as they were disabled for security.
+- Corrected `CODE_MODE_MAX_RESULT_SIZE` default value in `Configuration.md` from `102400` (100KB) to `10485760` (10MB) to match the actual runtime default.
+
 ## [2026-06-03]
 ### Added
 - `--help` / `-h` flag to CLI Server Options in `Configuration.md`.
