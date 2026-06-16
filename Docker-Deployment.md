@@ -10,7 +10,7 @@ This repository uses a **gatekeeper-orchestrated CI/CD pipeline** that fans out 
 
 ### ✅ Production-Ready Deployment
 
-- **Version**: v4.0.0 (Production/Stable)
+- **Version**: <version> (Production/Stable)
 - **Base Image**: `node:24-alpine` (Alpine Linux)
 - **Docker Hub**: `writenotenow/db-mcp`
 - **Platforms**: `linux/amd64`, `linux/arm64` (Apple Silicon support)

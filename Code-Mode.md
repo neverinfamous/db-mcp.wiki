@@ -60,7 +60,8 @@ Code Mode exposes all tool groups through namespaced API objects:
 
 | Namespace              | Group           | Description                               |
 | ---------------------- | --------------- | ----------------------------------------- |
-| `sqlite.core.*`        | core            | Read/write queries, tables, indexes       |
+| `sqlite.core.*`        | core            | Read/write queries, upsert, counts        |
+| `sqlite.schema.*`      | schema          | Tables, indexes, views, triggers          |
 | `sqlite.json.*`        | json            | JSON/JSONB operations                     |
 | `sqlite.text.*`        | text            | Text processing, FTS5, fuzzy matching     |
 | `sqlite.stats.*`       | stats           | Statistical analysis, window functions    |
@@ -70,6 +71,8 @@ Code Mode exposes all tool groups through namespaced API objects:
 | `sqlite.transactions.*`| transactions    | Transaction control (Native only)         |
 | `sqlite.introspection.*`| introspection  | Schema analysis, dependency graphs        |
 | `sqlite.migration.*`   | migration       | Migration tracking                        |
+| `sqlite.performance.*` | performance     | Query explain, anomaly detection          |
+| `sqlite.monitoring.*`  | monitoring      | Active locks, memory usage, DB stats      |
 
 ### Utility Methods
 

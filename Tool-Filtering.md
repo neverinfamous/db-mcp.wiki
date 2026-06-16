@@ -24,8 +24,8 @@ If you prefer individual tool calls, use a shortcut or custom group combination.
 
 | Shortcut     | WASM   | Native | + Built-in | What's Included                |
 | ------------ | ------ | ------ | ---------- | ------------------------------ |
-| `starter`    | **65** | **70** | +4         | Core, JSON, Text               |
-| `analytics`  | 67     | 73     | +4         | Core, JSON, Stats              |
+| `starter`    | **50** | **50** | +4         | Core, JSON                 |
+| `analytics`  | 42     | 48     | +4         | Core, Stats                |
 | `search`     | 51     | 56     | +4         | Core, Text, Vector             |
 | `spatial`    | 40     | 47     | +4         | Core, Geo, Vector              |
 | `dev-schema` | 41     | 41     | +4         | Core, Introspection, Migration |
@@ -97,7 +97,7 @@ You can list individual tool names (without `+` prefix) to create a fully custom
 --tool-filter "starter,+stats"
 
 # Subtractive
---tool-filter "starter,-text"
+--tool-filter "starter,-json"
 ```
 
 ### Legacy Syntax (still supported)

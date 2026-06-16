@@ -96,18 +96,21 @@ The codebase is organized into modular components under `src/`:
 
 ### Tool Groups
 
-| Group           | WASM | Native | Description                                |
-| --------------- | ---- | ------ | ------------------------------------------ |
-| `core`          | 25   | 25     | Basic CRUD, schema, tables                 |
-| `json`          | 25   | 25     | JSON/JSONB operations, analysis            |
-| `text`          | 15   | 20     | Text processing + FTS5 + advanced search   |
-| `stats`         | 17   | 23     | Descriptive, inference, window functions   |
-| `vector`        | 11   | 11     | Vector storage, similarity search          |
-| `admin`         | 30   | 31     | DB maintenance, backup, virtual tables     |
-| `transactions`  | 0    | 8      | Commit, rollback, savepoints (Native only) |
-| `geo`           | 4    | 11     | Geospatial + SpatiaLite (Native only)      |
-| `introspection` | 10   | 10     | Schema mapping, FK graph, analysis         |
-| `migration`     | 6    | 6      | Schema migration tracking (opt-in)         |
+| Group           | Tools | Description                                |
+| --------------- | ----- | ------------------------------------------ |
+| `core`          | 13    | Basic CRUD operations                      |
+| `schema`        | 16    | DDL schema management (tables, indexes)    |
+| `json`          | 25    | JSON/JSONB operations, analysis            |
+| `text`          | 20    | Text processing + FTS5 + advanced search   |
+| `stats`         | 20    | Descriptive, inference, window functions   |
+| `vector`        | 11    | Vector storage, similarity search          |
+| `admin`         | 26    | DB maintenance, backup, virtual tables     |
+| `transactions`  | 8     | Commit, rollback, savepoints (Native only) |
+| `geo`           | 11    | Geospatial + SpatiaLite (Native only)      |
+| `introspection` | 10    | Schema mapping, FK graph, analysis         |
+| `migration`     | 6     | Schema migration tracking (opt-in)         |
+| `performance`   | 6     | Query explain, anomaly and bloat detection |
+| `monitoring`    | 5     | Active locks, memory usage, DB stats       |
 
 > +4 built-in tools (`server_info`, `server_health`, `list_adapters`, `sqlite_execute_code`) are injected into every group. See [Tool Reference](Tool-Reference) for the complete inventory.
 

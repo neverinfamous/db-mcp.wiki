@@ -44,6 +44,9 @@ Dynamic documentation — filtered by your `--tool-filter` selection. Only group
 | `sqlite://help/geo`          | Geo group tool reference                  |
 | `sqlite://help/introspection`| Introspection group tool reference        |
 | `sqlite://help/migration`    | Migration group tool reference            |
+| `sqlite://help/performance`  | Performance group tool reference          |
+| `sqlite://help/schema`       | Schema group tool reference               |
+| `sqlite://help/monitoring`   | Monitoring group tool reference           |
 
 > **Tip:** Help resources respect `--tool-filter`. If you run with `--tool-filter core,json`, only `sqlite://help/core` and `sqlite://help/json` appear (plus `sqlite://help`). This keeps the agent's context focused.
 

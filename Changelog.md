@@ -2,6 +2,10 @@
 
 This page tracks changes to the **wiki documentation** only. For project release notes, see the [project Changelog](https://github.com/neverinfamous/db-mcp/blob/main/CHANGELOG.md).
 
+## [2026-06-15]
+### Changed
+- Re-distributed `starter` and `analytics` meta-group shortcuts to correctly adhere to the 70-tool maximum limit by removing `text` from `starter` and `json` from `analytics`. Tool counts and syntax examples updated in `Tool-Filtering.md`.
+
 ## [2026-06-06]
 ### Fixed
 - Corrected `Audit-Trail.md` to reflect that `sqlite_audit_search` is not exposed in Code Mode.
