@@ -33,6 +33,7 @@
 
 - [OAuth & Security](OAuth-and-Security)
 - [Audit Trail](Audit-Trail)
+- [Observability](Observability)
 - [Capacity Planning](Capacity-Planning)
 - [Performance Tuning](Performance-Tuning)
 - [Troubleshooting](Troubleshooting)
