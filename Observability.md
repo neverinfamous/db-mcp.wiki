@@ -96,7 +96,7 @@ All metrics exposed via the Prometheus exposition endpoint:
 | `db_mcp_resource_reads_total` | counter | `resource` | Total resource read invocations per resource URI |
 | `db_mcp_cache_hits_total` | counter | — | Schema cache hit count |
 | `db_mcp_cache_misses_total` | counter | — | Schema cache miss count |
-| `db_mcp_cache_items_total` | gauge | — | Current number of entries in the schema cache |
+| `db_mcp_cache_items` | gauge | — | Current number of entries in the schema cache |
 | `db_mcp_cache_evictions_total` | counter | — | Total schema cache evictions (TTL expiry + manual clears) |
 | `db_mcp_http_errors_total` | counter | `status_code` | Total HTTP 4xx and 5xx response count by status code |
 | `db_mcp_uptime_seconds` | gauge | — | Total server uptime in seconds |
@@ -191,7 +191,7 @@ services:
 ### Grafana
 
 A pre-built dashboard JSON definition is available in `examples/observability/grafana-dashboard.json`. To import:
-1. Open Grafana UI (`http://localhost:3000` or `http://localhost:3001`).
+1. Open Grafana UI (`http://localhost:3011`).
 2. Navigate to **Dashboards** → **New** → **Import**.
 3. Upload `grafana-dashboard.json` or paste its contents.
 4. Select your Prometheus data source.
