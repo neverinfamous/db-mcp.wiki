@@ -4,7 +4,7 @@ The `db-mcp` server is designed to be highly performant, but deploying it in pro
 
 ## 1. Schema Caching (`METADATA_CACHE_TTL_MS`)
 
-Database introspection queries (e.g., retrieving table structures, indexes, and foreign keys) are expensive. `db-mcp` caches schema metadata in memory to accelerate tools like `sqlite_list_tables` and `sqlite_describe_table`.
+Database introspection queries (e.g., retrieving table structures, indexes, and foreign keys) are expensive. `db-mcp` caches schema metadata in memory (default: `5000` ms / 5 seconds) to accelerate tools like `sqlite_list_tables` and `sqlite_describe_table`, and automatically invalidates cached entries whenever DDL operations (`CREATE`, `ALTER`, `DROP`) are executed.
 
 ### Recommended Configurations
 
@@ -37,18 +37,22 @@ export METADATA_CACHE_TTL_MS=3600000
 
 ## 3. Tool Filtering Strategies
 
-Exposing all 139+ tools to an LLM simultaneously carries a severe performance penalty. It increases the system prompt payload size, costing you more tokens and slowing down the LLM's Time-To-First-Token (TTFT).
+Exposing all 170+ tools (174 including built-in tools on Native, 147 on WASM) to an LLM simultaneously carries a severe performance penalty. It increases the system prompt payload size, costing you more tokens and slowing down the LLM's Time-To-First-Token (TTFT).
 
 ### The Impact of Filters
-Using the `TOOL_GROUPS` environment variable or the `--tool-groups` CLI flag allows you to selectively mount only the tools your agent needs.
+Using the `DB_MCP_TOOL_FILTER` environment variable or the `--tool-filter` CLI flag allows you to selectively mount only the tools your agent needs.
 
-- **Full Mount (No Filter):** Exposes all tools. High latency, high token cost.
-- **`core,introspection`:** Exposes ~30 tools. Ideal for general-purpose reasoning agents. Reduces the tool description payload by ~75%.
-- **`search,readonly`:** Ideal for customer-facing RAG bots. Prevents the LLM from hallucinating administrative or write tools.
+- **`codemode` (Recommended):** Exposes `sqlite_execute_code` plus built-in health/discovery tools, cutting tool-definition token overhead by 70–90% while preserving programmatic access to all 10 tool groups via the `sqlite.*` SDK.
+- **`starter` (`core,json`):** Exposes 50 group tools (+4 built-ins). Ideal for general-purpose CRUD and JSON workloads.
+- **`search` (`core,text,vector`):** Exposes 56 group tools on Native (51 on WASM). Ideal for RAG and hybrid FTS5 + vector search agents.
+- **`minimal` (`core`):** Exposes 25 core CRUD tools (+4 built-ins).
+- **Full Mount (`full` or no filter):** Exposes all tools. High latency and high token cost.
+
+- **`core,introspection`:** Exposes 35 group tools (+4 built-ins). Ideal for schema exploration and general-purpose reasoning agents. Reduces the tool description payload by ~78%.
 
 ```bash
 # Mount only the necessary tool groups
-db-mcp --tool-groups core,introspection,stats
+db-mcp --tool-filter core,introspection,stats
 ```
 
 ## 4. Code Mode vs. Individual Tools
@@ -66,3 +70,27 @@ The `db-mcp` server offers two distinct paradigms for database interaction: issu
 - **Performance:** Eliminates the network latency of multi-step LLM reasoning loops. The script runs entirely within a native V8 isolate on the server.
 
 *Rule of Thumb: If a question requires more than two sequential queries to answer, prompt the agent to use Code Mode.*
+
+---
+
+## 5. Framework & Hot-Path Benchmarks
+
+Performance benchmarks (`pnpm run bench`, 9 suites / 44 tests powered by Vitest bench) continuously validate that framework plumbing, security checks, and schema validation add negligible overhead relative to SQLite I/O:
+
+| Suite | Representative Operation | Throughput (hz) | Mean Latency |
+| :--- | :--- | :---: | :---: |
+| **Handler Dispatch** | Tool lookup (`Map.get` / `toolRegistry.get`) | `10.35M – 10.62M / sec` | `~0.1 µs` |
+| **Handler Dispatch** | Full lookup → handler → serialize pipeline | `2.24M / sec` | `~0.5 µs` |
+| **Resource & Prompts** | Resource URI lookup & template scan | `10.33M – 10.82M / sec` | `~0.1 µs` |
+| **Transport & Auth** | OAuth scope checks (`hasAdminScope`, `hasWriteScope`, `hasReadScope`) | `7.96M – 9.35M / sec` | `~0.1–0.2 µs` |
+| **Transport & Auth** | Bearer token extraction (`extractBearerToken`) | `4.30M – 7.86M / sec` | `~0.2–0.3 µs` |
+| **Transport & Auth** | HTTP rate limit check (single IP / 100 random IPs) | `3.66M / sec` / `58.9K / sec` | `~0.3 µs` / `17.9 µs` |
+| **Utilities** | Identifier validation & quoting (`validateIdentifier`, `quoteIdentifier`, `sanitizeIdentifier`) | `3.49M – 8.80M / sec` | `~0.1–0.3 µs` |
+| **Utilities** | SQL & WHERE clause validation (`validateQuery`, `sanitizeWhereClause`) | `165K – 2.05M / sec` | `~0.5–6.7 µs` |
+| **Database Operations** | Schema & metadata cache hit (`METADATA_CACHE_TTL_MS`) | `4.81M – 5.99M / sec` | `~0.2 µs` |
+| **Database Operations** | Query result → JSON / column-keyed objects (2 rows / 100 rows) | `2.33M–4.52M / sec` / `76.7K–93.7K / sec` | `~0.2–0.4 µs` / `11–13.6 µs` |
+| **Schema Parsing** | Zod schema parse (`ListTables`, `DescribeTable`, `ReadQuery`, `WriteQuery`) | `2.78M – 9.48M / sec` | `~0.1–0.6 µs` |
+| **Tool Filtering** | `getAllToolNames()` (cached) / `parseToolFilter("codemode")` | `9.65M / sec` / `1.23M / sec` | `~0.1 µs` / `~0.9 µs` |
+| **Logger & Sanitization** | Filtered `logger.debug()` (no-op) / `logger.info()` with sanitization | `10.12M / sec` / `65.8K–105.1K / sec` | `~0.1 µs` / `11.6–18.6 µs` |
+| **Code Mode** | `validateCode()` blocked early rejection / safe short code (50 chars) | `1.71M / sec` / `355.5K / sec` | `~0.6 µs` / `~2.9 µs` |
+| **Code Mode** | Sandbox execution (trivial / console capture / 9-group API bindings) | `381–413 / sec` / `208 / sec` | `~2.5–2.7 ms` / `~5.2 ms` |
