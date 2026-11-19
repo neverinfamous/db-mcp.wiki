@@ -1,36 +1,38 @@
 # Audit Trail
 
-db-mcp includes a built-in JSONL audit trail with per-call token estimates, OAuth identity, timing, and outcome. Write/admin tools are always logged; read-scoped tools can be opted in via `--audit-reads`. Size-based log rotation prevents unbounded growth.
+`db-mcp` includes a built-in structured audit trail with per-call token estimates, OAuth identity, timing, and outcome. Write/admin tools are always logged; read-scoped tools can be opted in via `--audit-reads`. Audit entries persist either to a WAL-mode **SQLite `SystemDb` sidecar** (`--audit-log ./audit.db`) or as newline-delimited **JSONL** to `stderr` (`--audit-log stderr`).
 
 ---
 
 ## Enabling
 
-**CLI flags:**
+**CLI flags (SQLite `SystemDb` file mode):**
 
 ```bash
-node dist/cli.js --audit-log /var/log/audit.jsonl --sqlite-native ./database.db
+node dist/cli.js --audit-log ./audit.db --sqlite-native ./database.db
 
-# Omit tool arguments from entries
-node dist/cli.js --audit-log /var/log/audit.jsonl --audit-no-redact --sqlite-native ./database.db
+# Disable argument redaction (include raw tool arguments)
+node dist/cli.js --audit-log ./audit.db --audit-no-redact --sqlite-native ./database.db
 ```
 
 **Environment variables:**
 
-| Variable             | Default    | Description                                           |
-| -------------------- | ---------- | ----------------------------------------------------- |
-| `AUDIT_LOG`          | —          | File path or `stderr` to enable audit logging         |
-| `AUDIT_REDACT`       | `true`     | Redact tool arguments from entries (default: on)      |
-| `AUDIT_READS`        | `false`    | Log read-scoped tool calls (compact entries)          |
+| Variable             | Default    | Description                                                    |
+| -------------------- | ---------- | -------------------------------------------------------------- |
+| `AUDIT_LOG`          | —          | SQLite `SystemDb` file path, or `stderr` (JSONL) to enable     |
+| `AUDIT_REDACT`       | `true`     | Redact tool arguments from entries (default: on)               |
+| `AUDIT_READS`        | `false`    | Log read-scoped tool calls (compact entries)                   |
 
 **Docker:**
 
 ```bash
 docker run --rm -p 3000:3000 \
+  -e MCP_AUTH_TOKEN=replace-me \
   -v ./data:/app/data \
   writenotenow/db-mcp:latest \
   --transport http --port 3000 --server-host 0.0.0.0 \
-  --audit-log /var/log/audit.jsonl \
+  --allowed-io-roots /app/data \
+  --audit-log /app/data/audit.db \
   --sqlite-native /app/data/database.db
 ```
 
@@ -46,13 +48,13 @@ For Docker, Kubernetes, and orchestrated environments, route audit entries direc
 AUDIT_LOG=stderr
 ```
 
-The orchestrator (Docker log driver, Kubernetes Fluentd/Fluentbit, CloudWatch Logs, etc.) captures stderr natively — no volume mounts or log rotation needed.
+The orchestrator (Docker log driver, Kubernetes Fluentd/Fluentbit, CloudWatch Logs, etc.) captures stderr JSONL natively without opening a `SystemDb` file.
 
 ---
 
-## JSONL Format
+## Entry Schema (`stderr` JSONL & `SystemDb` `audit_logs`)
 
-Each line is a self-contained JSON object:
+Each entry contains the following structured fields (emitted as JSONL lines in `stderr` mode, or stored as columns in the `audit_logs` SQLite table in file mode):
 
 ```json
 {
@@ -91,7 +93,7 @@ Each line is a self-contained JSON object:
 
 ## Which Tools Are Logged?
 
-Write and admin tools are **always** logged. Read-scoped tools are logged only when `--audit-reads` (or `AUDIT_READS=true`) is enabled.
+Write and admin tools are **always** logged (`sqlite_execute_code` is always logged unless invoked with `readonly: true` or a read-only OAuth token without `--audit-reads`). Read-scoped tools are logged only when `--audit-reads` (or `AUDIT_READS=true`) is enabled.
 
 | Scope   | Groups / Tools                                                              | Logged?                      |
 | ------- | --------------------------------------------------------------------------- | ---------------------------- |
@@ -103,35 +105,30 @@ Read entries are **compact** — `args`, `user`, and `scopes` are omitted to kee
 
 ---
 
-## Agent Access
+## Agent Access (`sqlite://audit`)
 
-The `sqlite://audit` [resource](Resources-and-Prompts) exposes recent audit entries with a session summary to AI agents:
+When audit logging is enabled, the `sqlite://audit` [resource](Resources-and-Prompts) (`text/yaml`) exposes recent audit entries, backup statistics, and a `_meta.tokenEstimate` summary:
 
-```json
-{
-  "summary": {
-    "totalTokenEstimate": 14200,
-    "callCount": 47,
-    "topToolsByTokens": [
-      { "tool": "sqlite_read_query", "calls": 12, "tokens": 8400 },
-      { "tool": "sqlite_execute_code", "calls": 3, "tokens": 3100 }
-    ],
-    "note": "Last 47 tool calls consumed ~14,200 tokens"
-  },
-  "entries": [{ "tool": "sqlite_read_query", "tokenEstimate": 420, "..." }],
-  "total": 47
-}
+```yaml
+entries:
+  - tool: sqlite_write_query
+    durationMs: 3
+    success: true
+    tokenEstimate: 42
+stats:
+  totalEntries: 47
+_meta:
+  tokenEstimate: 310
 ```
 
-The `summary` block gives agents session-level token consumption visibility. When audit logging is disabled, the resource returns an empty array with a status message.
+Agents can also query structured history directly via the `sqlite_audit_search` tool (when the `admin` tool group is enabled).
 
 ---
 
-## Log Rotation
+## Persistence & Log Management
 
-The audit log rotates automatically when it exceeds the configured max size (default: 10MB). On rotation, the current file cascades down a 5-tiered rotation chain (`.1` through `.5`). The oldest archive is deleted when a new rotation occurs.
-
-For container deployments using `--audit-log stderr`, rotation is unnecessary — the orchestrator handles log management.
+- **SQLite `SystemDb` Mode (`--audit-log ./audit.db`)**: Writes structured rows to `audit_logs` (and periodic telemetry snapshots to `metrics_snapshots`) in WAL mode, automatically encrypted via SQLCipher when `DB_ENCRYPTION_KEY` is set.
+- **Container `stderr` Mode (`--audit-log stderr`)**: Streams JSONL directly to standard error so your container runtime (`json-file` `max-size` / `max-file`, Fluentbit, Alloy, Datadog) manages log rotation.
 
 ---
 
@@ -143,10 +140,10 @@ Pre-mutation DDL snapshots automatically capture the state of database objects b
 
 ```bash
 # Enable audit log + backup snapshots
-node dist/cli.js --audit-log /var/log/audit.jsonl --audit-backup --sqlite-native ./database.db
+node dist/cli.js --audit-log ./audit.db --audit-backup --sqlite-native ./database.db
 
 # Also capture sample data
-node dist/cli.js --audit-log /var/log/audit.jsonl --audit-backup --audit-backup-data --sqlite-native ./database.db
+node dist/cli.js --audit-log ./audit.db --audit-backup --audit-backup-data --sqlite-native ./database.db
 ```
 
 | Variable                     | Default    | Description                                |
@@ -156,22 +153,19 @@ node dist/cli.js --audit-log /var/log/audit.jsonl --audit-backup --audit-backup-
 
 ### Snapshotted Tools
 
-Snapshots are triggered by destructive tools:
+Snapshots are triggered automatically before destructive schema/import tools:
 
-| Tool                      | Snapshot Type     |
-| ------------------------- | ----------------- |
-| `sqlite_drop_table`       | Table DDL (+data) |
-| `sqlite_drop_index`       | Object DDL        |
-| `sqlite_truncate`         | Table DDL (+data) |
-| `sqlite_vacuum`           | Table DDL         |
-| `sqlite_drop_view`        | View DDL          |
-| `sqlite_drop_virtual_table`| Virtual table DDL|
-| `sqlite_migration_apply`  | Migration marker  |
-| `sqlite_migration_rollback`| Migration marker |
+| Tool                      | Snapshot Type             |
+| ------------------------- | ------------------------- |
+| `sqlite_drop_table`       | Table DDL (+ sample data) |
+| `sqlite_drop_index`       | Index DDL                 |
+| `sqlite_drop_view`        | View DDL                  |
+| `sqlite_import_csv`       | Target table DDL (+ data) |
+| `sqlite_backup`           | Object DDL                |
 
-### Backup Management Tools
+### Backup & Audit Management Tools
 
-Five MCP tools provide agent access to backup snapshots:
+Six MCP tools (in the `admin` group) provide agent access to backup snapshots and audit history:
 
 | Tool                        | Description                                                     |
 | --------------------------- | --------------------------------------------------------------- |
@@ -180,7 +174,7 @@ Five MCP tools provide agent access to backup snapshots:
 | `sqlite_audit_diff_backup`  | Compare a snapshot against the live schema                      |
 | `sqlite_audit_restore_backup`| Restore schema from a snapshot (supports dry-run)              |
 | `sqlite_audit_cleanup`      | Enforce retention policy and remove expired snapshots           |
-| `sqlite_audit_search`       | Search and filter structured audit logs                           |
+| `sqlite_audit_search`       | Search and filter structured audit logs                         |
 
 ### Retention
 
@@ -188,20 +182,18 @@ Snapshots are cleaned up automatically based on age and count limits. The oldest
 
 ---
 
-## Log Shipping
+## Log Shipping (`--audit-log stderr`)
 
-JSONL format is compatible with standard log aggregation platforms:
+In `--audit-log stderr` mode, JSONL output is compatible with standard log aggregation platforms:
 
 | Platform               | Method                                           |
 | ---------------------- | ------------------------------------------------ |
-| **Datadog**            | File tailing agent or stderr → Docker log driver |
-| **Grafana Loki**       | Promtail file/journal source                     |
+| **Datadog**            | Container log autodiscovery (`com.datadoghq.ad.logs`) |
+| **Grafana Loki**       | Grafana Alloy Docker/file log source             |
 | **Elastic/ELK**        | Filebeat JSONL input                             |
 | **Splunk**             | Universal Forwarder or HEC (JSON)                |
 | **CloudWatch Logs**    | `awslogs` Docker log driver (stderr mode)        |
 | **Fluentd/Fluentbit**  | `tail` plugin with JSON parser                   |
-
-For container deployments, `--audit-log stderr` is the recommended approach.
 
 ---
 
@@ -213,6 +205,7 @@ When OAuth is enabled with audit logging, write/admin audit entries capture the 
 
 ## Related
 
+- **[Observability](Observability)** — Prometheus metrics, OpenTelemetry, and `SystemDb` snapshots
 - **[OAuth & Security](OAuth-and-Security)** — Scope definitions and access control
 - **[Resources & Prompts](Resources-and-Prompts)** — `sqlite://audit` resource
 - **[Code Mode](Code-Mode)** — Admin scope requirements

@@ -20,33 +20,33 @@
 │  │  - Counters (calls, errors, tokens, cache hits/misses, http)     │  │
 │  │  - Circular Buffers (1,000 samples for P50 / P95 / P99 latency)  │  │
 │  │  - OpenTelemetry API Meter (@opentelemetry/api)                  │  │
-│  └──────────────┬─────────────────────────────┬─────────────────────┘  │
-│                 │                             │                        │
-│                 ▼ Periodic Snapshot           ▼ Format-time Exposition │
+│  └──────────────▲─────────────────────────────┬─────────────────────┘  │
+│                 │ 5m Snapshot / 1s Delta Poll │ Format-time Exposition │
+│                 ▼                             ▼                        │
 │  ┌──────────────────────────────┐   ┌───────────────────────────────┐  │
 │  │ SystemDb Sidecar             │   │ Prometheus /metrics Endpoint  │  │
-│  │ (SQLite: metrics_snapshots,  │   │ (HTTP Transport, Port 3100)   │  │
-│  │  audit_logs)                 │   └───────────────┬───────────────┘  │
-│  └──────────────────────────────┘                   │                  │
+│  │ (SQLite: metrics_snapshots,  │   │ (HTTP --port [3000] or        │  │
+│  │  audit_logs)                 │   │  Stdio --port [3105/3130])    │  │
+│  └──────────────┬───────────────┘   └───────────────┬───────────────┘  │
 │                 │                                   │                  │
 │                 ▼ MCP Resource Exposition           │                  │
 │  ┌──────────────────────────────┐                   │                  │
 │  │ sqlite://metrics Resource    │                   │                  │
-│  │ (Available in all transports)│                   │                  │
+│  │ (application/yaml)           │                   │                  │
 │  └──────────────┬───────────────┘                   │                  │
 └─────────────────┼───────────────────────────────────┼──────────────────┘
                   │                                   │
                   ▼                                   ▼
           MCP Client / Agent                  Prometheus / Datadog
-        (stdio & HTTP modes)                     (HTTP mode)
+        (stdio & HTTP modes)                  (HTTP & Stdio modes)
 ```
 
 The observability pipeline consists of five key components:
 
-1. **`MetricsRegistry`**: A high-performance in-memory streaming aggregator that tracks tool calls, execution latencies, token consumption, schema cache performance, HTTP errors, and runtime stats. Latency percentiles ($p50$, $p95$, $p99$) are computed using a bounded circular buffer (1,000 samples per tool) to prevent unbounded memory growth.
-2. **`SystemDb` Sidecar**: When `--audit-log <path>` is configured, metrics snapshots and audit logs are periodically flushed to an embedded SQLite database (`metrics_snapshots` and `audit_logs` tables), enabling cross-restart historical analysis. See [[Audit Trail]] for audit details.
-3. **Prometheus `/metrics` Endpoint**: In HTTP transport mode with `--metrics-export prometheus`, the server serves a standard Prometheus text exposition endpoint at `/metrics`.
-4. **`sqlite://metrics` MCP Resource**: Registered as a standard MCP resource (`sqlite://metrics`) returning JSON-formatted streaming metric summaries. Works across **all** transport modes (stdio, HTTP, SSE).
+1. **`MetricsRegistry`**: A high-performance in-memory streaming aggregator that tracks tool calls, execution latencies, token consumption, schema cache performance, HTTP errors, and runtime stats. Latency percentiles ($p50$, $p95$, $p99$) are computed using a bounded circular buffer (1,000 samples per tool) to prevent unbounded memory growth. *(Per-tool call, latency, and token metrics are recorded by `AuditInterceptor`, so pass `--audit-log <path>` — plus `--audit-reads` to include read-scoped tools.)*
+2. **`SystemDb` Sidecar**: When `--audit-log <path>` (other than `stderr`) is configured, audit rows and metrics snapshots are persisted to a WAL-mode SQLite database (`audit_logs` and `metrics_snapshots` tables, flushed every 5 minutes and on shutdown), and `MetricsRegistry` polls `audit_logs` every 1 second (`syncFromDb`) to aggregate deltas across concurrent/stdio processes. See [[Audit Trail]] for audit details.
+3. **Prometheus `/metrics` Endpoint**: Passing `--metrics-export prometheus` exposes a standard Prometheus text endpoint at `/metrics` in **both** HTTP transport mode (mounted on `--port`, default `3000`) and stdio transport mode (spawns a lightweight Express `/metrics`-only listener on `--port`, default `3105`, bound to `--server-host` / `0.0.0.0`).
+4. **`sqlite://metrics` MCP Resource**: Registered as a standard MCP resource (`sqlite://metrics`) returning YAML-formatted (`application/yaml`) streaming metric summaries across **all** transport modes.
 5. **OpenTelemetry API Integration**: Instruments core metrics using standard `@opentelemetry/api` calls (`gen_ai.server.request.duration`, `gen_ai.server.request.count`, `gen_ai.server.token.usage`). These calls operate as zero-overhead no-ops unless a global `MeterProvider` is registered by an OpenTelemetry SDK.
 
 ---
@@ -55,25 +55,34 @@ The observability pipeline consists of five key components:
 
 | Feature | HTTP Mode (`--transport http`) | Stdio Mode (`--transport stdio`) |
 |---|---|---|
-| **Prometheus `/metrics`** | ✅ Available on configured HTTP port (e.g., `http://host:3100/metrics`) | ❌ No HTTP listener spawned |
-| **`sqlite://metrics` MCP Resource** | ✅ Accessible via MCP `resources/read` | ✅ Accessible via MCP `resources/read` |
+| **Prometheus `/metrics`** | ✅ Mounted on HTTP port (`--port`, default `3000`) | ✅ Lightweight `/metrics` listener spawned when `--metrics-export prometheus` is set (`--port`, default `3105`) |
+| **`sqlite://metrics` MCP Resource** | ✅ Accessible via MCP `resources/read` (`application/yaml`) | ✅ Accessible via MCP `resources/read` (`application/yaml`) |
 | **OpenTelemetry API** | ✅ Active (if `MeterProvider` is registered) | ✅ Active (if `MeterProvider` is registered) |
-| **SystemDb Persistence** | ✅ Active (if `--audit-log` is configured) | ✅ Active (if `--audit-log` is configured) |
+| **SystemDb Persistence** | ✅ Active (if `--audit-log <file>` is configured) | ✅ Active (if `--audit-log <file>` is configured) |
 
 ### HTTP Mode
 
-In HTTP mode, external scrapers (Prometheus, Datadog Agent, VictoriaMetrics, OpenTelemetry Collector) can scrape the `/metrics` endpoint on the server's listener port.
+In HTTP mode, external scrapers (Prometheus, Datadog Agent, VictoriaMetrics, OpenTelemetry Collector) can scrape the `/metrics` endpoint on the server's listener port (note that when OAuth or `MCP_AUTH_TOKEN` is enabled, `/metrics` sits behind auth middleware unless `/metrics` is added to `oauth.publicPaths` or scraped with a bearer token):
 
 ```bash
-node dist/cli.js --transport http --port 3100 --metrics-export prometheus --sqlite-native ./data/db.sqlite
+node dist/cli.js --transport http --port 3100 --no-auth-enforcement \
+  --metrics-export prometheus --allowed-io-roots ./data \
+  --sqlite-native ./data/db.sqlite --audit-log ./data/audit.db --audit-reads
 ```
 
 ### Stdio Mode
 
-In stdio mode (the standard connection method for desktop IDEs like Claude Desktop, Cursor, and VS Code), the process communicates over standard input/output without binding an HTTP port. Metrics are exposed through the MCP resource mechanism:
+In stdio mode (used by desktop IDEs like Antigravity, Claude Desktop, Cursor, and VS Code), `db-mcp` binds no HTTP port by default — **or**, when `--metrics-export prometheus` is passed, spawns a dedicated `/metrics`-only HTTP listener on `--port` (default `3105`, e.g., `--port 3130`):
 
+```bash
+node dist/cli.js --transport stdio --port 3130 \
+  --metrics-export prometheus \
+  --sqlite-native ./data/db.sqlite --audit-log ./data/audit.db --audit-reads
+```
+
+Metrics are also exposed directly over MCP stdio:
 - **URI**: `sqlite://metrics`
-- **MIME Type**: `application/json`
+- **MIME Type**: `application/yaml`
 - **Access**: Clients and AI agents can inspect server metrics at any time by reading the `sqlite://metrics` resource.
 
 ---
@@ -140,11 +149,11 @@ Tool Execution
 
 ## 🔌 Integration Guides
 
-Example configurations are available in the repository under [`examples/observability/`](file:///c:/Users/chris/Desktop/db-mcp/examples/observability/).
+Example configurations are available in the repository under [`examples/observability/`](https://github.com/neverinfamous/db-mcp/tree/main/examples/observability).
 
 ### Prometheus
 
-Add a scrape job to your `prometheus.yml`:
+Add a scrape job to your `prometheus.yml` (`examples/observability/docker-compose.monitoring.yml` runs `prom/prometheus:v3.16.0` on `http://localhost:9099` alongside `db-mcp-monitoring` on `http://localhost:3120`):
 
 ```yaml
 global:
@@ -154,20 +163,23 @@ scrape_configs:
   - job_name: 'db-mcp'
     metrics_path: '/metrics'
     static_configs:
-      - targets: ['db-mcp:3100']
+      - targets: ['db-mcp:3100'] # Or ['192.168.48.1:3130'] when scraping a host stdio listener from WSL2 Docker
 ```
 
 ### Datadog
 
-Enable Datadog OpenMetrics Autodiscovery by applying container labels in your `docker-compose.yml`:
+Enable Datadog OpenMetrics Autodiscovery by applying container labels in your `docker-compose.yml` (and sync the 14-widget Datadog dashboard in `examples/observability/datadog-dashboard.json` via `scripts/upload-dashboard.mjs`):
 
 ```yaml
 services:
   db-mcp:
-    image: neverinfamous/db-mcp:latest
+    image: writenotenow/db-mcp:latest
     command: >
-      --transport http --port 3100
+      --transport http --port 3100 --server-host 0.0.0.0
       --metrics-export prometheus
+      --no-auth-enforcement
+      --allowed-io-roots /data
+      --sqlite-native /data/database.db
       --audit-log /data/audit.db
       --audit-reads
     labels:
@@ -190,11 +202,7 @@ services:
 
 ### Grafana
 
-A pre-built dashboard JSON definition is available in `examples/observability/grafana-dashboard.json`. To import:
-1. Open Grafana UI (`http://localhost:3011`).
-2. Navigate to **Dashboards** → **New** → **Import**.
-3. Upload `grafana-dashboard.json` or paste its contents.
-4. Select your Prometheus data source.
+`examples/observability/docker-compose.monitoring.yml` runs `grafana/grafana:13.3.1` on `http://localhost:3011` (`admin` / `admin`) with the Prometheus datasource and `examples/observability/grafana-dashboard.json` (`db-mcp Overview`) **auto-provisioned** on startup. *(After upgrading Grafana container versions, perform a browser hard refresh `Ctrl+Shift+R` if cached SPA panel chunks show `"Error loading: stat"`.)*
 
 ### OpenTelemetry Collector
 
@@ -208,10 +216,12 @@ A pre-built dashboard JSON definition is available in `examples/observability/gr
 
 | Flag | Environment Variable | Default | Description |
 |---|---|---|---|
-| `--metrics-export prometheus` | `METRICS_EXPORT=prometheus` | _disabled_ | Enables the Prometheus exposition endpoint on `/metrics` (HTTP transport only) |
-| `--audit-log <path>` | `AUDIT_LOG=<path>` | _disabled_ | Path to the SQLite SystemDb database for audit logging and metrics snapshots |
-| `--audit-reads` | `AUDIT_READS=true` | _disabled_ | Enables audit logging for read-scoped tools (contributes read tool calls to token metrics) |
-| `--audit-no-redact` | `AUDIT_REDACT=false` | _false_ (redacted) | Disables redaction of tool input parameters in audit logs |
+| `--metrics-export prometheus` | `METRICS_EXPORT=prometheus` | _disabled_ | Enables the Prometheus exposition endpoint on `/metrics` (HTTP & stdio modes) |
+| `--port, -p <port>` | — | `3000` (HTTP) / `3105` (stdio) | Listener port for HTTP transport or the dedicated stdio `/metrics` listener |
+| `--server-host <host>` | `MCP_HOST=<host>` | `127.0.0.1` (HTTP) / `0.0.0.0` (stdio) | Bind address for HTTP transport or stdio `/metrics` listener |
+| `--audit-log <path>` | `AUDIT_LOG=<path>` | _disabled_ | Path to the SQLite `SystemDb` database (or `stderr` for JSONL) |
+| `--audit-reads` | `AUDIT_READS=true` | `false` | Enables audit logging for read-scoped tools (required to record read tool call/token metrics) |
+| `--audit-no-redact` | `AUDIT_REDACT=false` | `true` (redacted) | Disables redaction of tool input parameters in audit logs |
 
 For a complete list of server options, see [[Configuration]].
 
@@ -220,9 +230,7 @@ For a complete list of server options, see [[Configuration]].
 ## 🔍 Troubleshooting & FAQ
 
 ### Stdio Mode: Where is the `/metrics` endpoint?
-When `db-mcp` runs in stdio mode (e.g. spawned as a subprocess by Claude Desktop or Cursor), it does not start an HTTP listener. To inspect metrics in stdio mode:
-- Query the `sqlite://metrics` MCP resource from your MCP client.
-- Alternatively, launch `db-mcp` with `--transport http` if you require an external HTTP scraper.
+When `db-mcp` runs in stdio mode, pass `--metrics-export prometheus` (and optionally `--port <port>`, default `3105`, e.g., `--port 3130`) to spawn a lightweight `/metrics`-only HTTP server alongside `--audit-log <path> --audit-reads`. MCP clients can also read the `sqlite://metrics` (`application/yaml`) resource directly over stdio without any HTTP listener.
 
 ### Are token estimates exact?
 Token estimates use a ~4 bytes/token heuristic over the JSON payload representation. While approximate, this provides consistent, fast relative cost accounting without the memory and CPU overhead of running a full LLM tokenizer per request.
@@ -234,7 +242,7 @@ Token estimates use a ~4 bytes/token heuristic over the JSON payload representat
 
 ## 🔗 Related Pages
 
-- [[Audit Trail]] — JSONL audit logging, SystemDb schemas, and pre-mutation backups
+- [[Audit Trail]] — SQLite `SystemDb` & `stderr` JSONL audit logging and pre-mutation backups
 - [[Configuration]] — Full CLI flags and environment variables
 - [[HTTP Transport]] — HTTP endpoints, SSE streaming, and server configuration
 - [[Docker Deployment]] — Production container deployment patterns

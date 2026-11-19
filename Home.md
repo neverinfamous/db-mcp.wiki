@@ -26,7 +26,9 @@ The **db-mcp SQLite MCP Server** enables AI assistants (AntiGravity, Claude, Cur
 ### 🚀 Getting Started
 
 - **[Quick Start](Quick-Start)** — Installation, configuration, and first queries
+- **[Configuration](Configuration)** — CLI flags, environment variables, and config files
 - **[HTTP Transport](HTTP-Transport)** — Streamable HTTP and legacy SSE endpoints for remote access
+- **[Docker Deployment](Docker-Deployment)** — Production container deployment and CI/CD gates
 - **[Tool Filtering](Tool-Filtering)** — Stay within AI IDE tool limits with shortcuts and group filters
 - **[Code Mode](Code-Mode)** — 70–90% token reduction via sandboxed JavaScript execution
 - **[Tool Reference](Tool-Reference)** — Complete reference of all tools organized by group
@@ -42,7 +44,10 @@ The **db-mcp SQLite MCP Server** enables AI assistants (AntiGravity, Claude, Cur
 ### 🔐 Enterprise Features
 
 - **[OAuth & Security](OAuth-and-Security)** — OAuth 2.1, scopes, supply chain security
-- **[Audit Trail](Audit-Trail)** — JSONL audit logging and pre-mutation DDL snapshots
+- **[Database Encryption](Database-Encryption)** — Transparent SQLCipher encryption at rest
+- **[Observability](Observability)** — Prometheus `/metrics`, OpenTelemetry `gen_ai.*`, and `SystemDb` snapshots
+- **[Audit Trail](Audit-Trail)** — SQLite `SystemDb` & `stderr` JSONL audit logging and pre-mutation DDL snapshots
+- **[Capacity Planning](Capacity-Planning)** & **[Performance Tuning](Performance-Tuning)** — Sizing and throughput guidance
 - **[Troubleshooting](Troubleshooting)** — Common issues and solutions
 
 ## 🏗️ Architecture
@@ -50,13 +55,13 @@ The **db-mcp SQLite MCP Server** enables AI assistants (AntiGravity, Claude, Cur
 The codebase is organized into modular components under `src/`:
 
 - **`adapters/`** — SQLite specific logic, implementing both Native (better-sqlite3) and WASM (sql.js) backends, plus prompt and resource handlers.
-- **`audit/`** — Audit types and constants.
+- **`audit/`** — Audit interceptor, logger (`SystemDb` & `stderr` JSONL), and pre-mutation DDL backup manager.
 - **`auth/`** — OAuth 2.1 implementation and granular scope enforcement.
 - **`cli.ts`** — CLI argument parsing, server bootstrap, and entry point.
 - **`codemode/`** — Code Mode API constants and V8 isolate sandbox runtime.
 - **`constants/`** — System-wide configurations and limits.
 - **`filtering/`** — Tool filtering logic, dynamic group selection, and configuration.
-- **`observability/`** — JSONL audit logging, pre-mutation DDL snapshots, and Prometheus metrics.
+- **`observability/`** — `MetricsRegistry`, `SystemDb` SQLite sidecar, Prometheus `/metrics` exposition, and OpenTelemetry `gen_ai.*` instruments.
 - **`server/`** — Core MCP server implementation, tool registration, and resource subscription management.
 - **`transports/`** — HTTP (Streamable + SSE) and standard Stdio transport layers.
 - **`types/`** — Core type definitions.

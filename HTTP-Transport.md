@@ -6,12 +6,15 @@ For remote access, web-based clients, or HTTP-compatible MCP hosts, use the HTTP
 
 ## Starting the Server
 
+> **Auth Enforcement:** HTTP transport fails closed by default unless OAuth 2.1 (`--oauth-enabled`) or `MCP_AUTH_TOKEN` is configured, or `--no-auth-enforcement` is passed explicitly for trusted local development.
+
 ### Node.js
 
 ```bash
 node dist/cli.js \
   --transport http \
   --port 3000 \
+  --no-auth-enforcement \
   --sqlite-native ./database.db \
   --allowed-io-roots $(pwd)
 ```
@@ -20,6 +23,7 @@ node dist/cli.js \
 
 ```bash
 docker run --rm -p 3000:3000 \
+  -e MCP_AUTH_TOKEN=replace-me \
   -v ./data:/app/data \
   writenotenow/db-mcp:latest \
   --transport http --port 3000 --server-host 0.0.0.0 \
@@ -50,7 +54,7 @@ Sessions are managed via the `Mcp-Session-Id` header.
 For serverless or stateless deployments where sessions are not needed:
 
 ```bash
-node dist/cli.js --transport http --port 3000 --stateless --sqlite-native ./database.db --allowed-io-roots $(pwd)
+node dist/cli.js --transport http --port 3000 --stateless --no-auth-enforcement --sqlite-native ./database.db --allowed-io-roots $(pwd)
 ```
 
 In stateless mode:
@@ -77,7 +81,7 @@ Legacy protocol (MCP 2024-11-05) — for clients like Python `mcp.client.sse`:
 | Method | Endpoint   | Purpose                                                                |
 | ------ | ---------- | ---------------------------------------------------------------------- |
 | `GET`  | `/health`  | Health check (bypasses rate limiting, always available for monitoring) |
-| `GET`  | `/metrics` | Prometheus metrics export (requires `--metrics-export prometheus`)     |
+| `GET`  | `/metrics` | Prometheus metrics export (requires `--metrics-export prometheus`; protected by auth middleware when OAuth/`MCP_AUTH_TOKEN` is active unless added to `oauth.publicPaths`) |
 
 ---
 
@@ -94,7 +98,7 @@ The HTTP transport includes comprehensive security protections:
 | **CORS**                   | Deny-all by default                                                       |
 | **Trust Proxy**            | Rate limiting supports reverse proxies via `trustedProxyIps`              |
 | **Slowloris Protection**   | Protected via internal HTTP transport defaults                            |
-| **HSTS**                   | Opt-in via `--enableHSTS` for HTTPS deployments                          |
+| **HSTS**                   | Opt-in via `--enable-hsts` (`MCP_ENABLE_HSTS`) for HTTPS deployments      |
 | **Session Ownership**      | Sessions bound to authenticated subjects (prevents hijacking)            |
 
 > See [OAuth & Security](OAuth-and-Security) for authentication configuration.
@@ -103,19 +107,20 @@ The HTTP transport includes comprehensive security protections:
 
 ## Configuration Reference
 
-| Variable              | Default   | Description                                                |
-| --------------------- | --------- | ---------------------------------------------------------- |
-| `MCP_HOST`            | `0.0.0.0` | Host/IP to bind to (CLI: `--server-host`)                  |
-| `MCP_RATE_LIMIT_MAX`  | `100`     | Max requests/minute per IP                                 |
+| Variable              | Default     | Description                                                |
+| --------------------- | ----------- | ---------------------------------------------------------- |
+| `MCP_HOST`            | `127.0.0.1` | Host/IP to bind to (`0.0.0.0` in Docker; CLI: `--server-host`) |
+| `MCP_RATE_LIMIT_MAX`  | `100`       | Max requests/minute per IP                                 |
 
 ---
 
 ## Docker Examples
 
-### Basic HTTP
+### Basic HTTP (Token Auth)
 
 ```bash
 docker run --rm -p 3000:3000 \
+  -e MCP_AUTH_TOKEN=replace-me \
   -v ./data:/app/data \
   writenotenow/db-mcp:latest \
   --transport http --port 3000 --server-host 0.0.0.0 \
@@ -139,6 +144,7 @@ docker run --rm -p 3000:3000 \
 
 ```bash
 docker run --rm -p 3000:3000 \
+  -e MCP_AUTH_TOKEN=replace-me \
   -v ./data:/app/data \
   writenotenow/db-mcp:latest \
   --transport http --port 3000 --server-host 0.0.0.0 --stateless \
@@ -150,6 +156,8 @@ docker run --rm -p 3000:3000 \
 ---
 
 ## Related
+
+- **[Observability](Observability)** — Prometheus `/metrics` and OpenTelemetry configuration
 
 - **[OAuth & Security](OAuth-and-Security)** — Authentication and security configuration
 - **[Audit Trail](Audit-Trail)** — Audit logging for HTTP deployments
