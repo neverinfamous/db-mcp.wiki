@@ -127,7 +127,7 @@ Agents can also query structured history directly via the `sqlite_audit_search` 
 
 ## Persistence & Log Management
 
-- **SQLite `SystemDb` Mode (`--audit-log ./audit.db`)**: Writes structured rows to `audit_logs` (and periodic telemetry snapshots to `metrics_snapshots`) in WAL mode, automatically encrypted via SQLCipher when `DB_ENCRYPTION_KEY` is set.
+- **SQLite `SystemDb` Mode (`--audit-log ./audit.db`)**: Writes structured rows to `audit_logs` (and periodic telemetry snapshots to `metrics_snapshots`) in WAL mode, automatically encrypted via SQLCipher when `DB_ENCRYPTION_KEY` is set. While enabled, `MetricsRegistry` polls `audit_logs` every 1 second (`syncFromDb`, deduplicated by `requestId`) to aggregate cross-process and `stdio` telemetry cleanly (see [Observability](Observability)).
 - **Container `stderr` Mode (`--audit-log stderr`)**: Streams JSONL directly to standard error so your container runtime (`json-file` `max-size` / `max-file`, Fluentbit, Alloy, Datadog) manages log rotation.
 
 ---

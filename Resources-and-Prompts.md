@@ -97,6 +97,7 @@ Agents typically start by reading `sqlite://schema` and `sqlite://tables` to und
 
 ## Related
 
+- **[Observability](Observability)** — `sqlite://metrics`, Prometheus `/metrics`, and OpenTelemetry telemetry
 - **[Code Mode](Code-Mode)** — Access resources programmatically via `sqlite.*` API
 - **[Tool Filtering](Tool-Filtering)** — Help resources respect your filter
 - **[Audit Trail](Audit-Trail)** — `sqlite://audit` resource details

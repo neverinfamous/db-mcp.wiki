@@ -44,7 +44,7 @@
 The observability pipeline consists of five key components:
 
 1. **`MetricsRegistry`**: A high-performance in-memory streaming aggregator that tracks tool calls, execution latencies, token consumption, schema cache performance, HTTP errors, and runtime stats. Latency percentiles ($p50$, $p95$, $p99$) are computed using a bounded circular buffer (1,000 samples per tool) to prevent unbounded memory growth. *(Tool metrics record directly across adapter tools, Code Mode inner tools, and server tools even when `--audit-log` or `--audit-reads` is disabled.)*
-2. **`SystemDb` Sidecar**: When `--audit-log <path>` (other than `stderr`) is configured, audit rows and metrics snapshots are persisted to a WAL-mode SQLite database (`audit_logs` and `metrics_snapshots` tables, flushed every 5 minutes and on shutdown), and `MetricsRegistry` polls `audit_logs` every 1 second (`syncFromDb`) to aggregate deltas across concurrent/stdio processes. See [[Audit Trail]] for audit details.
+2. **`SystemDb` Sidecar**: When `--audit-log <path>` (other than `stderr`) is configured, audit rows and metrics snapshots are persisted to a WAL-mode SQLite database (`audit_logs` and `metrics_snapshots` tables, flushed every 5 minutes and on shutdown), and `MetricsRegistry` polls `audit_logs` every 1 second (`syncFromDb`) to aggregate deltas across concurrent/stdio processes. See [Audit Trail](Audit-Trail) for audit details.
 3. **Prometheus `/metrics` Endpoint**: Passing `--metrics-export prometheus` exposes a standard Prometheus text endpoint at `/metrics` in **both** HTTP transport mode (mounted on `--port`, default `3000`) and stdio transport mode (spawns a lightweight Express `/metrics`-only listener on `--port`, default `3105`, bound to `--server-host` / `0.0.0.0`).
 4. **`sqlite://metrics` MCP Resource**: Registered as a standard MCP resource (`sqlite://metrics`) returning YAML-formatted (`application/yaml`) streaming metric summaries across **all** transport modes.
 5. **OpenTelemetry API Integration**: Instruments core metrics using standard `@opentelemetry/api` calls (`gen_ai.server.request.duration`, `gen_ai.server.request.count`, `gen_ai.server.token.usage`). These calls operate as zero-overhead no-ops unless a global `MeterProvider` is registered by an OpenTelemetry SDK.
@@ -168,7 +168,7 @@ scrape_configs:
 
 ### Datadog
 
-Enable Datadog OpenMetrics Autodiscovery by applying container labels in your `docker-compose.yml` (and sync the 15-widget Datadog dashboard in `examples/observability/datadog-dashboard.json` via `scripts/upload-dashboard.mjs` / [live Datadog dashboard](https://us5.datadoghq.com/dashboard/n8p-2aq-fwf)):
+Enable Datadog OpenMetrics Autodiscovery by applying container labels in your `docker-compose.yml` (and import the 15-widget Datadog dashboard JSON from [`examples/observability/datadog-dashboard.json`](https://github.com/neverinfamous/db-mcp/blob/main/examples/observability/datadog-dashboard.json) via the Datadog UI, API, or `pup`):
 
 ```yaml
 services:
@@ -209,9 +209,21 @@ services:
 > [!NOTE]
 > Datadog automatically translates standard Prometheus `_total` suffixes into `.count` metrics (e.g., `db_mcp_tool_calls_total` becomes `db_mcp.db_mcp_tool_calls.count`).
 
+**Datadog Container Hardening Best Practices:**
+- Set `DD_EXTRA_PERFORMANCE_METRICS: false` on the Datadog Agent container to avoid deprecated high-overhead system metrics.
+- Isolate container introspection safely with `pid: host`, `cgroup: host` (not `cgroupns_mode: host`), and `mem_limit: 1536m`.
+- Enforce integer `timeout: 10` and `max_returned_metrics: 10000` on OpenMetrics v2 instances.
+
 ### Grafana
 
-`examples/observability/docker-compose.monitoring.yml` runs `grafana/grafana:13.3.1` on `http://localhost:3011` (`admin` / `admin`) with the Prometheus datasource and `examples/observability/grafana-dashboard.json` (`db-mcp Overview`) **auto-provisioned** on startup. *(After upgrading Grafana container versions, perform a browser hard refresh `Ctrl+Shift+R` if cached SPA panel chunks show `"Error loading: stat"`.)*
+`examples/observability/docker-compose.monitoring.yml` runs `grafana/grafana:13.3.1` (`mem_limit: 512m`) on `http://localhost:3011` (`admin` / `admin`) with the Prometheus datasource and `examples/observability/grafana-dashboard.json` (`db-mcp Overview`) **auto-provisioned** on startup. *(After upgrading Grafana container versions, perform a browser hard refresh `Ctrl+Shift+R` if cached SPA panel chunks show `"Error loading: stat"`.)*
+
+### Loki & Grafana Alloy (`--audit-log stderr`)
+
+When shipping container `stderr` JSONL logs (`--audit-log stderr`) or bind-mounted files into Loki, apply WSL2 memory and filesystem hardening:
+
+- **Loki Resource Limits**: Set `mem_limit: 512m` and `GOMEMLIMIT=400MiB` on the Loki container.
+- **Grafana Alloy File Tailing (WSL2 `9p`)**: If tailing mounted JSONL files across `/mnt/c` (`9p`), configure `sync_period = "10s"`, `tail_from_end = true`, and `file_watch { min_poll_frequency = "1s" max_poll_frequency = "5s" }` to avoid rotation re-read loops.
 
 ### OpenTelemetry Collector
 
@@ -228,11 +240,13 @@ services:
 | `--metrics-export prometheus` | `METRICS_EXPORT=prometheus` | _disabled_ | Enables the Prometheus exposition endpoint on `/metrics` (HTTP & stdio modes) |
 | `--port, -p <port>` | — | `3000` (HTTP) / `3105` (stdio) | Listener port for HTTP transport or the dedicated stdio `/metrics` listener |
 | `--server-host <host>` | `MCP_HOST=<host>` | `127.0.0.1` (HTTP) / `0.0.0.0` (stdio) | Bind address for HTTP transport or stdio `/metrics` listener |
+| — | `ALLOWED_HOSTS` | Loopback + RFC1918 (on `0.0.0.0` stdio `/metrics`) | Comma-separated `Host` header allowlist for HTTP transport and stdio `/metrics` |
 | `--audit-log <path>` | `AUDIT_LOG=<path>` | _disabled_ | Path to the SQLite `SystemDb` database (or `stderr` for JSONL) |
+| `--encryption-key <key>` | `DB_ENCRYPTION_KEY` | _disabled_ | SQLCipher encryption key for encrypting the SQLite database and `SystemDb` audit sidecar at rest (native only) |
 | `--audit-reads` | `AUDIT_READS=true` | `false` | Enables audit logging (`audit_logs` table) for read-scoped tools; Prometheus tool/token metrics always record regardless of this flag |
 | `--audit-no-redact` | `AUDIT_REDACT=false` | `true` (redacted) | Disables redaction of tool input parameters in audit logs |
 
-For a complete list of server options, see [[Configuration]].
+For a complete list of server options, see [Configuration](Configuration).
 
 ---
 
@@ -255,10 +269,11 @@ Token estimates use a ~4 bytes/token heuristic over the JSON payload representat
 
 ## 🔗 Related Pages
 
-- [[Audit Trail]] — SQLite `SystemDb` & `stderr` JSONL audit logging and pre-mutation backups
-- [[Configuration]] — Full CLI flags and environment variables
-- [[HTTP Transport]] — HTTP endpoints, SSE streaming, and server configuration
-- [[Docker Deployment]] — Production container deployment patterns
-- [[Capacity Planning]] — Memory sizing, connection limits, and token budgets
-- [[Performance Tuning]] — Optimization techniques for high-throughput deployments
-- [[Troubleshooting]] — Common operational issues and solutions
+- [Audit Trail](Audit-Trail) — SQLite `SystemDb` & `stderr` JSONL audit logging and pre-mutation backups
+- [Configuration](Configuration) — Full CLI flags and environment variables
+- [HTTP Transport](HTTP-Transport) — HTTP endpoints, SSE streaming, and server configuration
+- [Docker Deployment](Docker-Deployment) — Production container deployment patterns
+- [Resources & Prompts](Resources-and-Prompts) — `sqlite://metrics` and `sqlite://health` resource details
+- [Capacity Planning](Capacity-Planning) — Memory sizing, connection limits, and token budgets
+- [Performance Tuning](Performance-Tuning) — Optimization techniques for high-throughput deployments
+- [Troubleshooting](Troubleshooting) — Common operational issues and solutions
