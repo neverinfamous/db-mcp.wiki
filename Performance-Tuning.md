@@ -4,7 +4,7 @@ The `db-mcp` server is designed to be highly performant, but deploying it in pro
 
 ## 1. Schema Caching (`METADATA_CACHE_TTL_MS`)
 
-Database introspection queries (e.g., retrieving table structures, indexes, and foreign keys) are expensive. `db-mcp` caches schema metadata in memory (default: `5000` ms / 5 seconds) to accelerate tools like `sqlite_list_tables` and `sqlite_describe_table`, and automatically invalidates cached entries whenever DDL operations (`CREATE`, `ALTER`, `DROP`) are executed.
+Database introspection queries (e.g., retrieving table structures, indexes, and foreign keys) are expensive. `db-mcp` caches schema metadata in memory (default: `30000` ms / 30 seconds) to accelerate tools like `sqlite_list_tables` and `sqlite_describe_table`, and automatically invalidates cached entries whenever DDL operations (`CREATE`, `ALTER`, `DROP`) are executed (recording `db_mcp_cache_evictions_total` and updating `db_mcp_cache_items`).
 
 ### Recommended Configurations
 

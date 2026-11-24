@@ -96,7 +96,7 @@ The db-mcp server can be started with various options. CLI flags override corres
 | `MCP_RATE_LIMIT_MAX` | `100` | Max requests/minute per IP (HTTP transport) |
 | `MCP_CODEMODE_RATE_LIMIT` | `60` | Max Code Mode executions/minute |
 | `REDIS_URL` | — | Optional Redis URL for distributed HTTP rate limiting |
-| `ALLOWED_HOSTS` | — | Comma-separated Host header allowlist for HTTP transport |
+| `ALLOWED_HOSTS` | — | Comma-separated Host header allowlist for HTTP transport and stdio `/metrics` listener (when unset on `0.0.0.0` stdio `/metrics`, loopback and RFC1918 private IPv4 literals are allowed) |
 | `CSV_EXTENSION_PATH` | — | Custom path to CSV extension binary (native only) |
 | `SPATIALITE_PATH` | — | Custom path to SpatiaLite extension binary (native only) |
 | `ALLOWED_IO_ROOTS` | — | JSON array or comma-separated list of absolute paths allowed for IO operations (**Required for HTTP transport**) |

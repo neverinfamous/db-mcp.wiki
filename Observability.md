@@ -183,19 +183,25 @@ services:
       --audit-log /data/audit.db
       --audit-reads
     labels:
+      tags.datadoghq.com/env: development
+      tags.datadoghq.com/service: db-mcp
       com.datadoghq.ad.check_names: '["openmetrics"]'
       com.datadoghq.ad.init_configs: '[{}]'
       com.datadoghq.ad.instances: |-
         [{
+          "reported_hostname": "adamic-wsl2",
           "openmetrics_endpoint": "http://%%host%%:3100/metrics",
           "namespace": "db_mcp",
           "metrics": ["db_mcp*", "gen_ai*", "nodejs*"],
+          "max_returned_metrics": 10000,
           "send_monotonic_counter": true,
           "timeout": 10,
           "min_collection_interval": 15,
-          "tags": ["service:db_mcp", "env:production"]
+          "tags": ["service:db_mcp", "env:development"]
         }]
 ```
+
+> Use Docker Autodiscovery v2 labels as the **single** Datadog scrape source—never pair AD labels with a duplicate static `openmetrics.d/conf.yaml` in the Datadog Agent container.
 
 > [!NOTE]
 > Datadog automatically translates standard Prometheus `_total` suffixes into `.count` metrics (e.g., `db_mcp_tool_calls_total` becomes `db_mcp.db_mcp_tool_calls.count`).
@@ -220,7 +226,7 @@ services:
 | `--port, -p <port>` | — | `3000` (HTTP) / `3105` (stdio) | Listener port for HTTP transport or the dedicated stdio `/metrics` listener |
 | `--server-host <host>` | `MCP_HOST=<host>` | `127.0.0.1` (HTTP) / `0.0.0.0` (stdio) | Bind address for HTTP transport or stdio `/metrics` listener |
 | `--audit-log <path>` | `AUDIT_LOG=<path>` | _disabled_ | Path to the SQLite `SystemDb` database (or `stderr` for JSONL) |
-| `--audit-reads` | `AUDIT_READS=true` | `false` | Enables audit logging for read-scoped tools (required to record read tool call/token metrics) |
+| `--audit-reads` | `AUDIT_READS=true` | `false` | Enables audit logging (`audit_logs` table) for read-scoped tools; Prometheus tool/token metrics always record regardless of this flag |
 | `--audit-no-redact` | `AUDIT_REDACT=false` | `true` (redacted) | Disables redaction of tool input parameters in audit logs |
 
 For a complete list of server options, see [[Configuration]].
@@ -230,7 +236,11 @@ For a complete list of server options, see [[Configuration]].
 ## 🔍 Troubleshooting & FAQ
 
 ### Stdio Mode: Where is the `/metrics` endpoint?
-When `db-mcp` runs in stdio mode, pass `--metrics-export prometheus` (and optionally `--port <port>`, default `3105`, e.g., `--port 3130`) to spawn a lightweight `/metrics`-only HTTP server alongside `--audit-log <path> --audit-reads`. MCP clients can also read the `sqlite://metrics` (`application/yaml`) resource directly over stdio without any HTTP listener.
+When `db-mcp` runs in stdio mode, pass `--metrics-export prometheus` (and optionally `--port <port>`, default `3105`, e.g., `--port 3130`) to spawn a lightweight `/metrics`-only HTTP server (`text/plain; version=0.0.4; charset=utf-8`) protected by `Host` header validation (`ALLOWED_HOSTS`; when unset and bound to `0.0.0.0`, loopback + RFC1918 private IPv4 literals such as the WSL2 gateway IP are allowed). Pair with `--audit-log <path>` (and `--audit-reads` if sharing read-tool history across processes via `audit_logs` `requestId`-deduplicated syncing). MCP clients can also read the `sqlite://metrics` (`application/yaml`) resource directly over stdio without any HTTP listener.
+
+### How are errors and HTTP rejections tracked?
+- **Tool failures**: Both thrown exceptions and graceful MCP error payloads (`{ success: false }`, `isError: true`, `structuredContent.success === false`, and JSON inside `<database_output>`) increment `db_mcp_tool_errors_total{tool}`.
+- **HTTP errors**: `db_mcp_http_errors_total{status_code}` wraps the full HTTP middleware chain so early `403`/`401`/`429` rejections are counted alongside handler errors (`/metrics` is exempt from rate limiting).
 
 ### Are token estimates exact?
 Token estimates use a ~4 bytes/token heuristic over the JSON payload representation. While approximate, this provides consistent, fast relative cost accounting without the memory and CPU overhead of running a full LLM tokenizer per request.
