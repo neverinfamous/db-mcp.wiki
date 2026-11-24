@@ -211,7 +211,7 @@ services:
 
 **Datadog Container Hardening Best Practices:**
 - Set `DD_EXTRA_PERFORMANCE_METRICS: false` on the Datadog Agent container to avoid deprecated high-overhead system metrics.
-- Isolate container introspection safely with `pid: host`, `cgroup: host` (not `cgroupns_mode: host`), and `mem_limit: 1536m`.
+- Isolate container introspection safely with `pid: host`, `cgroup: host` (not `cgroupns_mode: host`), `mem_limit: 1536m`, and `stop_grace_period: 30s` (so buffered metrics and logs flush cleanly on container shutdown).
 - Enforce integer `timeout: 10` and `max_returned_metrics: 10000` on OpenMetrics v2 instances.
 
 ### Grafana
