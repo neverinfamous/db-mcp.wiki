@@ -43,7 +43,7 @@
 
 The observability pipeline consists of five key components:
 
-1. **`MetricsRegistry`**: A high-performance in-memory streaming aggregator that tracks tool calls, execution latencies, token consumption, schema cache performance, HTTP errors, and runtime stats. Latency percentiles ($p50$, $p95$, $p99$) are computed using a bounded circular buffer (1,000 samples per tool) to prevent unbounded memory growth. *(Per-tool call, latency, and token metrics are recorded by `AuditInterceptor`, so pass `--audit-log <path>` — plus `--audit-reads` to include read-scoped tools.)*
+1. **`MetricsRegistry`**: A high-performance in-memory streaming aggregator that tracks tool calls, execution latencies, token consumption, schema cache performance, HTTP errors, and runtime stats. Latency percentiles ($p50$, $p95$, $p99$) are computed using a bounded circular buffer (1,000 samples per tool) to prevent unbounded memory growth. *(Tool metrics record directly across adapter tools, Code Mode inner tools, and server tools even when `--audit-log` or `--audit-reads` is disabled.)*
 2. **`SystemDb` Sidecar**: When `--audit-log <path>` (other than `stderr`) is configured, audit rows and metrics snapshots are persisted to a WAL-mode SQLite database (`audit_logs` and `metrics_snapshots` tables, flushed every 5 minutes and on shutdown), and `MetricsRegistry` polls `audit_logs` every 1 second (`syncFromDb`) to aggregate deltas across concurrent/stdio processes. See [[Audit Trail]] for audit details.
 3. **Prometheus `/metrics` Endpoint**: Passing `--metrics-export prometheus` exposes a standard Prometheus text endpoint at `/metrics` in **both** HTTP transport mode (mounted on `--port`, default `3000`) and stdio transport mode (spawns a lightweight Express `/metrics`-only listener on `--port`, default `3105`, bound to `--server-host` / `0.0.0.0`).
 4. **`sqlite://metrics` MCP Resource**: Registered as a standard MCP resource (`sqlite://metrics`) returning YAML-formatted (`application/yaml`) streaming metric summaries across **all** transport modes.
@@ -168,7 +168,7 @@ scrape_configs:
 
 ### Datadog
 
-Enable Datadog OpenMetrics Autodiscovery by applying container labels in your `docker-compose.yml` (and sync the 14-widget Datadog dashboard in `examples/observability/datadog-dashboard.json` via `scripts/upload-dashboard.mjs`):
+Enable Datadog OpenMetrics Autodiscovery by applying container labels in your `docker-compose.yml` (and sync the 15-widget Datadog dashboard in `examples/observability/datadog-dashboard.json` via `scripts/upload-dashboard.mjs` / [live Datadog dashboard](https://us5.datadoghq.com/dashboard/n8p-2aq-fwf)):
 
 ```yaml
 services:
@@ -182,6 +182,9 @@ services:
       --sqlite-native /data/database.db
       --audit-log /data/audit.db
       --audit-reads
+    environment:
+      - NODE_ENV=development # In production, set REDIS_URL (or FORCE_IN_MEMORY_RATE_LIMIT=true)
+      - ALLOWED_HOSTS=localhost,127.0.0.1,db-mcp
     labels:
       tags.datadoghq.com/env: development
       tags.datadoghq.com/service: db-mcp
@@ -190,14 +193,14 @@ services:
       com.datadoghq.ad.instances: |-
         [{
           "reported_hostname": "adamic-wsl2",
-          "openmetrics_endpoint": "http://%%host%%:3100/metrics",
+          "openmetrics_endpoint": "http://db-mcp:3100/metrics",
           "namespace": "db_mcp",
           "metrics": ["db_mcp*", "gen_ai*", "nodejs*"],
           "max_returned_metrics": 10000,
           "send_monotonic_counter": true,
           "timeout": 10,
           "min_collection_interval": 15,
-          "tags": ["service:db_mcp", "env:development"]
+          "tags": ["service:db-mcp", "env:development"]
         }]
 ```
 

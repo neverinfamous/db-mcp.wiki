@@ -54,7 +54,7 @@ The db-mcp server can be started with various options. CLI flags override corres
 | ---- | ------- |
 | `--audit-log <path>` | Enable audit logging (SQLite `SystemDb` file path, or `stderr` for JSONL) |
 | `--audit-redact` / `--audit-no-redact` | Enable (`default`) or disable argument redaction in audit entries |
-| `--audit-reads` | Also log read-scoped tool invocations (required to record read tool call/token metrics) |
+| `--audit-reads` | Also log read-scoped tool invocations in `audit_logs` (tool metrics record regardless) |
 | `--audit-backup` | Enable pre-mutation DDL snapshots |
 | `--audit-backup-data` | Include sample data rows in snapshots |
 
@@ -86,11 +86,11 @@ The db-mcp server can be started with various options. CLI flags override corres
 | `OAUTH_AUDIENCE` | — | Expected token audience (CLI: `--oauth-audience`) |
 | `OAUTH_JWKS_URI` | — | JWKS URI, auto-discovered if omitted (CLI: `--oauth-jwks-uri`) |
 | `OAUTH_CLOCK_TOLERANCE` | `30` | Clock tolerance in seconds (CLI: `--oauth-clock-tolerance`) |
-| `MCP_AUTH_TOKEN` | — | Simple bearer token for HTTP auth |
+| `MCP_AUTH_TOKEN` | — | Static bearer token for HTTP `/mcp` & `/metrics` auth (min 32 chars recommended; keeps `/health` public) |
 | `MCP_ENABLE_HSTS` | `false` | Enable HSTS header |
 | `NO_AUTH_ENFORCEMENT` | `false` | Bypass auth enforcement |
 | `LOG_LEVEL` | `info` | Log verbosity: `debug`, `info`, `warning`, `error` |
-| `METADATA_CACHE_TTL_MS` | `5000` | Schema cache TTL in ms (auto-invalidated on DDL operations) |
+| `METADATA_CACHE_TTL_MS` | `30000` | Schema cache TTL in ms (auto-invalidated on DDL operations) |
 | `CODEMODE_ISOLATION` | `isolate` | Code Mode sandbox (`isolate` only) |
 | `CODE_MODE_MAX_RESULT_SIZE` | `10485760` | Max Code Mode result payload in bytes |
 | `MCP_RATE_LIMIT_MAX` | `100` | Max requests/minute per IP (HTTP transport) |
