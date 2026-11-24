@@ -10,7 +10,7 @@ This repository uses a **gatekeeper-orchestrated CI/CD pipeline** that fans out 
 
 ### ✅ Production-Ready Deployment
 
-- **Version**: <version> (Production/Stable)
+- **Version**: 5.0.1 (Production/Stable)
 - **Base Image**: `node:24-alpine` (Alpine Linux)
 - **Docker Hub**: `writenotenow/db-mcp`
 - **Platforms**: `linux/amd64`, `linux/arm64` (Apple Silicon support)
@@ -112,7 +112,7 @@ gh release create vX.Y.Z --title "vX.Y.Z" --notes-file releases/vX.Y.Z.md
 2. **TruffleHog + Gitleaks** — Dual secret scanning (verified secrets only)
 3. **Trivy** — Docker image vulnerability scan (SARIF upload to Security tab + blocking table scan)
 4. **Docker Scout** — Docker image CVE scan via official action (blocks fixable critical/high)
-5. **npm audit** — Dependency vulnerability scan (all + production-only)
+5. **pnpm audit** — Dependency vulnerability scan (all + production-only)
 
 ### Image Optimization
 
@@ -135,7 +135,7 @@ gh release create vX.Y.Z --title "vX.Y.Z" --notes-file releases/vX.Y.Z.md
 - ✅ **TypeScript check** — Type safety verification
 - ✅ **Test suite** — Vitest unit tests
 - ✅ **E2E tests** — Playwright with SQLite test database
-- ✅ **Multi-version** — Node.js 22.x, 24.x, 25.x
+- ✅ **Multi-version** — Node.js 24.x, 26.x
 - ✅ **Documentation drift** — Copilot-powered doc consistency audit on PRs
 
 ### Manual Testing

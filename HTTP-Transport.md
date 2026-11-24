@@ -92,14 +92,14 @@ The HTTP transport includes comprehensive security protections:
 | Feature                    | Description                                                               |
 | -------------------------- | ------------------------------------------------------------------------- |
 | **Filesystem Hard Gate**   | **Requires `ALLOWED_IO_ROOTS`** to explicitly define authorized IO boundaries |
-| **DNS Rebinding Guard**    | `validateHostHeader()` validates Host headers                             |
+| **DNS Rebinding Guard**    | `setupHostValidation()` rejects missing/malformed `Host` headers (`@/?#\`) |
 | **Security Headers**       | CSP, X-Content-Type-Options, X-Frame-Options, Cache-Control, and more    |
 | **Rate Limiting**          | 100 requests/minute per IP (configurable via `MCP_RATE_LIMIT_MAX`)       |
-| **CORS**                   | Deny-all by default                                                       |
+| **CORS**                   | Deny-all by default; wildcards parse strict `URL.hostname`               |
 | **Trust Proxy**            | Rate limiting supports reverse proxies via `trustedProxyIps`              |
 | **Slowloris Protection**   | Protected via internal HTTP transport defaults                            |
 | **HSTS**                   | Opt-in via `--enable-hsts` (`MCP_ENABLE_HSTS`) for HTTPS deployments      |
-| **Session Ownership**      | Sessions bound to authenticated subjects (prevents hijacking)            |
+| **Session Ownership & Cap**| Sessions bound to `req.auth.sub`, capped at `MAX_SESSIONS_PER_PRINCIPAL = 50`; public bypass scoped to `GET`/`HEAD` |
 
 > See [OAuth & Security](OAuth-and-Security) for authentication configuration.
 

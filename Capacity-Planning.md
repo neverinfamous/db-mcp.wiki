@@ -29,7 +29,7 @@ Vector embeddings are stored as JSON arrays in db-mcp and processed in memory vi
 db-mcp aggressively caches schema metadata to save thousands of redundant introspection queries. 
 
 - **Footprint**: A database with 500 tables and 5,000 columns will consume approximately 15MB-30MB of memory for the AST and metadata cache.
-- **TTL Adjustments**: Controlled via `METADATA_CACHE_TTL_MS` (default: 5000ms).
+- **TTL Adjustments**: Controlled via `METADATA_CACHE_TTL_MS` (default: 30000ms).
   - For **read-heavy production workloads** with rare schema changes: Increase TTL to `60000` (1 minute) or higher.
   - For **dynamic schema environments** (e.g., AI actively migrating tables): Keep it low, or rely on db-mcp's automatic cache invalidation triggered on DDL commands.
 
@@ -40,7 +40,7 @@ As your database grows and AI agents rapidly insert/delete data, SQLite files ca
 ### When to use `VACUUM`
 SQLite does not automatically reclaim disk space from deleted rows.
 - **Use case**: After large data deletions or archive operations.
-- **How**: AI agents or cron jobs can execute `VACUUM;` via the `sqlite_execute_pragma` or Code Mode.
+- **How**: AI agents or cron jobs can execute `VACUUM;` via `sqlite_vacuum` or Code Mode.
 - **Note**: `VACUUM` rewrites the entire database. Ensure disk space is at least 2x the current DB size before executing.
 
 ### When to use `ANALYZE`

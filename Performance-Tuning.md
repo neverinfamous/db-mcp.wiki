@@ -17,8 +17,6 @@ Database introspection queries (e.g., retrieving table structures, indexes, and 
 export METADATA_CACHE_TTL_MS=3600000
 ```
 
-*Note: You can manually bust the cache at any time using the `sqlite_clear_cache` tool.*
-
 ## 2. Native vs. WASM Backends
 
 `db-mcp` ships with two backend implementations: **Native (`better-sqlite3`)** and **WASM (`sql.js`)**. Choosing the correct backend is critical for performance.
@@ -37,22 +35,22 @@ export METADATA_CACHE_TTL_MS=3600000
 
 ## 3. Tool Filtering Strategies
 
-Exposing all 170+ tools (174 including built-in tools on Native, 147 on WASM) to an LLM simultaneously carries a severe performance penalty. It increases the system prompt payload size, costing you more tokens and slowing down the LLM's Time-To-First-Token (TTFT).
+Exposing all 188 Native / 162 WASM MCP tools simultaneously carries a performance and context penalty. It increases the system prompt payload size, costing more tokens and slowing down Time-To-First-Token (TTFT).
 
 ### The Impact of Filters
-Using the `DB_MCP_TOOL_FILTER` environment variable or the `--tool-filter` CLI flag allows you to selectively mount only the tools your agent needs.
+Using the `DB_MCP_TOOL_FILTER` environment variable or the `--tool-filter` CLI flag lets you selectively mount only the tools your agent needs.
 
-- **`codemode` (Recommended):** Exposes `sqlite_execute_code` plus built-in health/discovery tools, cutting tool-definition token overhead by 70–90% while preserving programmatic access to all 10 tool groups via the `sqlite.*` SDK.
-- **`starter` (`core,json`):** Exposes 50 group tools (+4 built-ins). Ideal for general-purpose CRUD and JSON workloads.
-- **`search` (`core,text,vector`):** Exposes 56 group tools on Native (51 on WASM). Ideal for RAG and hybrid FTS5 + vector search agents.
-- **`minimal` (`core`):** Exposes 25 core CRUD tools (+4 built-ins).
-- **Full Mount (`full` or no filter):** Exposes all tools. High latency and high token cost.
+- **`codemode` (Recommended):** Exposes `sqlite_execute_code` plus built-in health/discovery tools, cutting tool-definition token overhead by 70–90% while preserving programmatic access to all 13 domain groups via the `sqlite.*` SDK.
+- **`starter` (`core,schema,json`):** Exposes 54 domain group tools (+4 built-ins). Ideal for general-purpose CRUD, DDL, and JSON workloads.
+- **`search` (`core,text,vector`):** Exposes 44 domain group tools on Native (39 on WASM). Ideal for RAG and hybrid FTS5 + vector search agents.
+- **`minimal` (`core`):** Exposes 13 core CRUD tools (+4 built-ins).
+- **Full Mount (`full` or no filter):** Exposes all tools (188 Native / 162 WASM MCP total). High latency and high token cost.
 
-- **`core,introspection`:** Exposes 35 group tools (+4 built-ins). Ideal for schema exploration and general-purpose reasoning agents. Reduces the tool description payload by ~78%.
+- **`core,schema,introspection`:** Exposes 39 domain group tools (+4 built-ins). Ideal for schema exploration and general-purpose reasoning agents. Reduces the tool description payload by ~78%.
 
 ```bash
 # Mount only the necessary tool groups
-db-mcp --tool-filter core,introspection,stats
+db-mcp --tool-filter core,schema,introspection,stats
 ```
 
 ## 4. Code Mode vs. Individual Tools
@@ -93,4 +91,4 @@ Performance benchmarks (`pnpm run bench`, 9 suites / 44 tests powered by Vitest 
 | **Tool Filtering** | `getAllToolNames()` (cached) / `parseToolFilter("codemode")` | `9.65M / sec` / `1.23M / sec` | `~0.1 µs` / `~0.9 µs` |
 | **Logger & Sanitization** | Filtered `logger.debug()` (no-op) / `logger.info()` with sanitization | `10.12M / sec` / `65.8K–105.1K / sec` | `~0.1 µs` / `11.6–18.6 µs` |
 | **Code Mode** | `validateCode()` blocked early rejection / safe short code (50 chars) | `1.71M / sec` / `355.5K / sec` | `~0.6 µs` / `~2.9 µs` |
-| **Code Mode** | Sandbox execution (trivial / console capture / 9-group API bindings) | `381–413 / sec` / `208 / sec` | `~2.5–2.7 ms` / `~5.2 ms` |
+| **Code Mode** | Sandbox execution (trivial / console capture / 13-group API bindings) | `381–413 / sec` / `208 / sec` | `~2.5–2.7 ms` / `~5.2 ms` |

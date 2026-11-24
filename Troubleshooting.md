@@ -27,7 +27,7 @@ Common issues and solutions for db-mcp.
 
 | Symptom                                    | Cause                                    | Solution                                                     |
 | ------------------------------------------ | ---------------------------------------- | ------------------------------------------------------------ |
-| `Cannot find module 'better-sqlite3'`      | Native bindings not compiled              | Run `npm rebuild better-sqlite3` or use Docker               |
+| `Cannot find module 'better-sqlite3'`      | Native bindings not compiled              | Run `pnpm rebuild better-sqlite3` or `pnpm run build:native` |
 | `SQLITE_CANTOPEN: unable to open database` | Database path doesn't exist              | Create the directory first, or use `:memory:`                |
 | `SQLITE_READONLY: attempt to write`        | Database file is read-only               | Check file permissions: `chmod 644 database.db`              |
 | Server starts but no tools appear           | Missing `--sqlite` or `--sqlite-native`  | Specify a database path in CLI args                          |
@@ -83,7 +83,7 @@ Common issues and solutions for db-mcp.
 | `401 Unauthorized` on all requests          | Missing or expired token                 | Check token expiry and refresh                               |
 | `403 Forbidden` on specific tools           | Token missing required scope             | Add the required scope (see [OAuth & Security](OAuth-and-Security#access-control-scopes)) |
 | JWKS discovery fails                        | Issuer URL unreachable                   | Verify `--oauth-issuer` URL is accessible from the server    |
-| Clock skew errors                           | Server time drift                        | Increase `--oauth-clock-tolerance` (default: 60s)            |
+| Clock skew errors                           | Server time drift                        | Increase `--oauth-clock-tolerance` (default: 30s)            |
 
 ---
 
@@ -93,7 +93,7 @@ Common issues and solutions for db-mcp.
 | ------------------------------------------ | ---------------------------------------- | ------------------------------------------------------------ |
 | `Blocked pattern detected`                  | Code contains restricted patterns        | Remove `eval()`, `require()`, `import()`, or similar         |
 | `Execution timeout`                         | Code exceeded 30s limit                  | Optimize code or reduce query scope                          |
-| `Rate limit exceeded`                       | More than 10 executions/minute           | Wait and retry, or reduce execution frequency                |
+| `Rate limit exceeded`                       | More than 60 executions/minute           | Wait and retry, or reduce execution frequency                |
 | `Result too large`                          | Output exceeds `CODE_MODE_MAX_RESULT_SIZE` | Filter data in code, or increase limit via env var          |
 | `Method not available`                      | Readonly mode or wrong backend           | Check `sqlite.help()` for available methods                  |
 | `isolated-vm` build fails                   | Missing native build tools               | Use Docker (pre-built), or install build essentials           |
@@ -114,7 +114,7 @@ Common issues and solutions for db-mcp.
 ### Database Size
 
 - **Run VACUUM** — `sqlite_vacuum` reclaims space after large deletes
-- **Check fragmentation** — `sqlite_stats_detect_bloat` identifies fragmented tables
+- **Check fragmentation** — `sqlite_detect_bloat_risk` identifies fragmented tables
 - **Monitor storage** — `sqlite_dbstat` provides per-table size breakdown
 
 ---

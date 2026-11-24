@@ -10,14 +10,14 @@ This mirrors the [Code Mode pattern](https://blog.cloudflare.com/code-mode-mcp/)
 
 Code Mode executes user-provided JavaScript inside a **process-level V8 isolate** (`isolated-vm`), providing strict memory separation and secure C++ execution boundaries.
 
-All `sqlite.*` API calls are forwarded to the main thread via a `MessagePort`-based RPC bridge, where the actual database operations execute. This provides:
+All `sqlite.*` API calls are forwarded to the host via private lexical-closure `isolated-vm` C++ `Reference` handles (`evalClosureSync`), leaving zero host references on `globalThis`. This provides:
 
-- **Process-level isolation** — user code runs in a separate V8 instance with enforced heap limits
-- **Readonly enforcement** — when `readonly: true`, stripped methods throw clear error messages listing available methods via Proxy traps
-- **Hard timeouts** — worker termination if execution exceeds the configured limit (default 30s)
+- **Process-level isolation** — user code runs in a separate V8 instance (`"use strict";` + `Object.create(null)` namespaces) with enforced heap limits
+- **Readonly enforcement** — when `readonly: true` (or fail-closed aliases `readOnly` / `read_only`), stripped methods throw structured errors listing available methods via Proxy traps
+- **Hard timeouts** — V8 isolate termination if execution exceeds the configured limit (default 30s, minimum 500ms)
 - **V8 code generation restrictions** — `eval()` and `Function()` construction from strings disabled at the V8 engine level
-- **RPC allowlist** — host-side validation prevents workers from invoking unauthorized API methods
-- **Full API access** — all 10 tool groups available via `sqlite.*` namespaces
+- **RPC allowlist** — host-side validation prevents isolates from invoking unauthorized API methods
+- **Full API access** — all 13 domain tool groups available via `sqlite.*` namespaces
 
 
 
@@ -91,8 +91,8 @@ When Code Mode executes, it injects full TypeScript definitions into the environ
 
 ```javascript
 // Multi-step operation in a single call
-const tables = await sqlite.core.listTables();
-const schema = await sqlite.core.describeTable({ table: "users" });
+const tables = await sqlite.schema.listTables();
+const schema = await sqlite.schema.describeTable({ table: "users" });
 const stats = await sqlite.stats.statsBasic({ table: "users", column: "age" });
 const recent = await sqlite.core.readQuery({
   sql: "SELECT * FROM users WHERE created_at > date('now', '-7 days')",
@@ -128,25 +128,26 @@ Code Mode executes inside a secure V8 isolate with defense-in-depth protections:
 
 ### Blocked Patterns
 
-29 static regex rules reject code containing `require()`, `import()`, `eval()`, `Function()`, `__proto__`, `constructor.constructor`, `Reflect.*`, `Symbol.*`, `new Proxy()`, `fetch()`, `WebSocket`, `Object.getPrototypeOf`, `Object.defineProperty`, and filesystem/network/child_process references. Code comments are stripped and `\u`/`\x` escapes are blocked prior to validation to prevent evasion.
+32 static regex rules reject code containing `require()`, `import()`, `eval()`, `Function()`, `__proto__`, `constructor.constructor`, `Reflect.*`, `Symbol.*`, `new Proxy()`, `fetch()`, `WebSocket`, `Object.getPrototypeOf`, `Object.defineProperty`, and filesystem/network/child_process references. Code comments are stripped and `\u`/`\x` escapes are blocked prior to validation to prevent evasion.
 
 ### Resource Limits
 
 | Limit                   | Value      | Description                                      |
 | ----------------------- | ---------- | ------------------------------------------------ |
-| Execution timeout       | 30s        | Hard limit, enforced by isolate engine            |
+| Execution timeout       | 30s        | Hard limit (500ms–30s), enforced by isolate engine |
 | Code input size         | 50KB       | Maximum code payload                             |
 | Result output size      | 10MB       | Default max result (configurable up to 50MB)     |
-| Rate limit              | 10/min     | Per-client execution rate                        |
+| Rate limit              | 60/min     | Per-client execution rate (checked pre-AST validation) |
 | Sandbox pool            | 10 max     | LRU pool prevents memory exhaustion              |
-| RPC call quota          | 100/exec   | Maximum API calls per execution                  |
+| RPC call quota          | 50/exec    | Maximum API calls per execution                  |
 
 ### Additional Protections
 
+- **Strict mode & null-prototype bindings** — scripts execute with `"use strict";` and `Object.create(null)` `sqlite.*` namespaces
 - **Frozen built-in prototypes** — prevents prototype pollution
 - **Proxy constructor nullified** — blocks Proxy-based escapes
-- **RPC allowlist** — only authorized API methods are bridgeable
-- **Readonly Proxy traps** — structured errors for stripped methods
+- **RPC allowlist** — only authorized API methods are bridgeable via private lexical-closure C++ `Reference` handles
+- **Readonly aliases & Proxy traps** — `readonly`, `readOnly`, and `read_only` enforce fail-closed OR readonly barriers with structured errors for stripped methods
 - **Audit logging** — every execution logged with UUID, client ID, and metrics
 
 ---
@@ -177,4 +178,4 @@ When running in WASM mode (`--sqlite`), Code Mode is still available but with re
 
 - **[Tool Filtering](Tool-Filtering)** — Code Mode in filter expressions
 - **[Tool Reference](Tool-Reference)** — All tools with Code Mode API names
-- **[OAuth & Security](OAuth-and-Security)** — Code Mode requires `admin` scope with OAuth
+- **[OAuth & Security](OAuth-and-Security)** — Tiered Code Mode scope enforcement (`read` forces `readonly: true`, `write` allows read/write, `admin`/`full` allows all)

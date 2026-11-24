@@ -163,7 +163,7 @@ scrape_configs:
   - job_name: 'db-mcp'
     metrics_path: '/metrics'
     static_configs:
-      - targets: ['db-mcp:3100'] # Or ['192.168.48.1:3130'] when scraping a host stdio listener from WSL2 Docker
+      - targets: ['db-mcp:3100'] # Or ['host.docker.internal:3130'] when scraping a host stdio listener from Docker
 ```
 
 ### Datadog
@@ -192,7 +192,7 @@ services:
       com.datadoghq.ad.init_configs: '[{}]'
       com.datadoghq.ad.instances: |-
         [{
-          "reported_hostname": "adamic-wsl2",
+          "reported_hostname": "${DD_REPORTED_HOSTNAME:-db-mcp-host}",
           "openmetrics_endpoint": "http://db-mcp:3100/metrics",
           "namespace": "db_mcp",
           "metrics": ["db_mcp*", "gen_ai*", "nodejs*"],

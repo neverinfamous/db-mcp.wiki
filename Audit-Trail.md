@@ -93,11 +93,11 @@ Each entry contains the following structured fields (emitted as JSONL lines in `
 
 ## Which Tools Are Logged?
 
-Write and admin tools are **always** logged (`sqlite_execute_code` is always logged unless invoked with `readonly: true` or a read-only OAuth token without `--audit-reads`). Read-scoped tools are logged only when `--audit-reads` (or `AUDIT_READS=true`) is enabled.
+Write and admin tools are **always** logged (`sqlite_execute_code` runs under tiered scopes: `read` forces `readonly: true` and is opt-in via `--audit-reads`, while `write`/`admin`/`full` runs are logged automatically). Read-scoped tools are logged only when `--audit-reads` (or `AUDIT_READS=true`) is enabled.
 
 | Scope   | Groups / Tools                                                              | Logged?                      |
 | ------- | --------------------------------------------------------------------------- | ---------------------------- |
-| `read`  | core (read-only), json, text, stats, vector, geo, introspection            | ⚡ Opt-in (`--audit-reads`)   |
+| `read`  | core (read-only), json, text, stats, vector, geo, introspection, performance, monitoring, `transaction_status` | ⚡ Opt-in (`--audit-reads`) |
 | `write` | migration, **core write tools** (`write_query`, `upsert`, `batch_insert`)  | ✅ Always                     |
 | `admin` | admin, codemode, **core destructive** (`drop_table`, `truncate`)           | ✅ Always                     |
 
@@ -160,12 +160,12 @@ Snapshots are triggered automatically before destructive schema/import tools:
 | `sqlite_drop_table`       | Table DDL (+ sample data) |
 | `sqlite_drop_index`       | Index DDL                 |
 | `sqlite_drop_view`        | View DDL                  |
-| `sqlite_import_csv`       | Target table DDL (+ data) |
+| `sqlite_create_csv_table` | Target table DDL (+ data) |
 | `sqlite_backup`           | Object DDL                |
 
 ### Backup & Audit Management Tools
 
-Six MCP tools (in the `admin` group) provide agent access to backup snapshots and audit history:
+Six audit tools (registered alongside `sqlite_server_config` as 7 server-level admin tools outside `TOOL_GROUPS`) provide agent access to backup snapshots and audit history:
 
 | Tool                        | Description                                                     |
 | --------------------------- | --------------------------------------------------------------- |

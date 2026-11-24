@@ -1,6 +1,6 @@
 # Tool Filtering
 
-AI-enabled IDEs like Cursor have tool limits. With 170+ tools in the native backend, you must use tool filtering to stay within limits. Use **shortcuts** or specify **groups** to enable only what you need.
+AI-enabled IDEs like Cursor have tool limits. With 188 total MCP tools (177 domain group tools) in the native backend, use **shortcuts** or **groups** to enable only what you need (`-all` and `-starter` exclude `codemode` as well).
 
 ---
 
@@ -22,34 +22,37 @@ If you prefer individual tool calls, use a shortcut or custom group combination.
 
 > **Note:** Native includes FTS5 (5), window functions (6), transactions (8), and SpatiaLite (7) not available in WASM.
 
-| Shortcut     | WASM   | Native | + Built-in | What's Included                |
-| ------------ | ------ | ------ | ---------- | ------------------------------ |
-| `starter`    | **50** | **50** | +4         | Core, JSON                 |
-| `analytics`  | 42     | 48     | +4         | Core, Stats                |
-| `search`     | 51     | 56     | +4         | Core, Text, Vector             |
-| `spatial`    | 40     | 47     | +4         | Core, Geo, Vector              |
-| `dev-schema` | 41     | 41     | +4         | Core, Introspection, Migration |
-| `minimal`    | 25     | 25     | +4         | Core only                      |
-| `full`       | 143    | 170    | +4         | Everything enabled             |
+| Shortcut     | WASM    | Native  | + Built-in | What's Included                          |
+| ------------ | ------- | ------- | ---------- | ---------------------------------------- |
+| `starter`    | **54**  | **54**  | +4         | Core, Schema, JSON                       |
+| `analytics`  | 27      | 33      | +4         | Core, Stats                              |
+| `search`     | 39      | 44      | +4         | Core, Text, Vector                       |
+| `spatial`    | 28      | 35      | +4         | Core, Geo, Vector                        |
+| `dev-schema` | 45      | 45      | +4         | Core, Schema, Introspection, Migration   |
+| `minimal`    | 13      | 13      | +4         | Core only                                |
+| `full`       | 151     | 177     | +4         | Everything enabled (+ 7 audit/admin = 162 WASM / 188 Native MCP total) |
 
 ---
 
 ## Tool Groups
 
-> +4 built-in tools (`server_info`, `server_health`, `list_adapters`, `sqlite_execute_code`) are injected into every group. (Note: There are also 7 admin/audit tools that are always available but not part of any group, making the total MCP tool count 181 Native / 154 WASM).
+> +4 built-in tools (`server_info`, `server_health`, `list_adapters`, `sqlite_execute_code`) are injected unless excluded (e.g., `-codemode`, `-all`, `-starter`). There are also 7 server-level admin/audit tools, making the total MCP tool count **188 Native / 162 WASM**.
 
-| Group           | WASM | Native | + Built-in | Description                                |
-| --------------- | ---- | ------ | ---------- | ------------------------------------------ |
-| `core`          | 25   | 25     | +4         | Basic CRUD, schema, tables                 |
-| `json`          | 25   | 25     | +4         | JSON/JSONB operations, analysis            |
-| `text`          | 15   | 20     | +4         | Text processing + FTS5 + advanced search   |
-| `stats`         | 17   | 23     | +4         | Descriptive, inference, window functions   |
-| `vector`        | 11   | 11     | +4         | Vector storage, similarity search          |
-| `admin`         | 30   | 31     | +4         | DB maintenance, backup, virtual tables     |
-| `transactions`  | 0    | 8      | +4         | Commit, rollback, savepoints (Native only) |
-| `geo`           | 4    | 11     | +4         | Geospatial + SpatiaLite (Native only)      |
-| `introspection` | 10   | 10     | +4         | Schema mapping, FK graph, analysis         |
-| `migration`     | 6    | 6      | +4         | Schema migration tracking (opt-in)         |
+| Group           | WASM | Native | + Built-in | Description                                  |
+| --------------- | ---- | ------ | ---------- | -------------------------------------------- |
+| `core`          | 13   | 13     | +4         | Queries, upsert, batch insert, OCC versioning |
+| `schema`        | 16   | 16     | +4         | Tables, indexes, triggers, constraints, views |
+| `json`          | 25   | 25     | +4         | JSON/JSONB operations, analysis              |
+| `text`          | 15   | 20     | +4         | Text processing + FTS5 + hybrid search       |
+| `stats`         | 14   | 20     | +4         | Descriptive, inference, window functions     |
+| `vector`        | 11   | 11     | +4         | Vector storage, similarity search            |
+| `admin`         | 26   | 26     | +4         | DB maintenance, backup, virtual tables, PRAGMA |
+| `transactions`  | 0    | 8      | +4         | Commit, rollback, savepoints (Native only)   |
+| `geo`           | 4    | 11     | +4         | Geospatial + SpatiaLite (Native only)        |
+| `introspection` | 10   | 10     | +4         | Schema mapping, FK graph, analysis           |
+| `migration`     | 6    | 6      | +4         | Schema migration tracking (opt-in)           |
+| `performance`   | 6    | 6      | +4         | Query explain, anomaly and bloat detection   |
+| `monitoring`    | 5    | 5      | +4         | Active locks, WAL, memory, compile options   |
 
 ---
 

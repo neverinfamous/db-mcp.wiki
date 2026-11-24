@@ -40,12 +40,12 @@ docker run --rm -p 3000:3000 \
 | `OAUTH_ISSUER`          | —       | `--oauth-issuer`         | Authorization server URL               |
 | `OAUTH_AUDIENCE`        | —       | `--oauth-audience`       | Expected token audience                |
 | `OAUTH_JWKS_URI`        | —       | `--oauth-jwks-uri`       | JWKS URI (auto-discovered if omitted)  |
-| `OAUTH_CLOCK_TOLERANCE` | `60`    | `--oauth-clock-tolerance`| Clock skew tolerance in seconds        |
+| `OAUTH_CLOCK_TOLERANCE` | `30`    | `--oauth-clock-tolerance`| Clock skew tolerance in seconds        |
 
 ### RFC Compliance
 
 - **RFC 9728** — OAuth 2.0 Protected Resource Metadata
-- **RFC 8414** — Authorization Server Metadata discovery
+- **RFC 8414** — Authorization Server Metadata discovery (SSRF-guarded)
 - **RFC 7591** — Dynamic Client Registration
 
 ---
@@ -55,28 +55,30 @@ docker run --rm -p 3000:3000 \
 | Scope            | Access Level                                                |
 | ---------------- | ----------------------------------------------------------- |
 | `full`           | All tools — read, write, admin, Code Mode                   |
-| `read`           | Read-only tools (SELECT, schema, introspection, stats)      |
+| `read`           | Read-only tools (SELECT, schema reads, introspection, stats, performance, monitoring, `transaction_status`) |
 | `write`          | Read + write tools (INSERT, UPDATE, DELETE, migration)      |
-| `admin`          | Full access including destructive operations and Code Mode  |
+| `admin`          | Full access including destructive/DDL/audit operations and Code Mode |
 | `db:{name}`      | Restrict access to a specific database                      |
 | `table:{db}:{t}` | Restrict access to a specific table within a database       |
 
 ### Per-Tool Scope Enforcement
 
-Every tool is mapped to a scope. Tools within the `core` group default to `read` scope, but individual tools have scope overrides:
+Every tool is mapped to a scope. Tools within the `core` group default to `read` scope, with explicit write/admin overrides (and schema DDL/audit tools gated behind `admin`):
 
-| Tool                   | Override Scope | Reason                     |
-| ---------------------- | -------------- | -------------------------- |
-| `sqlite_write_query`   | `write`        | Executes INSERT/UPDATE/DELETE |
-| `sqlite_create_table`  | `write`        | DDL mutation                |
-| `sqlite_create_index`  | `write`        | DDL mutation                |
-| `sqlite_upsert`        | `write`        | Write operation             |
-| `sqlite_batch_insert`  | `write`        | Write operation             |
-| `sqlite_drop_table`    | `admin`        | Destructive                 |
-| `sqlite_drop_index`    | `admin`        | Destructive                 |
-| `sqlite_truncate`      | `admin`        | Destructive                 |
+| Tool                    | Override Scope | Reason                        |
+| ----------------------- | -------------- | ----------------------------- |
+| `sqlite_write_query`    | `write`        | Executes INSERT/UPDATE/DELETE |
+| `sqlite_upsert`         | `write`        | Write operation               |
+| `sqlite_batch_insert`   | `write`        | Write operation               |
+| `sqlite_truncate`       | `write`        | Table data clear (`core`)     |
+| `sqlite_transaction_status` | `read`     | Read-only transaction state   |
+| `sqlite_create_table`   | `admin`        | DDL mutation (`schema`)       |
+| `sqlite_create_index`   | `admin`        | DDL mutation (`schema`)       |
+| `sqlite_drop_table`     | `admin`        | Destructive                   |
+| `sqlite_drop_index`     | `admin`        | Destructive DDL               |
+| `sqlite_audit_*`        | `admin`        | Audit backup/search tools     |
 
-> **Fail-closed:** If a token lacks the required scope, the request is rejected with a 403 error. There is no fallback.
+> **Fail-closed:** If a token lacks the required scope, the request is rejected with a 403 error (and filtered from `tools/list` / `resources/read` / `prompts/get` via protocol patches). There is no fallback.
 
 ---
 
@@ -88,7 +90,7 @@ Every tool is mapped to a scope. Tools within the `core` group default to `read`
 - **Identifier sanitization** — table/column names are validated against `[a-zA-Z0-9_]` patterns and double-quoted
 - **WHERE clause validation** — Unicode-normalized validation prevents injection through SQL-like characters
 - **Read query enforcement** — `sqlite_read_query` rejects `INSERT`, `UPDATE`, `DELETE`, `DROP`, `CREATE`, `ALTER` statements
-- **Path Traversal Prevention** — database exports, backups, dumps, and CSV imports enforce strict path boundaries preventing arbitrary file reads/writes. `ALLOWED_IO_ROOTS` enforces a sandbox using symlink-aware realpath resolution.
+- **Path Traversal Prevention** — `getUnsafeWin32PathReason()`, `assertSafeIoPath()`, and `validateSameDirPath()` reject Win32 device/UNC/ADS paths, reserved device names (`CON`, `PRN`, `AUX`, `NUL`, `COM1..9`, `LPT1..9`), and percent-encoded traversal/separators (`%2e%2e`, `%2f`, `%5c`, `%00`) using symlink-aware `resolveRealpath` validation against `ALLOWED_IO_ROOTS`.
 
 ### Structured Error Handling
 
@@ -116,19 +118,20 @@ Code Mode executes in a process-level V8 isolate with defense-in-depth protectio
 | Protection                    | Description                                                                            |
 | ----------------------------- | -------------------------------------------------------------------------------------- |
 | **V8 code generation**        | `eval()` and `Function()` construction from strings disabled at V8 engine level        |
+| **Strict mode & null proto**  | `"use strict";` execution, `Object.create(null)` namespaces, unawaited Promise tagging |
 | **Frozen prototypes**         | 30+ built-in prototypes frozen to prevent prototype pollution                          |
 | **Proxy nullified**           | `Proxy` constructor replaced to block Proxy-based escape vectors                       |
 | **Blocked globals**           | `require`, `process`, `global`, `globalThis`, `module`, `exports` strictly undefined   |
 | **Blocked timers**            | `setTimeout`, `setInterval`, `setImmediate` — no async scheduling                      |
-| **Static pattern analysis**   | 29 regex rules reject dangerous patterns (`import()`, `__proto__`, `constructor.constructor`, etc.) |
+| **Static pattern analysis**   | 32 regex rules reject dangerous patterns (`import()`, `__proto__`, `constructor.constructor`, etc.) |
 | **Unicode escape blocking**   | `\u` and `\x` escape sequences blocked to prevent obfuscation                          |
 | **Comment stripping**         | Code comments stripped before validation to prevent evasion                             |
-| **RPC allowlist**             | Only authorized API methods are bridgeable through the MessagePort                     |
-| **Hard timeout**              | Worker terminated if execution exceeds limit (default 30s)                             |
+| **RPC allowlist**             | Only authorized API methods are bridgeable via private lexical-closure C++ `Reference` |
+| **Hard timeout**              | V8 isolate terminated if execution exceeds limit (500ms–30s, default 30s)              |
 | **Result size cap**           | Output capped at `CODE_MODE_MAX_RESULT_SIZE` (default 10MB, max 50MB)                  |
-| **Rate limiting**             | 10 executions per minute per client                                                    |
+| **Rate limiting**             | 60 executions per minute per client (enforced prior to code AST validation)            |
 | **Sandbox pool**              | LRU pool of 10 sandboxes prevents memory exhaustion                                    |
-| **Readonly enforcement**      | Proxy traps provide structured errors for stripped methods                              |
+| **Readonly enforcement**      | `readonly` / `readOnly` / `read_only` OR barrier + Proxy traps return structured errors |
 
 ---
 
@@ -137,13 +140,15 @@ Code Mode executes in a process-level V8 isolate with defense-in-depth protectio
 | Protection                 | Description                                                             |
 | -------------------------- | ----------------------------------------------------------------------- |
 | **Security headers**       | CSP, X-Content-Type-Options, X-Frame-Options, Cache-Control, and more  |
-| **CORS deny-all**          | No cross-origin requests unless `--cors-origins` explicitly set         |
+| **CORS deny-all**          | No cross-origin requests unless `--cors-origins` explicitly set; wildcard patterns parse strict `URL.hostname` |
 | **Rate limiting**          | 100 requests/minute per IP (429 + Retry-After on exceed)               |
 | **Body size limits**       | Configurable via `--max-body-bytes` (default 1MB)                       |
 | **Slowloris protection**   | Configurable `MCP_REQUEST_TIMEOUT` and `MCP_HEADERS_TIMEOUT`           |
-| **DNS rebinding guard**    | `validateHostHeader()` validates Host headers strictly                  |
+| **DNS rebinding guard**    | `setupHostValidation()` rejects missing/malformed `Host` headers (`@/?#\`) |
+| **SSRF fetch guards**      | JWKS and RFC 8414 discovery enforce DNS/IP blocking, `redirect: "error"`, and 1 MB size cap |
+| **JWT exp & GET/HEAD auth**| Mandatory finite `exp` claim required; public path bypass scoped to `GET`/`HEAD` only |
 | **HSTS**                   | Opt-in via `--enableHSTS` for HTTPS deployments                         |
-| **Session ownership**      | Sessions bound to authenticated subjects                                |
+| **Session ownership & cap**| Sessions bound to `req.auth.sub`, capped at `MAX_SESSIONS_PER_PRINCIPAL = 50` |
 
 ---
 
@@ -180,7 +185,7 @@ Find SHA tags at [Docker Hub](https://hub.docker.com/r/writenotenow/db-mcp/tags)
 ### For Users
 
 1. **Use OAuth** for any HTTP-exposed deployment — never expose unauthenticated HTTP endpoints
-2. **Use Code Mode** with `admin` scope — Code Mode requires admin permissions via OAuth
+2. **Scope Code Mode safely** — `read`-scoped tokens force `readonly: true`, `write` allows read/write, and `admin`/`full` allows all operations
 3. **Pin Docker images** by SHA digest in production
 4. **Enable audit logging** (`--audit-log`) for all production deployments
 5. **Set CORS origins** explicitly — don't use wildcards

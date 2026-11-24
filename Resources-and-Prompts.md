@@ -29,7 +29,7 @@ Live database state — automatically available to connected agents:
 
 ### Help Resources
 
-Dynamic documentation — filtered by your `--tool-filter` selection. Only groups you've enabled appear:
+Dynamic documentation (up to 14 resources: `sqlite://help` plus all 13 domain groups) — filtered by your `--tool-filter` selection. Only groups you've enabled appear:
 
 | URI                          | Description                               |
 | ---------------------------- | ----------------------------------------- |
@@ -64,7 +64,7 @@ AI-powered prompt workflows that guide agents through common database tasks:
 | `sqlite_optimization`           | Analyze and suggest database optimizations       |
 | `sqlite_migration`              | Help create database migration scripts           |
 | `sqlite_debug_query`            | Debug SQL queries that aren't working            |
-| `sqlite_documentation`          | Generate documentation for the database schema   |
+| `sqlite_documentation`          | Generate documentation for the database schema (supports optional `format` `argsSchema`) |
 | `sqlite_summarize_table`        | Intelligent table analysis and summary           |
 | `sqlite_hybrid_search_workflow` | Hybrid FTS5 + vector search workflow             |
 | `sqlite_demo`                   | Interactive demo of MCP capabilities             |
