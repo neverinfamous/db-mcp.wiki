@@ -12,7 +12,7 @@ The db-mcp server can be started with various options. CLI flags override corres
 | ---- | ------- |
 | `--transport`, `-t <type>` | Transport type: `stdio` (default) or `http` (serves Streamable HTTP `/mcp` + Legacy SSE `/sse`) |
 | `--port`, `-p <port>` | HTTP transport port (default: `3000`) or stdio Prometheus `/metrics` listener port (default: `3105`) |
-| `--server-host <host>` | Host/IP to bind to (default: `127.0.0.1` for HTTP; `0.0.0.0` for stdio `/metrics`) |
+| `--server-host <host>` | Host/IP to bind to (default: `127.0.0.1` for both HTTP and stdio `/metrics`) |
 | `--stateless` | Use stateless HTTP mode (no session management, no SSE) |
 | `--enable-hsts` | Enable HSTS header (use when behind HTTPS) |
 

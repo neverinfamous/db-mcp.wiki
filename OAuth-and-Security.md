@@ -140,9 +140,9 @@ Code Mode executes in a process-level V8 isolate with defense-in-depth protectio
 | Protection                 | Description                                                             |
 | -------------------------- | ----------------------------------------------------------------------- |
 | **Security headers**       | CSP, X-Content-Type-Options, X-Frame-Options, Cache-Control, and more  |
-| **CORS deny-all**          | No cross-origin requests unless `--cors-origins` explicitly set; wildcard patterns parse strict `URL.hostname` |
+| **CORS deny-all**          | No cross-origin requests unless `corsOrigins` is explicitly configured; wildcard patterns parse strict `URL.hostname` |
 | **Rate limiting**          | 100 requests/minute per IP (429 + Retry-After on exceed)               |
-| **Body size limits**       | Configurable via `--max-body-bytes` (default 1MB)                       |
+| **Body size limits**       | Configurable via `maxBodySize` option (default 1MB)                    |
 | **Slowloris protection**   | Fixed HTTP & stdio `/metrics` timeouts (`120s` request, `65s` keep-alive, `66s` headers) |
 | **DNS rebinding guard**    | `setupHostValidation()` rejects missing/malformed `Host` headers (`@/?#\`) |
 | **SSRF fetch guards**      | JWKS and RFC 8414 discovery enforce DNS/IP blocking, `redirect: "error"`, and 1 MB size cap |
