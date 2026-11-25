@@ -13,6 +13,7 @@ db-mcp provides enterprise-grade security with OAuth 2.1 authentication, granula
 ```bash
 node dist/cli.js \
   --transport http --port 3000 \
+  --allowed-io-roots ./data \
   --oauth-enabled \
   --oauth-issuer http://keycloak:8080/realms/db-mcp \
   --oauth-audience db-mcp-server \
@@ -26,6 +27,7 @@ docker run --rm -p 3000:3000 \
   -v ./data:/app/data \
   writenotenow/db-mcp:latest \
   --transport http --port 3000 --server-host 0.0.0.0 \
+  --allowed-io-roots /app/data \
   --oauth-enabled \
   --oauth-issuer http://keycloak:8080/realms/db-mcp \
   --oauth-audience db-mcp-server \
@@ -123,7 +125,7 @@ Code Mode executes in a process-level V8 isolate with defense-in-depth protectio
 | **Proxy nullified**           | `Proxy` constructor replaced to block Proxy-based escape vectors                       |
 | **Blocked globals**           | `require`, `process`, `global`, `globalThis`, `module`, `exports` strictly undefined   |
 | **Blocked timers**            | `setTimeout`, `setInterval`, `setImmediate` — no async scheduling                      |
-| **Static pattern analysis**   | 32 regex rules reject dangerous patterns (`import()`, `__proto__`, `constructor.constructor`, etc.) |
+| **Static pattern analysis**   | 31 regex rules reject dangerous patterns (`import()`, `__proto__`, `constructor.constructor`, etc.) |
 | **Unicode escape blocking**   | `\u` and `\x` escape sequences blocked to prevent obfuscation                          |
 | **Comment stripping**         | Code comments stripped before validation to prevent evasion                             |
 | **RPC allowlist**             | Only authorized API methods are bridgeable via private lexical-closure C++ `Reference` |
@@ -202,7 +204,7 @@ Find SHA tags at [Docker Hub](https://hub.docker.com/r/writenotenow/db-mcp/tags)
 
 ## Keycloak Integration
 
-For Keycloak setup with proper realm, client, and scope configuration, see the [Keycloak Setup Guide](https://github.com/neverinfamous/db-mcp/blob/main/docs/KEYCLOAK_SETUP.md).
+For Keycloak setup with proper realm, client, and scope configuration, see the [Keycloak Client Configuration Example](https://github.com/neverinfamous/db-mcp/blob/main/config/db-mcp.keycloak.example.json).
 
 ---
 
