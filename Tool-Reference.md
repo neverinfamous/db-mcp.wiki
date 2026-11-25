@@ -80,7 +80,7 @@ Comprehensive JSON manipulation — read, write, transform, validate, and analyz
 | MCP Tool Name                   | Code Mode Name                     | Description                                                                                                          |
 | :------------------------------ | :--------------------------------- | :------------------------------------------------------------------------------------------------------------------- |
 | `sqlite_json_insert`            | `sqlite.json.insert`               | Insert a row with JSON data. Automatically normalizes JSON for consistent storage.                                   |
-| `sqlite_json_update`            | `sqlite.json.update`               | Update a value at a specific JSON path using `json_set()`.                                                           |
+| `sqlite_json_update`            | `sqlite.json.update`               | Update a value at a specific JSON path using `json_replace()`.                                                       |
 | `sqlite_json_select`            | `sqlite.json.select`               | Select rows and optionally extract specific JSON paths.                                                              |
 | `sqlite_json_query`             | `sqlite.json.query`                | Query JSON data with path-based filters and projections.                                                             |
 | `sqlite_json_validate_path`     | `sqlite.json.validatePath`         | Validate a JSON path syntax without executing a query.                                                               |
