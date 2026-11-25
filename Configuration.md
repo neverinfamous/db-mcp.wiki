@@ -95,8 +95,8 @@ The db-mcp server can be started with various options. CLI flags override corres
 | `CODE_MODE_MAX_RESULT_SIZE` | `10485760` | Max Code Mode result payload in bytes |
 | `MCP_RATE_LIMIT_MAX` | `100` | Max requests/minute per IP (HTTP transport) |
 | `MCP_CODEMODE_RATE_LIMIT` | `60` | Max Code Mode executions/minute |
-| `REDIS_URL` | — | Optional Redis URL for distributed HTTP rate limiting |
-| `FORCE_IN_MEMORY_RATE_LIMIT` | `false` | Explicitly opt into in-memory HTTP rate limiting when `NODE_ENV=production` without `REDIS_URL` |
+| `REDIS_URL` | — | Optional Redis URL for distributed HTTP & Code Mode rate limiting |
+| `FORCE_IN_MEMORY_RATE_LIMIT` | `false` | Explicitly opt into in-memory HTTP & Code Mode rate limiting when `NODE_ENV=production` without `REDIS_URL` |
 | `ALLOWED_HOSTS` | — | Comma-separated Host header allowlist for HTTP transport and stdio `/metrics` listener (when unset on `0.0.0.0` stdio `/metrics`, loopback, `host.docker.internal`, and RFC1918 private IPv4 literals are allowed) |
 | `CSV_EXTENSION_PATH` | — | Custom path to CSV extension binary (native only) |
 | `SPATIALITE_PATH` | — | Custom path to SpatiaLite extension binary (native only) |
