@@ -162,18 +162,18 @@ Code Mode executes in a process-level V8 isolate with defense-in-depth protectio
 | **SBOM**                  | Software Bill of Materials available                               |
 | **Security scanning**     | Docker Scout blocks critical/high CVEs in CI pipeline              |
 | **Volume mounting**       | Database files mounted as volumes — no data baked into image       |
-| **SHA-pinned images**     | Available for supply chain security (`sha256-<digest>`)            |
+| **SHA-pinned images**     | Available for supply chain security (`@sha256:<digest>`)           |
 
 ### Supply Chain Security
 
 For maximum supply chain integrity, pin images by digest:
 
 ```bash
-# Multi-arch manifest (recommended)
-docker pull writenotenow/db-mcp:sha256-<manifest-digest>
-
-# Direct digest (maximum security)
+# Multi-arch manifest digest (recommended)
 docker pull writenotenow/db-mcp@sha256:<manifest-digest>
+
+# Commit-pinned tag
+docker pull writenotenow/db-mcp:sha-<short-git-sha>
 ```
 
 Find SHA tags at [Docker Hub](https://hub.docker.com/r/writenotenow/db-mcp/tags).
