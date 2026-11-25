@@ -217,7 +217,7 @@ services:
 
 ### Grafana
 
-`examples/observability/docker-compose.monitoring.yml` runs `grafana/grafana:13.3.1` (`mem_limit: 512m`) on `http://localhost:3011` (`admin` / `admin`) with the Prometheus datasource and `examples/observability/grafana-dashboard.json` (`db-mcp Overview`) **auto-provisioned** on startup. *(After upgrading Grafana container versions, perform a browser hard refresh `Ctrl+Shift+R` if cached SPA panel chunks show `"Error loading: stat"`.)*
+`examples/observability/docker-compose.monitoring.yml` runs `grafana/grafana:13.3.1` (`mem_limit: 768m`) on `http://localhost:3011` (`admin` / `admin`) with the Prometheus datasource and `examples/observability/grafana-dashboard.json` (`db-mcp Overview`) **auto-provisioned** on startup. *(After upgrading Grafana container versions, perform a browser hard refresh `Ctrl+Shift+R` if cached SPA panel chunks show `"Error loading: stat"`.)*
 
 ### Loki & Grafana Alloy (`--audit-log stderr`)
 

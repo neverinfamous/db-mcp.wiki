@@ -93,7 +93,7 @@ Each entry contains the following structured fields (emitted as JSONL lines in `
 
 ## Which Tools Are Logged?
 
-Write and admin tools are **always** logged (`sqlite_execute_code` is also always logged via `ALWAYS_AUDITED_TOOLS` — emitting compact `read` entries when `readonly: true` or caller scopes are read-only, even with `--audit-reads` off, and full `write` entries otherwise). Read-scoped tools are logged only when `--audit-reads` (or `AUDIT_READS=true`) is enabled.
+Write and admin tools are **always** logged (`sqlite_execute_code` is also always logged via `ALWAYS_AUDITED_TOOLS` — emitting `read` entries with caller `user`, `scopes`, and redacted `args` preserved when `readonly: true` or caller scopes are read-only, even with `--audit-reads` off, and full `write` entries otherwise). Read-scoped tools are logged only when `--audit-reads` (or `AUDIT_READS=true`) is enabled.
 
 | Scope   | Groups / Tools                                                              | Logged?                      |
 | ------- | --------------------------------------------------------------------------- | ---------------------------- |
