@@ -99,7 +99,8 @@ Write and admin tools are **always** logged (`sqlite_execute_code` is also alway
 | ------- | --------------------------------------------------------------------------- | ---------------------------- |
 | `read`  | core (read-only), json, text, stats, vector, geo, introspection, performance, monitoring, `transaction_status` | ⚡ Opt-in (`--audit-reads`) |
 | `write` | migration, **core write tools** (`write_query`, `upsert`, `batch_insert`)  | ✅ Always                     |
-| `admin` | admin, codemode, **core destructive** (`drop_table`, `truncate`)           | ✅ Always                     |
+| `admin` | admin, **core destructive** (`drop_table`, `truncate`)                     | ✅ Always                     |
+| `read`* | **codemode** (`sqlite_execute_code` requires `read`; `read`-only tokens force `readonly: true`, while inner calls enforce their own `read`/`write`/`admin` scopes) | ✅ Always (`ALWAYS_AUDITED_TOOLS`) |
 
 Read entries are **compact** — `args`, `user`, and `scopes` are omitted to keep per-entry size small.
 
@@ -178,7 +179,7 @@ Six audit tools (registered alongside `sqlite_server_config` as 7 server-level a
 
 ### Retention
 
-Snapshots are cleaned up automatically based on age and count limits. The oldest snapshots exceeding either limit are deleted first.
+Invoke `sqlite_audit_cleanup` to enforce the configured age (`maxAgeDays`) and count (`maxCount`) retention limits. The oldest snapshots exceeding either limit are deleted first (with deterministic filename tie-breaking).
 
 ---
 
@@ -208,5 +209,5 @@ When OAuth is enabled with audit logging, write/admin audit entries capture the 
 - **[Observability](Observability)** — Prometheus metrics, OpenTelemetry, and `SystemDb` snapshots
 - **[OAuth & Security](OAuth-and-Security)** — Scope definitions and access control
 - **[Resources & Prompts](Resources-and-Prompts)** — `sqlite://audit` resource
-- **[Code Mode](Code-Mode)** — Admin scope requirements
+- **[Code Mode](Code-Mode)** — Sandboxed execution and scope enforcement
 - **[Tool Reference](Tool-Reference)** — Full tool list with scope groups

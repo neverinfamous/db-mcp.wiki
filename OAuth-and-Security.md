@@ -55,9 +55,9 @@ docker run --rm -p 3000:3000 \
 | Scope            | Access Level                                                |
 | ---------------- | ----------------------------------------------------------- |
 | `full`           | All tools — read, write, admin, Code Mode                   |
-| `read`           | Read-only tools (SELECT, schema reads, introspection, stats, performance, monitoring, `transaction_status`) |
-| `write`          | Read + write tools (INSERT, UPDATE, DELETE, migration)      |
-| `admin`          | Full access including destructive/DDL/audit operations and Code Mode |
+| `read`           | Read-only tools (SELECT, schema reads, introspection, stats, performance, monitoring, `transaction_status`, and `readonly: true` Code Mode) |
+| `write`          | Read + write tools (INSERT, UPDATE, DELETE, migration, and read/write Code Mode) |
+| `admin`          | Full access including destructive/DDL/audit operations and unrestricted Code Mode |
 | `db:{name}`      | Restrict access to a specific database                      |
 | `table:{db}:{t}` | Restrict access to a specific table within a database       |
 
