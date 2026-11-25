@@ -142,7 +142,8 @@ Tool Execution
    - `gen_ai_usage_completion_tokens_total`: Output payload size (data returned by the tool).
    - `gen_ai_usage_completion_tokens_per_call`: Instantaneous ratio of completion tokens to total tool invocations, helping identify tools returning excessively large payloads.
 3. **Token Estimation Heuristic**:
-   - Token calculations use an optimized ~4 bytes/characters per token heuristic on serialized payloads.
+   - Token calculations use a content-aware byte heuristic (~3 bytes/token for JSON, ~3.5 for SQL, ~4 for plain text) on serialized payloads.
+   - `SystemDb` `metrics_snapshots` persists exact `inputTokens` and `outputTokens` counts alongside combined `tokens` so server restarts preserve `gen_ai_usage_*` counter monotonicity without false resets.
    - This provides low-overhead, zero-dependency token estimation without incurring the runtime latency of a full BPE/tiktoken tokenizer.
 
 ---
@@ -260,7 +261,7 @@ When `db-mcp` runs in stdio mode, pass `--metrics-export prometheus` (and option
 - **HTTP errors**: `db_mcp_http_errors_total{status_code}` wraps the full HTTP middleware chain so early `403`/`401`/`429` rejections are counted alongside handler errors (`/metrics` is exempt from rate limiting).
 
 ### Are token estimates exact?
-Token estimates use a ~4 bytes/token heuristic over the JSON payload representation. While approximate, this provides consistent, fast relative cost accounting without the memory and CPU overhead of running a full LLM tokenizer per request.
+Token estimates use a content-aware heuristic (~3 bytes/token for JSON payloads, ~3.5 for SQL, ~4 for plain text). While approximate, this provides consistent, fast relative cost accounting without the memory and CPU overhead of running a full LLM tokenizer per request.
 
 ### Why do unused tools appear with 0 values on first scrape?
 `db-mcp` pre-registers all active tool names in the `MetricsRegistry` at server startup. This guarantees that Prometheus and Datadog discovery mechanisms receive the full label set on the very first scrape, preventing missing-metric alerts or missing time-series gaps.

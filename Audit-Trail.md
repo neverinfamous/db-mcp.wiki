@@ -87,7 +87,7 @@ Each entry contains the following structured fields (emitted as JSONL lines in `
 | `success`       | boolean                | Whether the tool completed without error           |
 | `error`         | string?                | Error message (present only on failure)            |
 | `args`          | object?                | Tool input arguments (omitted when redacted)       |
-| `tokenEstimate` | number?                | Estimated token count (~4 bytes per token)         |
+| `tokenEstimate` | number?                | Estimated output token count (~3 bytes/token JSON, ~3.5 SQL, ~4 text) |
 
 ---
 
