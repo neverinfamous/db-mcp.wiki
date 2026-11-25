@@ -150,7 +150,7 @@ node dist/cli.js --audit-log ./audit.db --audit-backup --audit-backup-data --sql
 | Variable                     | Default    | Description                                |
 | ---------------------------- | ---------- | ------------------------------------------ |
 | `AUDIT_BACKUP`               | `false`    | Enable pre-mutation snapshots              |
-| `AUDIT_BACKUP_DATA`          | `false`    | Include sample data rows in snapshots      |
+| `AUDIT_BACKUP_DATA`          | `false`    | Include sample data rows in snapshots (capped at `LIMIT 100` rows per table and skipped when database size exceeds 50 MB) |
 
 ### Snapshotted Tools
 
