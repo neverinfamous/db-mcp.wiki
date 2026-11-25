@@ -143,11 +143,11 @@ Code Mode executes in a process-level V8 isolate with defense-in-depth protectio
 | **CORS deny-all**          | No cross-origin requests unless `--cors-origins` explicitly set; wildcard patterns parse strict `URL.hostname` |
 | **Rate limiting**          | 100 requests/minute per IP (429 + Retry-After on exceed)               |
 | **Body size limits**       | Configurable via `--max-body-bytes` (default 1MB)                       |
-| **Slowloris protection**   | Configurable `MCP_REQUEST_TIMEOUT` and `MCP_HEADERS_TIMEOUT`           |
+| **Slowloris protection**   | Fixed HTTP & stdio `/metrics` timeouts (`120s` request, `65s` keep-alive, `66s` headers) |
 | **DNS rebinding guard**    | `setupHostValidation()` rejects missing/malformed `Host` headers (`@/?#\`) |
 | **SSRF fetch guards**      | JWKS and RFC 8414 discovery enforce DNS/IP blocking, `redirect: "error"`, and 1 MB size cap |
 | **JWT exp & GET/HEAD auth**| Mandatory finite `exp` claim required; public path bypass scoped to `GET`/`HEAD` only |
-| **HSTS**                   | Opt-in via `--enableHSTS` for HTTPS deployments                         |
+| **HSTS**                   | Opt-in via `--enable-hsts` (`MCP_ENABLE_HSTS=true`) for HTTPS deployments |
 | **Session ownership & cap**| Sessions bound to `req.auth.sub`, capped at `MAX_SESSIONS_PER_PRINCIPAL = 50` |
 
 ---

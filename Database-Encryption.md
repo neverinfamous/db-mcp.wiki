@@ -66,6 +66,6 @@ db-mcp --sqlite-native ./encrypted_data.db --encryption-key "your-super-secret-k
 
 ## Considerations
 
-- **System Database**: If you enable encryption, your sidecar `SystemDb` (which contains audit logs and metrics) will also be encrypted using the same key automatically. This ensures sensitive queries recorded in the audit log are protected.
+- **System Database**: If you set the `DB_ENCRYPTION_KEY` environment variable, your sidecar `SystemDb` (which contains audit logs and metrics) will also be encrypted using that key automatically. Note that passing `--encryption-key` alone encrypts only the main SQLite database; set `DB_ENCRYPTION_KEY` when you also want sensitive queries recorded in `SystemDb` encrypted at rest.
 - **Performance**: SQLCipher introduces a slight performance overhead (typically 5-15%) compared to plaintext SQLite due to page-level encryption and decryption.
 - **Key Rotation**: To change your encryption key, you must connect to the encrypted database using `sqlcipher`, execute `PRAGMA key = 'old-key';` followed by `PRAGMA rekey = 'new-key';`. You cannot rotate keys directly through `db-mcp`.
