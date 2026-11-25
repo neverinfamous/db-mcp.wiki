@@ -54,7 +54,7 @@ node dist/cli.js --transport stdio --sqlite ./database.db
 ### Option 3: npm
 
 ```bash
-pnpm install db-mcp
+pnpm add db-mcp
 ```
 
 ---
