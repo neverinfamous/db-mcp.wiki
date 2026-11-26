@@ -241,8 +241,9 @@ When shipping container `stderr` JSONL logs (`--audit-log stderr`) or bind-mount
 |---|---|---|---|
 | `--metrics-export prometheus` | `METRICS_EXPORT=prometheus` | _disabled_ | Enables the Prometheus exposition endpoint on `/metrics` (HTTP & stdio modes) |
 | `--port, -p <port>` | — | `3000` (HTTP) / `3105` (stdio) | Listener port for HTTP transport or the dedicated stdio `/metrics` listener |
-| `--server-host <host>` | `MCP_HOST=<host>` | `127.0.0.1` (HTTP & stdio) | Bind address for HTTP transport or stdio `/metrics` listener |
-| — | `ALLOWED_HOSTS` | Loopback, `host.docker.internal`, + RFC1918 (on `0.0.0.0` stdio `/metrics`) | Comma-separated `Host` header allowlist for HTTP transport and stdio `/metrics` |
+| `--server-host <host>` | `MCP_HOST=<host>` | `127.0.0.1` (HTTP & stdio) | Bind address for HTTP transport or stdio `/metrics` listener (non-loopback stdio `/metrics` also requires `MCP_ALLOW_UNAUTHENTICATED_METRICS=true`) |
+| — | `MCP_ALLOW_UNAUTHENTICATED_METRICS` | `false` | Opt-in required to bind unauthenticated stdio `/metrics` listener to non-loopback hosts (e.g., `0.0.0.0`) |
+| — | `ALLOWED_HOSTS` | Loopback (+ `host.docker.internal` & RFC1918 on `0.0.0.0` stdio `/metrics` with `MCP_ALLOW_UNAUTHENTICATED_METRICS=true`) | Comma-separated `Host` header allowlist for HTTP transport and stdio `/metrics` |
 | `--audit-log <path>` | `AUDIT_LOG=<path>` | _disabled_ | Path to the SQLite `SystemDb` database (or `stderr` for JSONL) |
 | `--encryption-key <key>` | `DB_ENCRYPTION_KEY` | _disabled_ | SQLCipher encryption key for the main SQLite database (`DB_ENCRYPTION_KEY` env var is required to also encrypt the `SystemDb` audit sidecar at rest, native only) |
 | `--audit-reads` | `AUDIT_READS=true` | `false` | Enables audit logging (`audit_logs` table) for read-scoped tools; Prometheus tool/token metrics always record regardless of this flag |
@@ -255,7 +256,7 @@ For a complete list of server options, see [Configuration](Configuration).
 ## 🔍 Troubleshooting & FAQ
 
 ### Stdio Mode: Where is the `/metrics` endpoint?
-When `db-mcp` runs in stdio mode, pass `--metrics-export prometheus` (and optionally `--port <port>`, default `3105`, e.g., `--port 3130`) to spawn a lightweight `/metrics`-only HTTP server (`text/plain; version=0.0.4; charset=utf-8`) protected by `Host` header validation (`ALLOWED_HOSTS`; when unset and bound to `0.0.0.0`, loopback, `host.docker.internal`, and RFC1918 private IPv4 literals such as the WSL2 gateway IP are allowed). Pair with `--audit-log <path>` (and `--audit-reads` if sharing read-tool history across processes via `audit_logs` `requestId`-deduplicated syncing). MCP clients can also read the `sqlite://metrics` (`text/yaml`) resource directly over stdio without any HTTP listener.
+When `db-mcp` runs in stdio mode, pass `--metrics-export prometheus` (and optionally `--port <port>`, default `3105`, e.g., `--port 3130`) to spawn a lightweight `/metrics`-only HTTP server (`text/plain; version=0.0.4; charset=utf-8`) protected by `Host` header validation (`ALLOWED_HOSTS`; binding to a non-loopback host such as `0.0.0.0` requires `MCP_ALLOW_UNAUTHENTICATED_METRICS=true`, which also auto-allows loopback, `host.docker.internal`, and RFC1918 private IPv4 literals such as the WSL2 gateway IP when `ALLOWED_HOSTS` is unset). Pair with `--audit-log <path>` (and `--audit-reads` if sharing read-tool history across processes via `audit_logs` `requestId`-deduplicated syncing). MCP clients can also read the `sqlite://metrics` (`text/yaml`) resource directly over stdio without any HTTP listener.
 
 ### How are errors and HTTP rejections tracked?
 - **Tool failures**: Both thrown exceptions and graceful MCP error payloads (`{ success: false }`, `isError: true`, `structuredContent.success === false`, and JSON inside `<database_output>`) increment `db_mcp_tool_errors_total{tool}`.

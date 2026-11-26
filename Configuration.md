@@ -90,6 +90,7 @@ The db-mcp server can be started with various options. CLI flags override corres
 | `MCP_ENABLE_HSTS` | `false` | Enable HSTS header |
 | `NO_AUTH_ENFORCEMENT` | `false` | Bypass auth enforcement |
 | `MCP_ALLOW_INSECURE_NON_LOOPBACK` | `false` | Dev-only opt-in to bind unauthenticated HTTP to non-loopback hosts (e.g., `0.0.0.0`) |
+| `MCP_ALLOW_UNAUTHENTICATED_METRICS` | `false` | Opt-in required to bind unauthenticated stdio `/metrics` listener to non-loopback hosts (e.g., `0.0.0.0`) |
 | `LOG_LEVEL` | `info` | Log verbosity: `debug`, `info`, `warning`, `error` |
 | `METADATA_CACHE_TTL_MS` | `30000` | Schema cache TTL in ms (auto-invalidated on DDL operations) |
 | `CODEMODE_ISOLATION` | `isolate` | Code Mode sandbox (`isolate` only) |
@@ -98,7 +99,7 @@ The db-mcp server can be started with various options. CLI flags override corres
 | `MCP_CODEMODE_RATE_LIMIT` | `60` | Max Code Mode executions/minute |
 | `REDIS_URL` | — | Optional Redis URL for distributed HTTP & Code Mode rate limiting |
 | `FORCE_IN_MEMORY_RATE_LIMIT` | `false` | Explicitly opt into in-memory HTTP & Code Mode rate limiting when `NODE_ENV=production` without `REDIS_URL` |
-| `ALLOWED_HOSTS` | — | Comma-separated Host header allowlist for HTTP transport and stdio `/metrics` listener (when unset on `0.0.0.0` stdio `/metrics`, loopback, `host.docker.internal`, and RFC1918 private IPv4 literals are allowed) |
+| `ALLOWED_HOSTS` | — | Comma-separated Host header allowlist for HTTP transport and stdio `/metrics` listener (when unset on `0.0.0.0` stdio `/metrics` with `MCP_ALLOW_UNAUTHENTICATED_METRICS=true`, loopback, `host.docker.internal`, and RFC1918 private IPv4 literals are allowed) |
 | `CSV_EXTENSION_PATH` | — | Custom path to CSV extension binary (native only) |
 | `SPATIALITE_PATH` | — | Custom path to SpatiaLite extension binary (native only) |
 | `ALLOWED_IO_ROOTS` | — | JSON array or comma-separated list of absolute paths allowed for IO operations (**Required for HTTP transport**) |
