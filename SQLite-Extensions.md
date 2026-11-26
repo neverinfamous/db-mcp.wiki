@@ -37,9 +37,11 @@ Creates virtual tables backed by CSV files — query CSV data with SQL without i
 # Specify the extension path
 CSV_EXTENSION_PATH=/path/to/csv.so node dist/cli.js --csv --sqlite-native ./database.db
 
-# Docker (pre-installed if available)
+# Docker (mount csv.so and set CSV_EXTENSION_PATH)
 docker run --rm -i \
-  -e CSV_EXTENSION_PATH=/usr/lib/sqlite3/csv.so \
+  -v /path/to/csv.so:/usr/local/lib/csv.so:ro \
+  -e CSV_EXTENSION_PATH=/usr/local/lib/csv.so \
+  -e FORCE_IN_MEMORY_RATE_LIMIT=true \
   -v ./data:/app/data \
   writenotenow/db-mcp:latest \
   --csv --sqlite-native /app/data/database.db

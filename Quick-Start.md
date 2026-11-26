@@ -25,6 +25,7 @@ Run with volume mount:
 
 ```bash
 docker run -i --rm \
+  -e FORCE_IN_MEMORY_RATE_LIMIT=true \
   -v $(pwd):/workspace \
   writenotenow/db-mcp:latest \
   --sqlite-native /workspace/database.db
@@ -97,6 +98,8 @@ Add to your MCP configuration file (`~/.cursor/mcp.json` or equivalent):
         "run",
         "-i",
         "--rm",
+        "-e",
+        "FORCE_IN_MEMORY_RATE_LIMIT",
         "-v",
         "./data:/app/data",
         "writenotenow/db-mcp:latest",
@@ -104,7 +107,10 @@ Add to your MCP configuration file (`~/.cursor/mcp.json` or equivalent):
         "/app/data/database.db",
         "--tool-filter",
         "codemode"
-      ]
+      ],
+      "env": {
+        "FORCE_IN_MEMORY_RATE_LIMIT": "true"
+      }
     }
   }
 }

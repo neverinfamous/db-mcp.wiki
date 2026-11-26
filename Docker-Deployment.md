@@ -144,14 +144,14 @@ gh release create vX.Y.Z --title "vX.Y.Z" --notes-file releases/vX.Y.Z-release-n
 # Test latest build
 docker pull writenotenow/db-mcp:latest
 
-# Run with native backend
-docker run -i --rm writenotenow/db-mcp:latest --sqlite-native :memory:
+# Run with native backend (single-container Code Mode opt-in)
+docker run -i --rm -e FORCE_IN_MEMORY_RATE_LIMIT=true writenotenow/db-mcp:latest --sqlite-native :memory:
 
 # Run with WASM backend
-docker run -i --rm writenotenow/db-mcp:latest --sqlite :memory:
+docker run -i --rm -e FORCE_IN_MEMORY_RATE_LIMIT=true writenotenow/db-mcp:latest --sqlite :memory:
 
 # Mount database file
-docker run -i --rm -v $(pwd):/workspace writenotenow/db-mcp:latest --sqlite-native /workspace/database.db
+docker run -i --rm -e FORCE_IN_MEMORY_RATE_LIMIT=true -v $(pwd):/workspace writenotenow/db-mcp:latest --sqlite-native /workspace/database.db
 ```
 
 ## 🚨 Troubleshooting
