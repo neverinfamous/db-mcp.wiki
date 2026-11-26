@@ -41,7 +41,7 @@ Before the Docker deployment workflow can run, add these secrets to your GitHub 
 #### `NPM_TOKEN`
 
 - **Value**: npm access token (for npm publishing)
-- **Description**: Required for `publish-npm.yml` workflow on GitHub releases
+- **Description**: Required for `publish-npm.yml` workflow (invoked by `docker-publish.yml` on `v*` tag pushes)
 
 ### 3. Generate Docker Hub Access Token (If Needed)
 
@@ -85,8 +85,8 @@ When you push a `v*` tag and all gates pass, the pipeline creates:
 
 ### Gatekeeper Pipeline (push to main or tag)
 
-1. **Fan-out**: `lint-and-test`, `codeql`, `secrets-scanning`, `security-update` run in parallel
-2. **Gate**: ALL four must pass before publish
+1. **Fan-out**: `lint-and-test`, `e2e`, `codeql`, `secrets-scanning`, and `security-update` run in parallel
+2. **Gate**: ALL five must pass before publish
 3. **Publish**: Only on `v*` tag pushes → Docker build → npm publish (last)
 
 ### PR Checks
@@ -101,7 +101,7 @@ Use the `/bump-deploy` workflow for releases:
 # After PR is merged to main:
 git tag -a vX.Y.Z -m "Release vX.Y.Z"
 git push origin main --follow-tags
-gh release create vX.Y.Z --title "vX.Y.Z" --notes-file releases/vX.Y.Z.md
+gh release create vX.Y.Z --title "vX.Y.Z" --notes-file releases/vX.Y.Z-release-notes.md
 ```
 
 ## 🛡️ Security Features
@@ -135,7 +135,7 @@ gh release create vX.Y.Z --title "vX.Y.Z" --notes-file releases/vX.Y.Z.md
 - ✅ **TypeScript check** — Type safety verification
 - ✅ **Test suite** — Vitest unit tests
 - ✅ **E2E tests** — Playwright with SQLite test database
-- ✅ **Multi-version** — Node.js 24.x, 26.x
+- ✅ **Runtime** — Node.js 24.x (CI workflow `lint-and-test.yml` + Alpine Docker base)
 - ✅ **Documentation drift** — Copilot-powered doc consistency audit on PRs
 
 ### Manual Testing

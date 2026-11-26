@@ -78,7 +78,7 @@ Every tool is mapped to a scope. Tools within the `core` group default to `read`
 | `sqlite_drop_index`     | `admin`        | Destructive DDL               |
 | `sqlite_audit_*`        | `admin`        | Audit backup/search tools     |
 
-> **Fail-closed:** If a token lacks the required scope, the request is rejected with a 403 error (and filtered from `tools/list` / `resources/read` / `prompts/get` via protocol patches). There is no fallback.
+> **Fail-closed:** If a token lacks the required scope, the request is rejected (HTTP `403` / MCP scope error) and hidden from `tools/list`, `resources/list`, `resources/templates/list`, and `prompts/list` via protocol patches (while `resources/read` and `prompts/get` fail closed). There is no fallback.
 
 ---
 
