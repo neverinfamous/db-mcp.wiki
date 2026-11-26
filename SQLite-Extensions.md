@@ -77,6 +77,7 @@ docker run --rm -i \
   -v ./data:/app/data \
   -v /path/to/mod_spatialite.so:/usr/local/lib/mod_spatialite.so:ro \
   -e SPATIALITE_PATH=/usr/local/lib/mod_spatialite.so \
+  -e FORCE_IN_MEMORY_RATE_LIMIT=true \
   writenotenow/db-mcp:latest \
   --spatialite --sqlite-native /app/data/database.db
 ```
