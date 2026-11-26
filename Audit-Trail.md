@@ -98,8 +98,8 @@ Write and admin tools are **always** logged (`sqlite_execute_code` is also alway
 | Scope   | Groups / Tools                                                              | Logged?                      |
 | ------- | --------------------------------------------------------------------------- | ---------------------------- |
 | `read`  | core (read-only), json, text, stats, vector, geo, introspection, performance, monitoring, `transaction_status` | ⚡ Opt-in (`--audit-reads`) |
-| `write` | migration, **core write tools** (`write_query`, `upsert`, `batch_insert`)  | ✅ Always                     |
-| `admin` | admin, **core destructive** (`drop_table`, `truncate`)                     | ✅ Always                     |
+| `write` | migration, **core write tools** (`write_query`, `upsert`, `batch_insert`, `truncate`) | ✅ Always                     |
+| `admin` | admin, **schema destructive/DDL** (`drop_table`, schema DDL tools)         | ✅ Always                     |
 | `read`* | **codemode** (`sqlite_execute_code` requires `read`; `read`-only tokens force `readonly: true`, while inner calls enforce their own `read`/`write`/`admin` scopes) | ✅ Always (`ALWAYS_AUDITED_TOOLS`) |
 
 Read entries are **compact** — `args`, `user`, and `scopes` are omitted to keep per-entry size small.
