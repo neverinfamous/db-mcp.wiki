@@ -15,7 +15,7 @@ Common issues and solutions for db-mcp.
 | FTS5 tools return errors                      | Using WASM backend                         | Switch to `--sqlite-native`                                 |
 | SpatiaLite tools unavailable                  | Using WASM backend                         | Switch to `--sqlite-native` + `--spatialite`                |
 | Event loop blocking under load                | WASM synchronous execution                 | Switch to `--sqlite-native` for production                  |
-| `sqlite_read_query` capped at 1,000 rows      | WASM safety limit                          | Normal behavior — use `LIMIT`/`OFFSET` or switch to Native  |
+| `sqlite_read_query` returns at most 50 rows      | Default `limit` is 50 (max 2,000) on both backends | Pass explicit `limit` (up to 2,000) or use `LIMIT`/`OFFSET` / cursor pagination |
 
 > **Rule of thumb:** Use `--sqlite-native` for production. WASM (`--sqlite`) is for portability and quick prototyping where native compilation isn't available.
 
