@@ -81,7 +81,7 @@ Code Mode exposes all tool groups through namespaced API objects:
 | `sqlite.help()`            | List all available groups and methods                |
 | `sqlite.core.help()`      | List methods in a specific group                     |
 | `sqlite.reportProgress()` | Report execution progress from within the sandbox    |
-| `sqlite.schema(table)`    | Runtime introspection shortcut to describe a table   |
+| `sqlite.describeTable({ table })` | Top-level shortcut for `sqlite.schema.describeTable(...)` (also `sqlite.listTables()`, `sqlite.readQuery()`, `sqlite.writeQuery()`) |
 
 ### Dynamic Type Injection
 
@@ -136,7 +136,7 @@ Code Mode executes inside a secure V8 isolate with defense-in-depth protections:
 | ----------------------- | ---------- | ------------------------------------------------ |
 | Execution timeout       | 30s        | Hard limit (500ms–30s), enforced by isolate engine |
 | Code input size         | 50KB       | Maximum code payload                             |
-| Result output size      | 10MB       | Default max result (configurable up to 50MB)     |
+| Result output size      | 10MB       | Hardcoded `maxResultSize` (`10 * 1024 * 1024`)   |
 | Rate limit              | 60/min     | Per-client execution rate (checked pre-AST validation) |
 | Sandbox pool            | 10 max     | LRU pool prevents memory exhaustion              |
 | RPC call quota          | 50/exec    | Maximum API calls per execution                  |
@@ -149,15 +149,6 @@ Code Mode executes inside a secure V8 isolate with defense-in-depth protections:
 - **RPC allowlist** — only authorized API methods are bridgeable via private lexical-closure C++ `Reference` handles
 - **Readonly aliases & Proxy traps** — `readonly`, `readOnly`, and `read_only` enforce fail-closed OR readonly barriers with structured errors for stripped methods
 - **Audit logging** — every execution logged with UUID, client ID, and metrics
-
----
-
-## Configuration
-
-| Variable                    | Default   | Description                                                        |
-| --------------------------- | --------- | ------------------------------------------------------------------ |
-| `CODEMODE_ISOLATION`        | `isolate` | Sandbox type (only `isolate` is supported for security reasons)    |
-| `CODE_MODE_MAX_RESULT_SIZE` | `10485760`| Max result payload in bytes (default 10MB, cap 50MB)               |
 
 ---
 

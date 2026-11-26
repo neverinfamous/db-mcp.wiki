@@ -103,7 +103,7 @@ Every tool returns structured error responses — never raw exceptions:
   "success": false,
   "error": "Table 'users' not found",
   "code": "TABLE_NOT_FOUND",
-  "category": "VALIDATION_ERROR",
+  "category": "validation",
   "suggestion": "Use sqlite_list_tables to see available tables",
   "recoverable": true
 }
@@ -130,7 +130,7 @@ Code Mode executes in a process-level V8 isolate with defense-in-depth protectio
 | **Comment stripping**         | Code comments stripped before validation to prevent evasion                             |
 | **RPC allowlist**             | Only authorized API methods are bridgeable via private lexical-closure C++ `Reference` |
 | **Hard timeout**              | V8 isolate terminated if execution exceeds limit (500ms–30s, default 30s)              |
-| **Result size cap**           | Output capped at `CODE_MODE_MAX_RESULT_SIZE` (default 10MB, max 50MB)                  |
+| **Result size cap**           | Output capped at 10MB (`maxResultSize` in `SandboxConfig`)                             |
 | **Rate limiting**             | 60 executions per minute per client (enforced prior to code AST validation)            |
 | **Sandbox pool**              | LRU pool of 10 sandboxes prevents memory exhaustion                                    |
 | **Readonly enforcement**      | `readonly` / `readOnly` / `read_only` OR barrier + Proxy traps return structured errors |
@@ -142,9 +142,9 @@ Code Mode executes in a process-level V8 isolate with defense-in-depth protectio
 | Protection                 | Description                                                             |
 | -------------------------- | ----------------------------------------------------------------------- |
 | **Security headers**       | CSP, X-Content-Type-Options, X-Frame-Options, Cache-Control, and more  |
-| **CORS deny-all**          | No cross-origin requests unless `corsOrigins` is explicitly configured; wildcard patterns parse strict `URL.hostname` |
+| **CORS deny-all**          | No cross-origin requests unless `corsOrigins` (`HttpTransportConfig`) is explicitly configured; wildcard patterns parse strict `URL.hostname` |
 | **Rate limiting**          | 100 requests/minute per IP (429 + Retry-After on exceed)               |
-| **Body size limits**       | Configurable via `maxBodySize` option (default 1MB)                    |
+| **Body size limits**       | Configurable via `maxBodyBytes` (`HttpTransportConfig`, default 1MB)   |
 | **Slowloris protection**   | Fixed HTTP & stdio `/metrics` timeouts (`120s` request, `65s` keep-alive, `66s` headers) |
 | **DNS rebinding guard**    | `setupHostValidation()` rejects missing/malformed `Host` headers (`@/?#\`) |
 | **SSRF fetch guards**      | JWKS and RFC 8414 discovery enforce DNS/IP blocking, `redirect: "error"`, and 1 MB size cap |

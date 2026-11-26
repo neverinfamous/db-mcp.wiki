@@ -1,6 +1,6 @@
 # HTTP Transport
 
-For remote access, web-based clients, or HTTP-compatible MCP hosts, use the HTTP transport. The server supports **two MCP transport protocols simultaneously**, enabling both modern and legacy clients to connect.
+For remote access, web-based clients, or HTTP-compatible MCP hosts, use the HTTP transport (Streamable HTTP over `/mcp`, with stateful or stateless session modes).
 
 ---
 
@@ -60,19 +60,7 @@ node dist/cli.js --transport http --port 3000 --stateless --no-auth-enforcement 
 In stateless mode:
 - `GET /mcp` returns 405
 - `DELETE /mcp` returns 204
-- `/sse` and `/messages` return 404
 - Each `POST /mcp` creates a fresh transport
-
----
-
-## Legacy SSE (Backward Compatibility)
-
-Legacy protocol (MCP 2024-11-05) — for clients like Python `mcp.client.sse`:
-
-| Method | Endpoint                   | Purpose                                                       |
-| ------ | -------------------------- | ------------------------------------------------------------- |
-| `GET`  | `/sse`                     | Opens SSE stream, returns `/messages?sessionId=<id>` endpoint |
-| `POST` | `/messages?sessionId=<id>` | Send JSON-RPC messages to the session                         |
 
 ---
 
@@ -95,8 +83,8 @@ The HTTP transport includes comprehensive security protections:
 | **DNS Rebinding Guard**    | `setupHostValidation()` rejects missing/malformed `Host` headers (`@/?#\`) |
 | **Security Headers**       | CSP, X-Content-Type-Options, X-Frame-Options, Cache-Control, and more    |
 | **Rate Limiting**          | 100 requests/minute per IP (configurable via `MCP_RATE_LIMIT_MAX`)       |
-| **CORS**                   | Deny-all by default; wildcards parse strict `URL.hostname`               |
-| **Trust Proxy**            | Rate limiting supports reverse proxies via `trustedProxyIps`              |
+| **CORS**                   | Deny-all by default (`corsOrigins` in `HttpTransportConfig`); wildcards parse strict `URL.hostname` |
+| **Trust Proxy**            | Rate limiting supports reverse proxies via `trustedProxyIps` (`HttpTransportConfig`) |
 | **Slowloris Protection**   | Protected via internal HTTP transport defaults                            |
 | **HSTS**                   | Opt-in via `--enable-hsts` (`MCP_ENABLE_HSTS`) for HTTPS deployments      |
 | **Session Ownership & Cap**| Sessions bound to `req.auth.sub`, capped at `MAX_SESSIONS_PER_PRINCIPAL = 50`; public bypass scoped to `GET`/`HEAD` |

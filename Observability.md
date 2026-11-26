@@ -274,7 +274,7 @@ Token estimates use a content-aware heuristic (~3 bytes/token for JSON payloads,
 
 - [Audit Trail](Audit-Trail) — SQLite `SystemDb` & `stderr` JSONL audit logging and pre-mutation backups
 - [Configuration](Configuration) — Full CLI flags and environment variables
-- [HTTP Transport](HTTP-Transport) — HTTP endpoints, SSE streaming, and server configuration
+- [HTTP Transport](HTTP-Transport) — Streamable HTTP endpoints and server configuration
 - [Docker Deployment](Docker-Deployment) — Production container deployment patterns
 - [Resources & Prompts](Resources-and-Prompts) — `sqlite://metrics` and `sqlite://health` resource details
 - [Capacity Planning](Capacity-Planning) — Memory sizing, connection limits, and token budgets

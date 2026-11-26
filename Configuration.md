@@ -10,10 +10,10 @@ The db-mcp server can be started with various options. CLI flags override corres
 
 | Flag | Purpose |
 | ---- | ------- |
-| `--transport`, `-t <type>` | Transport type: `stdio` (default) or `http` (serves Streamable HTTP `/mcp` + Legacy SSE `/sse`) |
+| `--transport`, `-t <type>` | Transport type: `stdio` (default) or `http` (serves Streamable HTTP `/mcp`) |
 | `--port`, `-p <port>` | HTTP transport port (default: `3000`) or stdio Prometheus `/metrics` listener port (default: `3105`) |
 | `--server-host <host>` | Host/IP to bind to (default: `127.0.0.1` for both HTTP and stdio `/metrics`) |
-| `--stateless` | Use stateless HTTP mode (no session management, no SSE) |
+| `--stateless` | Use stateless HTTP mode (no session management or `GET /mcp` notification stream) |
 | `--enable-hsts` | Enable HSTS header (use when behind HTTPS) |
 
 ### Authentication Options
@@ -93,8 +93,6 @@ The db-mcp server can be started with various options. CLI flags override corres
 | `MCP_ALLOW_UNAUTHENTICATED_METRICS` | `false` | Opt-in required to bind unauthenticated stdio `/metrics` listener to non-loopback hosts (e.g., `0.0.0.0`) |
 | `LOG_LEVEL` | `info` | Log verbosity: `debug`, `info`, `warning`, `error` |
 | `METADATA_CACHE_TTL_MS` | `30000` | Schema cache TTL in ms (auto-invalidated on DDL operations) |
-| `CODEMODE_ISOLATION` | `isolate` | Code Mode sandbox (`isolate` only) |
-| `CODE_MODE_MAX_RESULT_SIZE` | `10485760` | Max Code Mode result payload in bytes |
 | `MCP_RATE_LIMIT_MAX` | `100` | Max requests/minute per IP (HTTP transport) |
 | `MCP_CODEMODE_RATE_LIMIT` | `60` | Max Code Mode executions/minute |
 | `REDIS_URL` | — | Optional Redis URL for distributed HTTP & Code Mode rate limiting |

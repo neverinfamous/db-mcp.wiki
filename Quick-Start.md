@@ -167,7 +167,7 @@ pnpm run test
 ## Next Steps
 
 - **[Tool Filtering](Tool-Filtering)** — Configure tool presets for your IDE
-- **[HTTP Transport](HTTP-Transport)** — Remote access via Streamable HTTP or legacy SSE
+- **[HTTP Transport](HTTP-Transport)** — Remote access via Streamable HTTP (`/mcp`)
 - **[Code Mode](Code-Mode)** — Enable 70–90% token reduction
 - **[Extensions](SQLite-Extensions)** — Enable FTS5, SpatiaLite, and CSV extensions
 - **[Tool Reference](Tool-Reference)** — Explore all tools by group

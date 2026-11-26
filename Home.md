@@ -17,7 +17,7 @@ _Status: Production/Stable_
 
 ## 🔍 Overview
 
-The **db-mcp SQLite MCP Server** enables AI assistants (AntiGravity, Claude, Cursor, etc.) to interact with SQLite databases through the Model Context Protocol. It features 188 native / 168 WASM MCP tools (177 / 157 domain group tools, 7 server audit/admin tools, and 4 built-in tools), dual SQLite backends (WASM and Native), Code Mode for token efficiency, deterministic error handling, dual HTTP transport (Streamable HTTP + legacy SSE), OAuth 2.1 authentication, flexible tool filtering, audit logging with DDL backup snapshots, and support for SQLite extensions including FTS5, SpatiaLite, and CSV virtual tables.
+The **db-mcp SQLite MCP Server** enables AI assistants (AntiGravity, Claude, Cursor, etc.) to interact with SQLite databases through the Model Context Protocol. It features 188 native / 168 WASM MCP tools (177 / 157 domain group tools, 7 server audit/admin tools, and 4 built-in tools), dual SQLite backends (WASM and Native), Code Mode for token efficiency, deterministic error handling, Streamable HTTP transport (`/mcp`), OAuth 2.1 authentication, flexible tool filtering, audit logging with DDL backup snapshots, and support for SQLite extensions including FTS5, SpatiaLite, and CSV virtual tables.
 
 ---
 
@@ -27,7 +27,7 @@ The **db-mcp SQLite MCP Server** enables AI assistants (AntiGravity, Claude, Cur
 
 - **[Quick Start](Quick-Start)** — Installation, configuration, and first queries
 - **[Configuration](Configuration)** — CLI flags, environment variables, and config files
-- **[HTTP Transport](HTTP-Transport)** — Streamable HTTP and legacy SSE endpoints for remote access
+- **[HTTP Transport](HTTP-Transport)** — Streamable HTTP (`/mcp`) endpoints for remote access
 - **[Docker Deployment](Docker-Deployment)** — Production container deployment and CI/CD gates
 - **[Tool Filtering](Tool-Filtering)** — Stay within AI IDE tool limits with shortcuts and group filters
 - **[Code Mode](Code-Mode)** — 70–90% token reduction via sandboxed JavaScript execution
@@ -63,7 +63,7 @@ The codebase is organized into modular components under `src/`:
 - **`filtering/`** — Tool filtering logic, dynamic group selection, and configuration.
 - **`observability/`** — `MetricsRegistry`, `SystemDb` SQLite sidecar, Prometheus `/metrics` exposition, and OpenTelemetry `gen_ai.*` instruments.
 - **`server/`** — Core MCP server implementation, tool registration, and resource subscription management.
-- **`transports/`** — HTTP (Streamable + SSE) and standard Stdio transport layers.
+- **`transports/`** — Streamable HTTP (`/mcp`) and standard Stdio transport layers.
 - **`types/`** — Core type definitions.
 - **`utils/`** — Core utilities including cache management.
 - **`index.ts`** — Package exports and entry point.

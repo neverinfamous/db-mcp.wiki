@@ -94,7 +94,7 @@ Common issues and solutions for db-mcp.
 | `Blocked pattern detected`                  | Code contains restricted patterns        | Remove `eval()`, `require()`, `import()`, or similar         |
 | `Execution timeout`                         | Code exceeded 30s limit                  | Optimize code or reduce query scope                          |
 | `Rate limit exceeded`                       | More than 60 executions/minute           | Wait and retry, or reduce execution frequency                |
-| `Result too large`                          | Output exceeds `CODE_MODE_MAX_RESULT_SIZE` | Filter data in code, or increase limit via env var          |
+| `Result too large`                          | Output exceeds result size cap (10MB default) | Filter data or paginate queries in Code Mode             |
 | `Method not available`                      | Readonly mode or wrong backend           | Check `sqlite.help()` for available methods                  |
 | `isolated-vm` build fails                   | Missing native build tools               | Use Docker (pre-built), or install build essentials           |
 
