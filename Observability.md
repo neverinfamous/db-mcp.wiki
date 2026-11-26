@@ -32,7 +32,7 @@
 │                 ▼ MCP Resource Exposition           │                  │
 │  ┌──────────────────────────────┐                   │                  │
 │  │ sqlite://metrics Resource    │                   │                  │
-│  │ (application/yaml)           │                   │                  │
+│  │ (text/yaml)                  │                   │                  │
 │  └──────────────┬───────────────┘                   │                  │
 └─────────────────┼───────────────────────────────────┼──────────────────┘
                   │                                   │
@@ -46,7 +46,7 @@ The observability pipeline consists of five key components:
 1. **`MetricsRegistry`**: A high-performance in-memory streaming aggregator that tracks tool calls, execution latencies, token consumption, schema cache performance, HTTP errors, and runtime stats. Latency percentiles ($p50$, $p95$, $p99$) are computed using a bounded circular buffer (1,000 samples per tool) to prevent unbounded memory growth. *(Tool metrics record directly across adapter tools, Code Mode inner tools, and server tools even when `--audit-log` or `--audit-reads` is disabled.)*
 2. **`SystemDb` Sidecar**: When `--audit-log <path>` (other than `stderr`) is configured, audit rows and metrics snapshots are persisted to a WAL-mode SQLite database (`audit_logs` and `metrics_snapshots` tables, flushed every 5 minutes and on shutdown), and `MetricsRegistry` polls `audit_logs` every 1 second (`syncFromDb`) to aggregate deltas across concurrent/stdio processes. See [Audit Trail](Audit-Trail) for audit details.
 3. **Prometheus `/metrics` Endpoint**: Passing `--metrics-export prometheus` exposes a standard Prometheus text endpoint at `/metrics` in **both** HTTP transport mode (mounted on `--port`, default `3000`) and stdio transport mode (spawns a lightweight Express `/metrics`-only listener on `--port`, default `3105`, bound to `--server-host`, default `127.0.0.1`).
-4. **`sqlite://metrics` MCP Resource**: Registered as a standard MCP resource (`sqlite://metrics`) returning YAML-formatted (`application/yaml`) streaming metric summaries across **all** transport modes.
+4. **`sqlite://metrics` MCP Resource**: Registered as a standard MCP resource (`sqlite://metrics`) returning YAML-formatted (`text/yaml`) streaming metric summaries across **all** transport modes.
 5. **OpenTelemetry API Integration**: Instruments core metrics using standard `@opentelemetry/api` calls (`gen_ai.server.request.duration`, `gen_ai.server.request.count`, `gen_ai.server.token.usage`). These calls operate as zero-overhead no-ops unless a global `MeterProvider` is registered by an OpenTelemetry SDK.
 
 ---
@@ -56,7 +56,7 @@ The observability pipeline consists of five key components:
 | Feature | HTTP Mode (`--transport http`) | Stdio Mode (`--transport stdio`) |
 |---|---|---|
 | **Prometheus `/metrics`** | ✅ Mounted on HTTP port (`--port`, default `3000`) | ✅ Lightweight `/metrics` listener spawned when `--metrics-export prometheus` is set (`--port`, default `3105`) |
-| **`sqlite://metrics` MCP Resource** | ✅ Accessible via MCP `resources/read` (`application/yaml`) | ✅ Accessible via MCP `resources/read` (`application/yaml`) |
+| **`sqlite://metrics` MCP Resource** | ✅ Accessible via MCP `resources/read` (`text/yaml`) | ✅ Accessible via MCP `resources/read` (`text/yaml`) |
 | **OpenTelemetry API** | ✅ Active (if `MeterProvider` is registered) | ✅ Active (if `MeterProvider` is registered) |
 | **SystemDb Persistence** | ✅ Active (if `--audit-log <file>` is configured) | ✅ Active (if `--audit-log <file>` is configured) |
 
@@ -82,7 +82,7 @@ node dist/cli.js --transport stdio --port 3130 \
 
 Metrics are also exposed directly over MCP stdio:
 - **URI**: `sqlite://metrics`
-- **MIME Type**: `application/yaml`
+- **MIME Type**: `text/yaml`
 - **Access**: Clients and AI agents can inspect server metrics at any time by reading the `sqlite://metrics` resource.
 
 ---
@@ -255,7 +255,7 @@ For a complete list of server options, see [Configuration](Configuration).
 ## 🔍 Troubleshooting & FAQ
 
 ### Stdio Mode: Where is the `/metrics` endpoint?
-When `db-mcp` runs in stdio mode, pass `--metrics-export prometheus` (and optionally `--port <port>`, default `3105`, e.g., `--port 3130`) to spawn a lightweight `/metrics`-only HTTP server (`text/plain; version=0.0.4; charset=utf-8`) protected by `Host` header validation (`ALLOWED_HOSTS`; when unset and bound to `0.0.0.0`, loopback, `host.docker.internal`, and RFC1918 private IPv4 literals such as the WSL2 gateway IP are allowed). Pair with `--audit-log <path>` (and `--audit-reads` if sharing read-tool history across processes via `audit_logs` `requestId`-deduplicated syncing). MCP clients can also read the `sqlite://metrics` (`application/yaml`) resource directly over stdio without any HTTP listener.
+When `db-mcp` runs in stdio mode, pass `--metrics-export prometheus` (and optionally `--port <port>`, default `3105`, e.g., `--port 3130`) to spawn a lightweight `/metrics`-only HTTP server (`text/plain; version=0.0.4; charset=utf-8`) protected by `Host` header validation (`ALLOWED_HOSTS`; when unset and bound to `0.0.0.0`, loopback, `host.docker.internal`, and RFC1918 private IPv4 literals such as the WSL2 gateway IP are allowed). Pair with `--audit-log <path>` (and `--audit-reads` if sharing read-tool history across processes via `audit_logs` `requestId`-deduplicated syncing). MCP clients can also read the `sqlite://metrics` (`text/yaml`) resource directly over stdio without any HTTP listener.
 
 ### How are errors and HTTP rejections tracked?
 - **Tool failures**: Both thrown exceptions and graceful MCP error payloads (`{ success: false }`, `isError: true`, `structuredContent.success === false`, and JSON inside `<database_output>`) increment `db_mcp_tool_errors_total{tool}`.

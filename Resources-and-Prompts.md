@@ -25,7 +25,7 @@ Live database state — automatically available to connected agents:
 | `sqlite://table/{tableName}/schema` | Schema definition for a specific table                 | Any backend   |
 
 **Resource Subscriptions**  
-`sqlite://schema` and `sqlite://health` support live update push notifications via MCP resource subscriptions. When subscribed, structural changes will trigger an automatic push notification. `sqlite://health` polls in the background and sends a notification every 60 seconds.
+`sqlite://schema`, `sqlite://tables`, `sqlite://table/{tableName}/schema`, and `sqlite://health` support live update push notifications via MCP resource subscriptions. When subscribed, structural changes will trigger an automatic push notification. `sqlite://health` polls in the background and sends a notification every 60 seconds.
 
 ### Help Resources
 
