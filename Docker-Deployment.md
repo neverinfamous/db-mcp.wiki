@@ -1,6 +1,6 @@
 # Docker Deployment Setup Guide
 
-_Last Updated: May 21, 2026_
+_Last Updated: November 26, 2026_
 
 ## 🚀 Automated Docker Deployment
 
@@ -110,8 +110,8 @@ gh release create vX.Y.Z --title "vX.Y.Z" --notes-file releases/vX.Y.Z-release-n
 
 1. **CodeQL** — Static analysis for JavaScript/TypeScript + GitHub Actions injection vulnerabilities
 2. **TruffleHog + Gitleaks** — Dual secret scanning (verified secrets only)
-3. **Trivy** — Docker image vulnerability scan (SARIF upload to Security tab + blocking table scan)
-4. **Docker Scout** — Docker image CVE scan via official action (blocks fixable critical/high)
+3. **Trivy** — Docker image vulnerability scan (`CRITICAL,HIGH,MEDIUM` in `security-update.yml`, `CRITICAL,HIGH,MEDIUM,LOW` in `docker-publish.yml`; SARIF upload to Security tab + blocking table scan using `.trivyignore`)
+4. **Docker Scout** — Docker image CVE scan via official action (`docker-publish.yml`, blocks fixable `critical,high,medium,low` severities)
 5. **pnpm audit** — Dependency vulnerability scan (all + production-only)
 
 ### Image Optimization

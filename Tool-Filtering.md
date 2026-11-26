@@ -53,6 +53,7 @@ If you prefer individual tool calls, use a shortcut or custom group combination.
 | `migration`     | 6    | 6      | +4         | Schema migration tracking (opt-in)           |
 | `performance`   | 6    | 6      | +4         | Query explain, anomaly and bloat detection   |
 | `monitoring`    | 5    | 5      | +4         | Active locks, WAL, memory, compile options   |
+| `codemode`      | 1    | 1      | +3         | Sandboxed V8 `sqlite.*` JS execution         |
 
 ---
 

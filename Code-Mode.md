@@ -13,9 +13,9 @@ Code Mode executes user-provided JavaScript inside a **process-level V8 isolate*
 All `sqlite.*` API calls are forwarded to the host via private lexical-closure `isolated-vm` C++ `Reference` handles (`evalClosureSync`), leaving zero host references on `globalThis`. This provides:
 
 - **Process-level isolation** — user code runs in a separate V8 instance (`"use strict";` + `Object.create(null)` namespaces) with enforced heap limits
-- **Readonly enforcement** — when `readonly: true` (or fail-closed aliases `readOnly` / `read_only`), stripped methods throw structured errors listing available methods via Proxy traps
-- **Hard timeouts** — V8 isolate termination if execution exceeds the configured limit (default 30s, minimum 500ms)
-- **V8 code generation restrictions** — `eval()` and `Function()` construction from strings disabled at the V8 engine level
+- **Readonly enforcement** — when `readonly: true` (or fail-closed aliases `readOnly` / `read_only`), mutating methods and aliases return structured `CODEMODE_READONLY_VIOLATION` responses (`{ success: false, code: "CODEMODE_READONLY_VIOLATION" }`) without executing mutations
+- **Hard timeouts** — V8 isolate CPU termination plus host wall-clock promise guard if execution exceeds the configured limit (default 30s, minimum 500ms)
+- **AST & regex code-generation guard** — `eval()` and `Function()` construction from strings are blocked by Acorn AST inspection and static pattern validation before execution
 - **RPC allowlist** — host-side validation prevents isolates from invoking unauthorized API methods
 - **Full API access** — all 13 domain tool groups available via `sqlite.*` namespaces
 

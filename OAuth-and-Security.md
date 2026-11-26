@@ -66,18 +66,21 @@ docker run --rm -p 3000:3000 \
 
 Every tool is mapped to a scope. Tools within the `core` group default to `read` scope, with explicit write/admin overrides (and schema DDL/audit tools gated behind `admin`):
 
-| Tool                    | Override Scope | Reason                        |
-| ----------------------- | -------------- | ----------------------------- |
-| `sqlite_write_query`    | `write`        | Executes INSERT/UPDATE/DELETE |
-| `sqlite_upsert`         | `write`        | Write operation               |
-| `sqlite_batch_insert`   | `write`        | Write operation               |
-| `sqlite_truncate`       | `write`        | Table data clear (`core`)     |
-| `sqlite_transaction_status` | `read`     | Read-only transaction state   |
-| `sqlite_create_table`   | `admin`        | DDL mutation (`schema`)       |
-| `sqlite_create_index`   | `admin`        | DDL mutation (`schema`)       |
-| `sqlite_drop_table`     | `admin`        | Destructive                   |
-| `sqlite_drop_index`     | `admin`        | Destructive DDL               |
-| `sqlite_audit_*`        | `admin`        | Audit backup/search tools     |
+| Tool                        | Override Scope | Reason                               |
+| --------------------------- | -------------- | ------------------------------------ |
+| `sqlite_write_query`        | `write`        | Executes INSERT/UPDATE/DELETE        |
+| `sqlite_upsert`             | `write`        | Write operation (`core`)             |
+| `sqlite_batch_insert`       | `write`        | Write operation (`core`)             |
+| `sqlite_truncate`           | `write`        | Table data clear (`core`)            |
+| `sqlite_conditional_update` | `write`        | OCC row write (`core`)               |
+| `sqlite_enable_versioning`  | `admin`        | Adds `_version` + trigger (`core`)   |
+| `sqlite_disable_versioning` | `admin`        | Drops `_version` + trigger (`core`)  |
+| `sqlite_transaction_status` | `read`         | Read-only transaction state          |
+| `sqlite_create_table`       | `admin`        | DDL mutation (`schema`)              |
+| `sqlite_create_index`       | `admin`        | DDL mutation (`schema`)              |
+| `sqlite_drop_table`         | `admin`        | Destructive DDL (`schema`)           |
+| `sqlite_drop_index`         | `admin`        | Destructive DDL (`schema`)           |
+| `sqlite_audit_*`            | `admin`        | Audit backup/search tools            |
 
 > **Fail-closed:** If a token lacks the required scope, the request is rejected (HTTP `403` / MCP scope error) and hidden from `tools/list`, `resources/list`, `resources/templates/list`, and `prompts/list` via protocol patches (while `resources/read` and `prompts/get` fail closed). There is no fallback.
 
@@ -118,7 +121,7 @@ Code Mode executes in a process-level V8 isolate with defense-in-depth protectio
 
 | Protection                    | Description                                                                            |
 | ----------------------------- | -------------------------------------------------------------------------------------- |
-| **V8 code generation**        | `eval()` and `Function()` construction from strings disabled at V8 engine level        |
+| **AST & pattern codegen guard** | `eval()` and `Function()` construction from strings are blocked by Acorn AST inspection and static pattern validation |
 | **Strict mode & null proto**  | `"use strict";` execution, `Object.create(null)` namespaces, unawaited Promise tagging |
 | **Isolated V8 heaps**         | `isolated-vm` enforces separate V8 isolate heaps per execution context                 |
 | **Proxy nullified**           | `Proxy` constructor replaced to block Proxy-based escape vectors                       |
@@ -128,11 +131,11 @@ Code Mode executes in a process-level V8 isolate with defense-in-depth protectio
 | **Unicode escape blocking**   | `\u` and `\x` escape sequences blocked to prevent obfuscation                          |
 | **Comment stripping**         | Code comments stripped before validation to prevent evasion                             |
 | **RPC allowlist**             | Only authorized API methods are bridgeable via private lexical-closure C++ `Reference` |
-| **Hard timeout**              | V8 isolate terminated if execution exceeds limit (500ms–30s, default 30s)              |
-| **Result size cap**           | Output capped at 10MB (`maxResultSize` in `SandboxConfig`)                             |
+| **Hard timeout**              | V8 isolate CPU timeout plus host wall-clock promise guard (500ms–30s, default 30s)     |
+| **Result size cap**           | Output capped at 10MB (`maxResultSize` in `SecurityConfig`)                            |
 | **Rate limiting**             | 60 executions per minute per client (enforced prior to code AST validation)            |
 | **Sandbox pool**              | LRU pool of 10 sandboxes prevents memory exhaustion                                    |
-| **Readonly enforcement**      | `readonly` / `readOnly` / `read_only` OR barrier + Proxy traps return structured errors |
+| **Readonly enforcement**      | `readonly` / `readOnly` / `read_only` OR barrier returns structured `CODEMODE_READONLY_VIOLATION` responses |
 
 ---
 

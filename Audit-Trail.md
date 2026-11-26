@@ -99,8 +99,8 @@ Write and admin tools are **always** logged (`sqlite_execute_code` is also alway
 | Scope   | Groups / Tools                                                              | Logged?                      |
 | ------- | --------------------------------------------------------------------------- | ---------------------------- |
 | `read`  | core (read-only), json, text, stats, vector, geo, introspection, performance, monitoring, `transaction_status` | ⚡ Opt-in (`--audit-reads`) |
-| `write` | migration, **core write tools** (`write_query`, `upsert`, `batch_insert`, `truncate`) | ✅ Always                     |
-| `admin` | admin, **schema destructive/DDL** (`drop_table`, schema DDL tools)         | ✅ Always                     |
+| `write` | `transactions` (mutating), migration (`init`, `record`), **core write tools** (`write_query`, `upsert`, `batch_insert`, `truncate`, `conditional_update`), **`create_rtree_table` / `create_series_table`** | ✅ Always |
+| `admin` | admin, `enable_versioning`/`disable_versioning`, `migration_apply`/`migration_rollback`, `spatialite_load`/`fts_rebuild`, **schema destructive/DDL** (`drop_table`, schema DDL tools) | ✅ Always |
 | `read`* | **codemode** (`sqlite_execute_code` requires `read`; `read`-only tokens force `readonly: true`, while inner calls enforce their own `read`/`write`/`admin` scopes) | ✅ Always (`ALWAYS_AUDITED_TOOLS`) |
 
 Read entries are **compact** — `args`, `user`, and `scopes` are omitted to keep per-entry size small.
@@ -151,7 +151,7 @@ node dist/cli.js --audit-log ./audit.db --audit-backup --audit-backup-data --sql
 | Variable                     | Default    | Description                                |
 | ---------------------------- | ---------- | ------------------------------------------ |
 | `AUDIT_BACKUP`               | `false`    | Enable pre-mutation snapshots              |
-| `AUDIT_BACKUP_DATA`          | `false`    | Include sample data rows in snapshots (capped at `LIMIT 100` rows per table and skipped when database size exceeds 50 MB) |
+| `AUDIT_BACKUP_DATA`          | `false`    | Include sample data rows in snapshots (capped at `LIMIT 100` rows per table and skipped when database size exceeds 50 MB by default, configurable via `backup.maxDataSizeBytes`) |
 
 ### Snapshotted Tools
 

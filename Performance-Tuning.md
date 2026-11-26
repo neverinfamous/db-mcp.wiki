@@ -73,7 +73,7 @@ The `db-mcp` server offers two distinct paradigms for database interaction: issu
 
 ## 5. Framework & Hot-Path Benchmarks
 
-Performance benchmarks (`pnpm run bench`, 9 suites / 44 tests powered by Vitest bench) continuously validate that framework plumbing, security checks, and schema validation add negligible overhead relative to SQLite I/O:
+Performance benchmarks (`pnpm run bench`, 9 suites / 126 benchmarks powered by Vitest bench) continuously validate that framework plumbing, security checks, and schema validation add negligible overhead relative to SQLite I/O:
 
 | Suite | Representative Operation | Throughput (hz) | Mean Latency |
 | :--- | :--- | :---: | :---: |

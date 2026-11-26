@@ -72,7 +72,7 @@ In stateless mode:
 | Method | Endpoint   | Purpose                                                                |
 | ------ | ---------- | ---------------------------------------------------------------------- |
 | `GET`  | `/health`  | Health check (bypasses rate limiting, always available for monitoring) |
-| `GET`  | `/metrics` | Prometheus metrics export (requires `--metrics-export prometheus`; protected by auth middleware when OAuth/`MCP_AUTH_TOKEN` is active unless added to `oauth.publicPaths`) |
+| `GET`  | `/metrics` | Prometheus metrics export (bypasses rate limiting; requires `--metrics-export prometheus` and `read` scope when OAuth/`MCP_AUTH_TOKEN` is active unless added to `oauth.publicPaths`) |
 
 ---
 
