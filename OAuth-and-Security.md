@@ -15,7 +15,7 @@ node dist/cli.js \
   --transport http --port 3000 \
   --allowed-io-roots ./data \
   --oauth-enabled \
-  --oauth-issuer http://keycloak:8080/realms/db-mcp \
+  --oauth-issuer http://localhost:8080/realms/db-mcp \
   --oauth-audience db-mcp-server \
   --sqlite-native ./database.db
 ```
@@ -30,7 +30,7 @@ docker run --rm -p 3000:3000 \
   --transport http --port 3000 --server-host 0.0.0.0 \
   --allowed-io-roots /app/data \
   --oauth-enabled \
-  --oauth-issuer http://keycloak:8080/realms/db-mcp \
+  --oauth-issuer https://auth.example.com/realms/db-mcp \
   --oauth-audience db-mcp-server \
   --sqlite-native /app/data/database.db
 ```
