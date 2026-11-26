@@ -64,8 +64,8 @@ Common issues and solutions for db-mcp.
 | Symptom                                    | Cause                                    | Solution                                                     |
 | ------------------------------------------ | ---------------------------------------- | ------------------------------------------------------------ |
 | `Extension loading not supported`           | WASM backend doesn't support extensions  | Switch to `--sqlite-native`                                  |
-| `Cannot load SpatiaLite`                    | Missing extension binary                 | Set `SPATIALITE_PATH` to the binary location                 |
-| SpatiaLite works on AMD64 but not ARM64     | Not pre-installed on ARM64 Docker image  | Install manually or use AMD64 image                          |
+| `Cannot load SpatiaLite`                    | Missing extension binary                 | Mount `mod_spatialite.so` and set `SPATIALITE_PATH`          |
+| Extension missing in Docker image          | Loadable extensions are not pre-bundled  | Mount the extension `.so` into the container and set env var |
 
 ### CSV Extension
 

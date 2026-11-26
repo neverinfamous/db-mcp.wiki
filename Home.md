@@ -63,7 +63,7 @@ The codebase is organized into modular components under `src/`:
 - **`filtering/`** — Tool filtering logic, dynamic group selection, and configuration.
 - **`observability/`** — `MetricsRegistry`, `SystemDb` SQLite sidecar, Prometheus `/metrics` exposition, and OpenTelemetry `gen_ai.*` instruments.
 - **`server/`** — Core MCP server implementation, tool registration, and resource subscription management.
-- **`transports/`** — Streamable HTTP (`/mcp`) and standard Stdio transport layers.
+- **`transports/`** — Streamable HTTP (`/mcp`) transport and session management (`stdio` lives in `server/transports.ts`).
 - **`types/`** — Core type definitions.
 - **`utils/`** — Core utilities including cache management.
 - **`index.ts`** — Package exports and entry point.

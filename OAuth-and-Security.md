@@ -76,8 +76,8 @@ Every tool is mapped to a scope. Tools within the `core` group default to `read`
 | `sqlite_enable_versioning`  | `admin`        | Adds `_version` + trigger (`core`)   |
 | `sqlite_disable_versioning` | `admin`        | Drops `_version` + trigger (`core`)  |
 | `sqlite_transaction_status` | `read`         | Read-only transaction state          |
-| `sqlite_create_table`       | `admin`        | DDL mutation (`schema`)              |
-| `sqlite_create_index`       | `admin`        | DDL mutation (`schema`)              |
+| `sqlite_create_table`       | `write`        | Table creation (`schema` / DDL)      |
+| `sqlite_create_index`       | `write`        | Index creation (`schema` / DDL)      |
 | `sqlite_drop_table`         | `admin`        | Destructive DDL (`schema`)           |
 | `sqlite_drop_index`         | `admin`        | Destructive DDL (`schema`)           |
 | `sqlite_audit_*`            | `admin`        | Audit backup/search tools            |
@@ -206,7 +206,7 @@ Find SHA tags at [Docker Hub](https://hub.docker.com/r/writenotenow/db-mcp/tags)
 
 ## Keycloak Integration
 
-For Keycloak setup with proper realm, client, and scope configuration, see the [Keycloak Client Configuration Example](https://github.com/neverinfamous/db-mcp/blob/main/config/db-mcp.keycloak.example.json).
+For a `db-mcp` server configuration file (`--config`) showing how to connect `db-mcp` to a Keycloak OAuth 2.1 identity provider, see [`config/db-mcp.keycloak.example.json`](https://github.com/neverinfamous/db-mcp/blob/main/config/db-mcp.keycloak.example.json).
 
 ---
 

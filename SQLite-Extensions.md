@@ -56,7 +56,7 @@ Advanced GIS capabilities — geometry operations, spatial queries, coordinate t
 | **CLI Flag**    | `--spatialite`                                               |
 | **Env Var**     | `SPATIALITE_PATH` — path to the SpatiaLite extension binary  |
 | **Backend**     | Native only                                                  |
-| **Platform**    | Pre-installed on AMD64 Docker image only                     |
+| **Docker**      | Requires mounting `mod_spatialite.so` and setting `SPATIALITE_PATH` |
 | **Tools**       | 7 tools: `spatialite_load`, `spatialite_create_table`, `spatialite_query`, `spatialite_analyze`, `spatialite_index`, `spatialite_transform`, `spatialite_import` |
 
 **Usage:**
@@ -70,14 +70,16 @@ SPATIALITE_PATH=/usr/lib/x86_64-linux-gnu/mod_spatialite.so \
 SPATIALITE_PATH=/opt/homebrew/lib/mod_spatialite.dylib \
   node dist/cli.js --spatialite --sqlite-native ./database.db
 
-# Docker AMD64 (pre-installed)
+# Docker (mount mod_spatialite.so and set SPATIALITE_PATH)
 docker run --rm -i \
   -v ./data:/app/data \
+  -v /path/to/mod_spatialite.so:/usr/local/lib/mod_spatialite.so:ro \
+  -e SPATIALITE_PATH=/usr/local/lib/mod_spatialite.so \
   writenotenow/db-mcp:latest \
   --spatialite --sqlite-native /app/data/database.db
 ```
 
-> **ARM64 Note:** SpatiaLite is not pre-installed in the ARM64 Docker image. You can install it manually or use a custom image.
+> **Docker Note:** Neither the AMD64 nor ARM64 image pre-installs SpatiaLite or CSV binaries; mount the extension shared library and set `SPATIALITE_PATH` / `CSV_EXTENSION_PATH` if needed.
 
 ---
 
@@ -89,9 +91,9 @@ docker run --rm -i \
 | **FTS5**       | ❌    | ✅     | ✅           | ✅           | —              |
 | **R-Tree**     | ❌    | ✅     | ✅           | ✅           | —              |
 | **CSV**        | ❌    | ✅     | ⚠️            | ⚠️            | `--csv`        |
-| **SpatiaLite** | ❌    | ✅     | ✅           | ❌           | `--spatialite` |
+| **SpatiaLite** | ❌    | ✅     | ⚠️            | ⚠️            | `--spatialite` |
 
-> ⚠️ CSV extension availability in Docker depends on the image build. Set `CSV_EXTENSION_PATH` to the binary location.
+> ⚠️ Loadable extensions (CSV and SpatiaLite) are not bundled in the Docker image. Mount the binary and set `CSV_EXTENSION_PATH` or `SPATIALITE_PATH`.
 
 ---
 
