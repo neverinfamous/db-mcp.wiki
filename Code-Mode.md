@@ -166,7 +166,7 @@ Code Mode executes inside a secure V8 isolate with defense-in-depth protections:
 When running in WASM mode (`--sqlite`), Code Mode is still available but with reduced API surface:
 
 - **Transactions** — `sqlite.transactions.*` namespace is empty
-- **Window Functions** — `sqlite.stats.window*` methods are unavailable
+- **Window Functions** — `sqlite.stats.window*` methods remain available via JS-emulated `sqlite_stats_window*` tools
 - **FTS5** — `sqlite.text.fts*` methods are unavailable
 - **SpatiaLite** — `sqlite.geo.spatialite*` methods are unavailable
 

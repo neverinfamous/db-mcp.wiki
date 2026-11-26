@@ -17,7 +17,7 @@ _Status: Production/Stable_
 
 ## 🔍 Overview
 
-The **db-mcp SQLite MCP Server** enables AI assistants (AntiGravity, Claude, Cursor, etc.) to interact with SQLite databases through the Model Context Protocol. It features 188 native / 162 WASM MCP tools (177 / 151 domain group tools, 7 server audit/admin tools, and 4 built-in tools), dual SQLite backends (WASM and Native), Code Mode for token efficiency, deterministic error handling, dual HTTP transport (Streamable HTTP + legacy SSE), OAuth 2.1 authentication, flexible tool filtering, audit logging with DDL backup snapshots, and support for SQLite extensions including FTS5, SpatiaLite, and CSV virtual tables.
+The **db-mcp SQLite MCP Server** enables AI assistants (AntiGravity, Claude, Cursor, etc.) to interact with SQLite databases through the Model Context Protocol. It features 188 native / 168 WASM MCP tools (177 / 157 domain group tools, 7 server audit/admin tools, and 4 built-in tools), dual SQLite backends (WASM and Native), Code Mode for token efficiency, deterministic error handling, dual HTTP transport (Streamable HTTP + legacy SSE), OAuth 2.1 authentication, flexible tool filtering, audit logging with DDL backup snapshots, and support for SQLite extensions including FTS5, SpatiaLite, and CSV virtual tables.
 
 ---
 
@@ -77,7 +77,7 @@ The codebase is organized into modular components under `src/`:
 | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Code Mode (V8 Isolate)**       | **Massive Token Savings:** Execute complex, multi-step operations inside a secure V8 isolate with process-level isolation and hard timeouts. Stop burning tokens on back-and-forth tool calls — reduce AI overhead by 70–90%.       |
 | **Deterministic Error Handling** | No more cryptic SQLite error codes. Every tool returns structured `{success, error, code, category, suggestion, recoverable}` responses with actionable remediation so agents recover without guessing.                            |
-| **188 Token-Optimized Tools**    | The most comprehensive SQLite MCP server available (`188` Native / `162` WASM MCP total). Every response includes `_meta.tokenEstimate` and tools support `compact`, `nodesOnly`, `maxOutliers` parameters — letting agents control payload size. |
+| **188 Token-Optimized Tools**    | The most comprehensive SQLite MCP server available (`188` Native / `168` WASM MCP total). Every response includes `_meta.tokenEstimate` and tools support `compact`, `nodesOnly`, `maxOutliers` parameters — letting agents control payload size. |
 | **Dual SQLite Backends**         | WASM (sql.js) for zero-compilation portability, Native (better-sqlite3) for full features including transactions, window functions, and SpatiaLite GIS.                                                                            |
 | **OAuth 2.1 + Granular Control** | Enterprise-ready security with RFC 9728/8414 compliance, granular scopes (`full`, `read`, `write`, `admin`), and Keycloak integration.                                                                                            |
 | **Audit Trails & DDL Snapshots** | Track what AI is doing with JSONL logs, automatically snapshot schemas before destructive operations, and review diffs before restoring.                                                                                           |
@@ -88,16 +88,16 @@ The codebase is organized into modular components under `src/`:
 
 ### Backend Options
 
-| Feature              | WASM (sql.js)                | Native (better-sqlite3)         |
-| -------------------- | ---------------------------- | ------------------------------- |
-| **Transactions**     | ❌                           | ✅ 8 tools                      |
-| **Window Functions** | ❌                           | ✅ 6 tools                      |
-| **SpatiaLite GIS**   | ❌                           | ✅ 7 tools                      |
+| Feature              | WASM (sql.js)                  | Native (better-sqlite3)         |
+| -------------------- | ------------------------------ | ------------------------------- |
+| **Transactions**     | ❌                             | ✅ 8 tools                      |
+| **Window Functions** | ✅ 6 tools (JS-emulated)       | ✅ 6 tools (native SQL)         |
+| **SpatiaLite GIS**   | ❌                             | ✅ 7 tools                      |
 | **FTS5**             | ❌                           | ✅ 5 tools                      |
 | **Cross-platform**   | ✅ Pure JavaScript            | Compiled natively               |
 | **Performance**      | ⚠️ Synchronous (blocks loop) | 🚀 High-performance, concurrent |
 
-> **Backend Choice:** Use `--sqlite-native` for full features (transactions, window functions, SpatiaLite). Use `--sqlite` for WASM mode (zero native dependencies, cross-platform). See [Quick Start](Quick-Start) for configuration.
+> **Backend Choice:** Use `--sqlite-native` for full features (transactions, FTS5, SpatiaLite, native SQL window functions). Use `--sqlite` for WASM mode (zero native dependencies, cross-platform; includes JS-emulated window functions). See [Quick Start](Quick-Start) for configuration.
 
 ### Tool Groups
 

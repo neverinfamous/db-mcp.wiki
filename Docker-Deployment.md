@@ -64,7 +64,7 @@ Before the Docker deployment workflow can run, add these secrets to your GitHub 
 ### Image Configuration
 
 - **Native Backend**: better-sqlite3 with 188 total MCP tools (177 group tools + server/Code Mode, including transactions, window functions, FTS5, and SpatiaLite support)
-- **WASM Fallback**: sql.js with 162 total MCP tools (151 group tools, pure JavaScript, zero native dependencies)
+- **WASM Fallback**: sql.js with 168 total MCP tools (157 group tools, pure JavaScript with JS-emulated window functions, zero native dependencies)
 - **Base**: Node.js 24 on Alpine Linux
 - **Observability Stack**: [`examples/observability/docker-compose.monitoring.yml`](https://github.com/neverinfamous/db-mcp/blob/main/examples/observability/docker-compose.monitoring.yml) launches `db-mcp-monitoring` (`:3120`), Prometheus (`prom/prometheus:v3.16.0` on `:9099`), and Grafana (`grafana/grafana:13.3.1` on `:3011`) with auto-provisioned dashboards and Datadog OpenMetrics labels — see [Observability](Observability).
 

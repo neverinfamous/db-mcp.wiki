@@ -11,7 +11,7 @@ Common issues and solutions for db-mcp.
 | Symptom                                      | Cause                                      | Solution                                                    |
 | -------------------------------------------- | ------------------------------------------ | ----------------------------------------------------------- |
 | Transaction tools return "not available"      | Using WASM backend                         | Switch to `--sqlite-native`                                 |
-| Window function tools missing                 | Using WASM backend                         | Switch to `--sqlite-native`                                 |
+| Native `sqlite_window_*` tools unavailable    | Using WASM backend                         | Use JS-emulated `sqlite_stats_window*` / `sqlite.stats.window*` or switch to `--sqlite-native` |
 | FTS5 tools return errors                      | Using WASM backend                         | Switch to `--sqlite-native`                                 |
 | SpatiaLite tools unavailable                  | Using WASM backend                         | Switch to `--sqlite-native` + `--spatialite`                |
 | Event loop blocking under load                | WASM synchronous execution                 | Switch to `--sqlite-native` for production                  |

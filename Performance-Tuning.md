@@ -35,7 +35,7 @@ export METADATA_CACHE_TTL_MS=3600000
 
 ## 3. Tool Filtering Strategies
 
-Exposing all 188 Native / 162 WASM MCP tools simultaneously carries a performance and context penalty. It increases the system prompt payload size, costing more tokens and slowing down Time-To-First-Token (TTFT).
+Exposing all 188 Native / 168 WASM MCP tools simultaneously carries a performance and context penalty. It increases the system prompt payload size, costing more tokens and slowing down Time-To-First-Token (TTFT).
 
 ### The Impact of Filters
 Using the `DB_MCP_TOOL_FILTER` environment variable or the `--tool-filter` CLI flag lets you selectively mount only the tools your agent needs.
@@ -44,7 +44,7 @@ Using the `DB_MCP_TOOL_FILTER` environment variable or the `--tool-filter` CLI f
 - **`starter` (`core,schema,json`):** Exposes 54 domain group tools (+4 built-ins). Ideal for general-purpose CRUD, DDL, and JSON workloads.
 - **`search` (`core,text,vector`):** Exposes 44 domain group tools on Native (39 on WASM). Ideal for RAG and hybrid FTS5 + vector search agents.
 - **`minimal` (`core`):** Exposes 13 core CRUD tools (+4 built-ins).
-- **Full Mount (`full` or no filter):** Exposes all tools (188 Native / 162 WASM MCP total). High latency and high token cost.
+- **Full Mount (`full` or no filter):** Exposes all tools (188 Native / 168 WASM MCP total). High latency and high token cost.
 
 - **`core,schema,introspection`:** Exposes 39 domain group tools (+4 built-ins). Ideal for schema exploration and general-purpose reasoning agents. Reduces the tool description payload by ~78%.
 

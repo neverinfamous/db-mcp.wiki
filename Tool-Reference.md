@@ -1,16 +1,16 @@
 # Tool Reference
 
-Complete reference of all 188 Native / 162 WASM db-mcp tools organized by 13 domain tool groups + codemode (plus 7 server audit/admin tools and 3 other built-in tools). Each group automatically includes Code Mode (`sqlite_execute_code`) unless explicitly excluded.
+Complete reference of all 188 Native / 168 WASM db-mcp tools organized by 13 domain tool groups + codemode (plus 7 server audit/admin tools and 3 other built-in tools). Each group automatically includes Code Mode (`sqlite_execute_code`) unless explicitly excluded.
 
 ## Tool Count Taxonomy
 
 | Scope           | What it includes                                           |  Native |    WASM | Notes                                           |
 | --------------- | ---------------------------------------------------------- | ------: | ------: | ----------------------------------------------- |
-| **Group tools** | 13 adapter-registered domain groups (excluding Code Mode)  |     177 |     151 | Accessible via Code Mode `sqlite.help()`        |
+| **Group tools** | 13 adapter-registered domain groups (excluding Code Mode)  |     177 |     157 | Accessible via Code Mode `sqlite.help()`        |
 | **Audit tools** | 7 server-level audit & admin tools (`server_config`, audit) |       7 |       7 | MCP-only — not exposed in Code Mode             |
-| **Inventory**   | Group + Audit                                              | **184** | **158** | All functional tools                            |
+| **Inventory**   | Group + Audit                                              | **184** | **164** | All functional tools                            |
 | **Built-in**    | `server_info`, `server_health`, `list_adapters`, `sqlite_execute_code` | 4 | 4 | Always on (Code Mode can be excluded via rules) |
-| **MCP total**   | Inventory + Built-in (`tools/list`)                        | **188** | **162** | **What a client sees via `tools/list`**         |
+| **MCP total**   | Inventory + Built-in (`tools/list`)                        | **188** | **168** | **What a client sees via `tools/list`**         |
 
 > Use [Tool Filtering](Tool-Filtering) to select the groups you need. See [Code Mode](Code-Mode) for the `sqlite.*` API that exposes every domain group tool through sandboxed JavaScript.
 
@@ -136,9 +136,9 @@ Text processing, regex, fuzzy matching, phonetic search, sentiment analysis, hyb
 
 ---
 
-## stats (20 Native / 14 WASM tools + Code Mode)
+## stats (20 Native / 20 WASM tools + Code Mode)
 
-Statistical analysis — descriptive stats, percentiles, correlation, regression, distributions, sampling, and window functions.
+Statistical analysis — descriptive stats, percentiles, correlation, regression, distributions, sampling, and window functions (`sqlite_window_*` on Native; JS-emulated `sqlite_stats_window*` on WASM).
 
 | MCP Tool Name                 | Code Mode Name                    | Description                                                                                                             |
 | :---------------------------- | :-------------------------------- | :---------------------------------------------------------------------------------------------------------------------- |
@@ -156,12 +156,12 @@ Statistical analysis — descriptive stats, percentiles, correlation, regression
 | `sqlite_stats_regression`     | `sqlite.stats.statsRegression`    | Perform linear or polynomial regression analysis between two columns.                                                   |
 | `sqlite_stats_hypothesis`     | `sqlite.stats.statsHypothesis`    | Perform statistical hypothesis tests: one-sample t-test, two-sample t-test, or chi-square test.                         |
 | `sqlite_stats_sample`         | `sqlite.stats.statsSample`        | Get a random sample of rows for exploratory analysis. Configurable sample size (max 1000).                              |
-| `sqlite_window_row_number`    | `sqlite.stats.windowRowNumber`    | Assign sequential row numbers based on ordering. Useful for pagination and ranking. `[NATIVE ONLY]`                     |
-| `sqlite_window_rank`          | `sqlite.stats.windowRank`         | Calculate rank of rows. RANK leaves gaps after ties, DENSE_RANK does not, PERCENT_RANK gives 0–1 range. `[NATIVE ONLY]` |
-| `sqlite_window_lag_lead`      | `sqlite.stats.windowLagLead`      | Access previous (LAG) or next (LEAD) row values. Useful for comparing consecutive rows. `[NATIVE ONLY]`                 |
-| `sqlite_window_running_total` | `sqlite.stats.windowRunningTotal` | Calculate running (cumulative) total. Useful for balance tracking, cumulative metrics. `[NATIVE ONLY]`                  |
-| `sqlite_window_moving_avg`    | `sqlite.stats.windowMovingAvg`    | Calculate moving (rolling) average. Useful for smoothing time series data. `[NATIVE ONLY]`                              |
-| `sqlite_window_ntile`         | `sqlite.stats.windowNtile`        | Divide rows into N buckets. E.g., 4 buckets = quartiles, 10 = deciles, 100 = percentiles. `[NATIVE ONLY]`               |
+| `sqlite_window_row_number`    | `sqlite.stats.windowRowNumber`    | Assign sequential row numbers based on ordering (`sqlite_stats_windowRowNumber` on WASM).                               |
+| `sqlite_window_rank`          | `sqlite.stats.windowRank`         | Calculate rank of rows: RANK, DENSE_RANK, PERCENT_RANK (`sqlite_stats_windowRank` on WASM).                             |
+| `sqlite_window_lag_lead`      | `sqlite.stats.windowLagLead`      | Access previous (LAG) or next (LEAD) row values (`sqlite_stats_windowLagLead` on WASM).                                 |
+| `sqlite_window_running_total` | `sqlite.stats.windowRunningTotal` | Calculate running (cumulative) total (`sqlite_stats_windowRunningTotal` on WASM).                                       |
+| `sqlite_window_moving_avg`    | `sqlite.stats.windowMovingAvg`    | Calculate moving (rolling) average (`sqlite_stats_windowMovingAvg` on WASM).                                            |
+| `sqlite_window_ntile`         | `sqlite.stats.windowNtile`        | Divide rows into N buckets (`sqlite_stats_windowNtile` on WASM).                                                        |
 
 ---
 

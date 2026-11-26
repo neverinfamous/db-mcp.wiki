@@ -20,23 +20,23 @@ If you prefer individual tool calls, use a shortcut or custom group combination.
 
 ## Shortcuts (Predefined Bundles)
 
-> **Note:** Native includes FTS5 (5), window functions (6), transactions (8), and SpatiaLite (7) not available in WASM.
+> **Note:** Native includes FTS5 (5), transactions (8), and SpatiaLite (7) not available in WASM. Window functions (6) work on both backends (`sqlite_window_*` on Native; JS-emulated `sqlite_stats_window*` on WASM).
 
 | Shortcut     | WASM    | Native  | + Built-in | What's Included                          |
 | ------------ | ------- | ------- | ---------- | ---------------------------------------- |
 | `starter`    | **54**  | **54**  | +4         | Core, Schema, JSON                       |
-| `analytics`  | 27      | 33      | +4         | Core, Stats                              |
+| `analytics`  | 33      | 33      | +4         | Core, Stats                              |
 | `search`     | 39      | 44      | +4         | Core, Text, Vector                       |
 | `spatial`    | 28      | 35      | +4         | Core, Geo, Vector                        |
 | `dev-schema` | 45      | 45      | +4         | Core, Schema, Introspection, Migration   |
 | `minimal`    | 13      | 13      | +4         | Core only                                |
-| `full`       | 151     | 177     | +4         | Everything enabled (+ 7 audit/admin = 162 WASM / 188 Native MCP total) |
+| `full`       | 157     | 177     | +4         | Everything enabled (+ 7 audit/admin = 168 WASM / 188 Native MCP total) |
 
 ---
 
 ## Tool Groups
 
-> +4 built-in tools (`server_info`, `server_health`, `list_adapters`, `sqlite_execute_code`) are injected unless excluded (e.g., `-codemode`, `-all`, `-starter`). There are also 7 server-level admin/audit tools, making the total MCP tool count **188 Native / 162 WASM**.
+> +4 built-in tools (`server_info`, `server_health`, `list_adapters`, `sqlite_execute_code`) are injected unless excluded (e.g., `-codemode`, `-all`, `-starter`). There are also 7 server-level admin/audit tools, making the total MCP tool count **188 Native / 168 WASM**.
 
 | Group           | WASM | Native | + Built-in | Description                                  |
 | --------------- | ---- | ------ | ---------- | -------------------------------------------- |
@@ -44,7 +44,7 @@ If you prefer individual tool calls, use a shortcut or custom group combination.
 | `schema`        | 16   | 16     | +4         | Tables, indexes, triggers, constraints, views |
 | `json`          | 25   | 25     | +4         | JSON/JSONB operations, analysis              |
 | `text`          | 15   | 20     | +4         | Text processing + FTS5 + hybrid search       |
-| `stats`         | 14   | 20     | +4         | Descriptive, inference, window functions     |
+| `stats`         | 20   | 20     | +4         | Descriptive, inference, window functions     |
 | `vector`        | 11   | 11     | +4         | Vector storage, similarity search            |
 | `admin`         | 26   | 26     | +4         | DB maintenance, backup, virtual tables, PRAGMA |
 | `transactions`  | 0    | 8      | +4         | Commit, rollback, savepoints (Native only)   |
