@@ -89,6 +89,7 @@ The db-mcp server can be started with various options. CLI flags override corres
 | `MCP_AUTH_TOKEN` | — | Static bearer token for HTTP `/mcp` & `/metrics` auth (min 32 chars recommended; keeps `/health` public) |
 | `MCP_ENABLE_HSTS` | `false` | Enable HSTS header |
 | `NO_AUTH_ENFORCEMENT` | `false` | Bypass auth enforcement |
+| `MCP_ALLOW_INSECURE_NON_LOOPBACK` | `false` | Dev-only opt-in to bind unauthenticated HTTP to non-loopback hosts (e.g., `0.0.0.0`) |
 | `LOG_LEVEL` | `info` | Log verbosity: `debug`, `info`, `warning`, `error` |
 | `METADATA_CACHE_TTL_MS` | `30000` | Schema cache TTL in ms (auto-invalidated on DDL operations) |
 | `CODEMODE_ISOLATION` | `isolate` | Code Mode sandbox (`isolate` only) |
