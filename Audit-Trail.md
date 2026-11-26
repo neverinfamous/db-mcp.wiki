@@ -122,7 +122,7 @@ _meta:
   tokenEstimate: 310
 ```
 
-Agents can also query structured history directly via the `sqlite_audit_search` tool (when the `admin` tool group is enabled).
+Agents can also query structured history directly via the `sqlite_audit_search` tool (when `--audit-log` is configured; requires `admin` or `full` OAuth scope when OAuth is enabled).
 
 ---
 
