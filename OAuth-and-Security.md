@@ -24,6 +24,7 @@ node dist/cli.js \
 
 ```bash
 docker run --rm -p 3000:3000 \
+  -e FORCE_IN_MEMORY_RATE_LIMIT=true \
   -v ./data:/app/data \
   writenotenow/db-mcp:latest \
   --transport http --port 3000 --server-host 0.0.0.0 \

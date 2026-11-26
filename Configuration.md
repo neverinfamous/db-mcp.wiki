@@ -87,6 +87,8 @@ The db-mcp server can be started with various options. CLI flags override corres
 | `OAUTH_JWKS_URI` | — | JWKS URI, auto-discovered if omitted (CLI: `--oauth-jwks-uri`) |
 | `OAUTH_CLOCK_TOLERANCE` | `30` | Clock tolerance in seconds (CLI: `--oauth-clock-tolerance`) |
 | `MCP_AUTH_TOKEN` | — | Static bearer token for HTTP `/mcp` & `/metrics` auth (min 32 chars recommended; keeps `/health` public) |
+| `ALLOW_HTTP_JWKS` | `false` | Allow plain HTTP for non-loopback OAuth JWKS URIs (testing only) |
+| `ALLOW_HTTP_DISCOVERY` | `false` | Allow plain HTTP for non-loopback OAuth issuer discovery (testing only) |
 | `MCP_ENABLE_HSTS` | `false` | Enable HSTS header |
 | `NO_AUTH_ENFORCEMENT` | `false` | Bypass auth enforcement |
 | `MCP_ALLOW_INSECURE_NON_LOOPBACK` | `false` | Dev-only opt-in to bind unauthenticated HTTP to non-loopback hosts (e.g., `0.0.0.0`) |

@@ -28,6 +28,7 @@ node dist/cli.js --audit-log ./audit.db --audit-no-redact --sqlite-native ./data
 ```bash
 docker run --rm -p 3000:3000 \
   -e MCP_AUTH_TOKEN=replace-me \
+  -e FORCE_IN_MEMORY_RATE_LIMIT=true \
   -v ./data:/app/data \
   writenotenow/db-mcp:latest \
   --transport http --port 3000 --server-host 0.0.0.0 \

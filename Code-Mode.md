@@ -83,9 +83,9 @@ Code Mode exposes all tool groups through namespaced API objects:
 | `sqlite.reportProgress()` | Report execution progress from within the sandbox    |
 | `sqlite.describeTable({ table })` | Top-level shortcut for `sqlite.schema.describeTable(...)` (also `sqlite.listTables()`, `sqlite.readQuery()`, `sqlite.writeQuery()`) |
 
-### Dynamic Type Injection
+### Runtime API Discovery
 
-When Code Mode executes, it injects full TypeScript definitions into the environment dynamically. This enables agents to confidently navigate the `sqlite.*` SDK and autocompletes expected parameters and types directly in memory, reducing hallucination.
+Within the `isolated-vm` sandbox, `globalThis.sqlite` exposes null-prototype group namespaces (`sqlite.core`, `sqlite.schema`, etc.) plus `sqlite.help()` and `sqlite.<group>.help()` for discovering registered methods at runtime without injecting `.d.ts` files.
 
 ### Example Usage
 

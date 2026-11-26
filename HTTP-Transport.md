@@ -24,12 +24,15 @@ node dist/cli.js \
 ```bash
 docker run --rm -p 3000:3000 \
   -e MCP_AUTH_TOKEN=replace-me \
+  -e FORCE_IN_MEMORY_RATE_LIMIT=true \
   -v ./data:/app/data \
   writenotenow/db-mcp:latest \
   --transport http --port 3000 --server-host 0.0.0.0 \
   --sqlite-native /app/data/database.db \
   --allowed-io-roots /app/data
 ```
+
+> Use `-e REDIS_URL=...` instead of `FORCE_IN_MEMORY_RATE_LIMIT=true` for distributed multi-instance production deployments.
 
 > **Important:** Use `--server-host 0.0.0.0` to bind to all interfaces in Docker. Without this, the server may only listen on `localhost` inside the container.
 
@@ -109,6 +112,7 @@ The HTTP transport includes comprehensive security protections:
 ```bash
 docker run --rm -p 3000:3000 \
   -e MCP_AUTH_TOKEN=replace-me \
+  -e FORCE_IN_MEMORY_RATE_LIMIT=true \
   -v ./data:/app/data \
   writenotenow/db-mcp:latest \
   --transport http --port 3000 --server-host 0.0.0.0 \
@@ -116,10 +120,13 @@ docker run --rm -p 3000:3000 \
   --allowed-io-roots /app/data
 ```
 
+> Use `-e REDIS_URL=...` instead of `FORCE_IN_MEMORY_RATE_LIMIT=true` for distributed multi-instance production deployments.
+
 ### HTTP with OAuth
 
 ```bash
 docker run --rm -p 3000:3000 \
+  -e FORCE_IN_MEMORY_RATE_LIMIT=true \
   -v ./data:/app/data \
   writenotenow/db-mcp:latest \
   --transport http --port 3000 --server-host 0.0.0.0 \
@@ -133,6 +140,7 @@ docker run --rm -p 3000:3000 \
 ```bash
 docker run --rm -p 3000:3000 \
   -e MCP_AUTH_TOKEN=replace-me \
+  -e FORCE_IN_MEMORY_RATE_LIMIT=true \
   -v ./data:/app/data \
   writenotenow/db-mcp:latest \
   --transport http --port 3000 --server-host 0.0.0.0 --stateless \
