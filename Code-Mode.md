@@ -124,11 +124,11 @@ Code Mode executes inside a secure V8 isolate with defense-in-depth protections:
 
 ### Blocked Globals
 
-`require`, `process`, `global`, `globalThis`, `module`, `exports`, `setTimeout`, `setInterval`, `setImmediate`, `Proxy` — all strictly undefined in the sandbox.
+`require`, `process`, `module`, `exports`, `setTimeout`, `setInterval`, `setImmediate`, `Proxy` — strictly undefined in the sandbox (`global` and `globalThis` are blocked by AST/pattern validation before execution).
 
 ### Blocked Patterns
 
-31 static regex rules reject code containing `require()`, `import()`, `eval()`, `Function()`, `__proto__`, `constructor.constructor`, `Reflect.*`, `Symbol.*`, `new Proxy()`, `fetch()`, `WebSocket`, `Object.getPrototypeOf`, `Object.defineProperty`, and filesystem/network/child_process references. Code comments are stripped and `\u`/`\x` escapes are blocked prior to validation to prevent evasion.
+31 static regex rules reject code containing `require()`, `import()`, `eval()`, `Function()`, `global`, `globalThis`, `__proto__`, `constructor.constructor`, `Reflect.*`, `Symbol.*`, `new Proxy()`, `fetch()`, `WebSocket`, `Object.getPrototypeOf`, `Object.defineProperty`, and filesystem/network/child_process references. Code comments are stripped and `\u`/`\x` escapes are blocked prior to validation to prevent evasion.
 
 ### Resource Limits
 
@@ -144,7 +144,7 @@ Code Mode executes inside a secure V8 isolate with defense-in-depth protections:
 ### Additional Protections
 
 - **Strict mode & null-prototype bindings** — scripts execute with `"use strict";` and `Object.create(null)` `sqlite.*` namespaces
-- **Frozen built-in prototypes** — prevents prototype pollution
+- **Isolated V8 heaps** — `isolated-vm` enforces separate V8 isolate heaps per execution context
 - **Proxy constructor nullified** — blocks Proxy-based escapes
 - **RPC allowlist** — only authorized API methods are bridgeable via private lexical-closure C++ `Reference` handles
 - **Readonly aliases & Proxy traps** — `readonly`, `readOnly`, and `read_only` enforce fail-closed OR readonly barriers with structured errors for stripped methods

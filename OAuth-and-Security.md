@@ -60,8 +60,6 @@ docker run --rm -p 3000:3000 \
 | `read`           | Read-only tools (SELECT, schema reads, introspection, stats, performance, monitoring, `transaction_status`, and `readonly: true` Code Mode) |
 | `write`          | Read + write tools (INSERT, UPDATE, DELETE, migration, and read/write Code Mode) |
 | `admin`          | Full access including destructive/DDL/audit operations and unrestricted Code Mode |
-| `db:{name}`      | Restrict access to a specific database                      |
-| `table:{db}:{t}` | Restrict access to a specific table within a database       |
 
 ### Per-Tool Scope Enforcement
 
@@ -121,9 +119,9 @@ Code Mode executes in a process-level V8 isolate with defense-in-depth protectio
 | ----------------------------- | -------------------------------------------------------------------------------------- |
 | **V8 code generation**        | `eval()` and `Function()` construction from strings disabled at V8 engine level        |
 | **Strict mode & null proto**  | `"use strict";` execution, `Object.create(null)` namespaces, unawaited Promise tagging |
-| **Frozen prototypes**         | 30+ built-in prototypes frozen to prevent prototype pollution                          |
+| **Isolated V8 heaps**         | `isolated-vm` enforces separate V8 isolate heaps per execution context                 |
 | **Proxy nullified**           | `Proxy` constructor replaced to block Proxy-based escape vectors                       |
-| **Blocked globals**           | `require`, `process`, `global`, `globalThis`, `module`, `exports` strictly undefined   |
+| **Blocked globals**           | `require`, `process`, `module`, `exports` strictly undefined (`global`/`globalThis` blocked by AST/pattern validation) |
 | **Blocked timers**            | `setTimeout`, `setInterval`, `setImmediate` — no async scheduling                      |
 | **Static pattern analysis**   | 31 regex rules reject dangerous patterns (`import()`, `__proto__`, `constructor.constructor`, etc.) |
 | **Unicode escape blocking**   | `\u` and `\x` escape sequences blocked to prevent obfuscation                          |
