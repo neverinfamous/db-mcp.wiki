@@ -79,7 +79,7 @@ Available subcommands (with `start` as the default command):
 | Command | Subcommands / Key Options | Purpose |
 | ------- | ------------------------- | ------- |
 | `start` | `[options]` | Start the `db-mcp` server (default) |
-| `init` | `-y, --yes`, `-f, --force`, `--dry-run`, `-c, --config` | Interactive wizard to create `db-mcp.config.json` |
+| `init` | `-y, --yes`, `-f, --force`, `--dry-run` | Interactive wizard to create `db-mcp.config.json` |
 | `doctor` / `check` | `-c, --config`, `--json` | Validate current configuration and database accessibility |
 | `auth` | `generate`, `status` | Generate bearer tokens or inspect configured auth mode |
 | `config` | `dump`, `validate`, `set`, `init` | Inspect, validate, or update configuration files |
