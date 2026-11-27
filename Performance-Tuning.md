@@ -31,7 +31,7 @@ export METADATA_CACHE_TTL_MS=3600000
 **When to use:** Highly constrained environments, strict sandboxing requirements, or platforms where native compilation is impossible (e.g., Cloudflare Workers).
 - **Speed:** Slower, especially for heavy read operations, due to WebAssembly serialization boundaries.
 - **Memory:** Operates entirely in memory. It must load the *entire* database into RAM. Do not use WASM for databases larger than a few hundred megabytes.
-- **Persistence:** In stateful HTTP mode, the WASM database is lost if the server restarts unless explicitly backed up using the export tools.
+- **Persistence:** File-backed WASM databases flush changes to `config.filePath` on graceful shutdown (`disconnectSqliteDatabase`), whereas in-memory `:memory:` databases are ephemeral and lost on restart (WASM does not support native backup/dump/`VACUUM INTO` export tools).
 
 ## 3. Tool Filtering Strategies
 
