@@ -59,12 +59,12 @@ docker run --rm -p 3000:3000 \
 | ---------------- | ----------------------------------------------------------- |
 | `full`           | All tools — read, write, admin, Code Mode                   |
 | `read`           | Read-only tools (SELECT, schema reads, introspection, stats, performance, monitoring, `transaction_status`, and `readonly: true` Code Mode) |
-| `write`          | Read + write tools (INSERT, UPDATE, DELETE, migration, and read/write Code Mode) |
+| `write`          | Read + write tools (INSERT, UPDATE, DELETE, `migration_init`/`migration_record`, and read/write Code Mode) |
 | `admin`          | Full access including destructive/DDL/audit operations and unrestricted Code Mode |
 
 ### Per-Tool Scope Enforcement
 
-Every tool is mapped to a scope. Tools within the `core` group default to `read` scope, with explicit write/admin overrides (and schema DDL/audit tools gated behind `admin`):
+Every tool is mapped to a scope. Tools within the `core` group default to `read` scope, with explicit write/admin overrides (and destructive/alter/trigger/view schema DDL and audit tools gated behind `admin`):
 
 | Tool                        | Override Scope | Reason                               |
 | --------------------------- | -------------- | ------------------------------------ |
