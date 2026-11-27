@@ -91,13 +91,13 @@ The codebase is organized into modular components under `src/`:
 | Feature              | WASM (sql.js)                  | Native (better-sqlite3)         |
 | -------------------- | ------------------------------ | ------------------------------- |
 | **Transactions**     | ❌                             | ✅ 8 tools                      |
-| **Window Functions** | ✅ 6 tools (JS-emulated)       | ✅ 6 tools (native SQL)         |
+| **Window Functions** | ✅ 6 tools (WASM SQL)          | ✅ 6 tools (native SQL)         |
 | **SpatiaLite GIS**   | ❌                             | ✅ 7 tools                      |
 | **FTS5**             | ❌                           | ✅ 5 tools                      |
 | **Cross-platform**   | ✅ Pure JavaScript            | Compiled natively               |
 | **Performance**      | ⚠️ Synchronous (blocks loop) | 🚀 High-performance, concurrent |
 
-> **Backend Choice:** Use `--sqlite-native` for full features (transactions, FTS5, SpatiaLite, native SQL window functions). Use `--sqlite` for WASM mode (zero native dependencies, cross-platform; includes JS-emulated window functions). See [Quick Start](Quick-Start) for configuration.
+> **Backend Choice:** Use `--sqlite-native` for full features (transactions, FTS5, SpatiaLite, native SQL window functions). Use `--sqlite` for WASM mode (zero native dependencies, cross-platform; includes WASM window functions). See [Quick Start](Quick-Start) for configuration.
 
 ### Tool Groups
 

@@ -20,7 +20,7 @@ If you prefer individual tool calls, use a shortcut or custom group combination.
 
 ## Shortcuts (Predefined Bundles)
 
-> **Note:** Native includes FTS5 (5), transactions (8), and SpatiaLite (7) not available in WASM. Window functions (6) work on both backends (`sqlite_window_*` on Native; JS-emulated `sqlite_stats_window*` on WASM).
+> **Note:** Native includes FTS5 (5), transactions (8), and SpatiaLite (7) not available in WASM. Window functions (6) work on both backends (`sqlite_window_*` on Native; `sqlite_stats_window*` on WASM).
 
 | Shortcut     | WASM    | Native  | + Built-in | What's Included                          |
 | ------------ | ------- | ------- | ---------- | ---------------------------------------- |

@@ -138,7 +138,7 @@ Add to your MCP configuration file (`~/.cursor/mcp.json` or equivalent):
 | Feature              | WASM (sql.js)         | Native (better-sqlite3)         |
 | -------------------- | --------------------- | ------------------------------- |
 | **Transactions**     | ❌                    | ✅ 8 tools                      |
-| **Window Functions** | ✅ 6 tools (JS-emulated) | ✅ 6 tools (native SQL)         |
+| **Window Functions** | ✅ 6 tools (WASM SQL)    | ✅ 6 tools (native SQL)         |
 | **SpatiaLite GIS**   | ❌                    | ✅ 7 tools                      |
 | **FTS5**             | ❌                    | ✅ 5 tools                      |
 | **Cross-platform**   | ✅ Pure JavaScript     | Compiled natively               |

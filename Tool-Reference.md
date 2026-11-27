@@ -138,7 +138,7 @@ Text processing, regex, fuzzy matching, phonetic search, sentiment analysis, hyb
 
 ## stats (20 Native / 20 WASM tools + Code Mode)
 
-Statistical analysis — descriptive stats, percentiles, correlation, regression, distributions, sampling, and window functions (`sqlite_window_*` on Native; JS-emulated `sqlite_stats_window*` on WASM).
+Statistical analysis — descriptive stats, percentiles, correlation, regression, distributions, sampling, and window functions (`sqlite_window_*` on Native; `sqlite_stats_window*` on WASM).
 
 | MCP Tool Name                 | Code Mode Name                    | Description                                                                                                             |
 | :---------------------------- | :-------------------------------- | :---------------------------------------------------------------------------------------------------------------------- |
