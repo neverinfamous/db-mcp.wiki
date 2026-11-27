@@ -105,9 +105,9 @@ Every tool returns structured error responses — never raw exceptions:
   "success": false,
   "error": "Table 'users' not found",
   "code": "TABLE_NOT_FOUND",
-  "category": "validation",
+  "category": "resource",
   "suggestion": "Use sqlite_list_tables to see available tables",
-  "recoverable": true
+  "recoverable": false
 }
 ```
 
