@@ -211,7 +211,7 @@ Database maintenance — backup/restore, PRAGMA, virtual tables, dump, reindex, 
 | `sqlite_analyze_csv_schema`   | `sqlite.admin.analyzeCsvSchema`   | Analyze a CSV file structure and infer column types. Uses a temporary virtual table.                                    |
 | `sqlite_create_rtree_table`   | `sqlite.admin.createRtreeTable`   | Create an R-Tree virtual table for spatial indexing. Supports 1–5 dimensions.                                           |
 | `sqlite_create_series_table`  | `sqlite.admin.createSeriesTable`  | Create a table populated with a series of numbers. Unlike `generate_series`, this creates a persistent table.           |
-| `sqlite_attach_database`      | `sqlite.admin.attachDatabase`     | Attach an external SQLite database file under a schema alias. Restricted to `ALLOWED_IO_ROOTS` or primary database dir. |
+| `sqlite_attach_database`      | `sqlite.admin.attachDatabase`     | Attach an external SQLite database file under a schema alias. Restricted to `ALLOWED_IO_ROOTS`. |
 | `sqlite_detach_database`      | `sqlite.admin.detachDatabase`     | Detach a previously attached database by its schema alias. Cannot detach `main` or `temp`.                              |
 | `sqlite_vacuum_into`          | `sqlite.admin.vacuumInto`         | Create a compacted, defragmented copy of the database using VACUUM INTO. Does not modify the original.                  |
 | `sqlite_dump`                 | `sqlite.admin.dump`               | Export the database schema and data as a SQL text dump to a specified file.                                             |

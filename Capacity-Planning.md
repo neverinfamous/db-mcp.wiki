@@ -56,5 +56,5 @@ Passing raw database results to an LLM context window is the most common scaling
 
 - **Code Mode is your primary shield**: Use `sqlite_execute_code` for data aggregation. Instead of fetching 10,000 rows to find an anomaly, instruct the agent to write a script that processes the 10,000 rows within the V8 sandbox and returns only the 5 anomalous rows.
 - **Limits and Pagination**: db-mcp enforces a default `LIMIT 50` on generic queries. 
-- **Cursor Pagination**: For scanning large tables, agents should use the `cursor` parameter (returned as `nextCursor`) rather than `OFFSET`. `OFFSET 100000` requires SQLite to scan and discard 100,000 rows. Cursor pagination uses keyset ordering (e.g. `WHERE id > X`) which is O(1).
+- **Cursor Pagination**: `sqlite_read_query` enforces a default `LIMIT 50` and returns an offset-encoded `nextCursor` (`cursor` parameter) to page through bounded batches without oversized responses. For O(1) deep paging across very large tables, use explicit indexed keyset predicates (e.g. `WHERE id > ? ORDER BY id LIMIT 50`) rather than high offsets.
 - **Proactive Formatting**: Encourage agents to use the `compact: true` or `nodesOnly: true` flags where applicable to reduce JSON structural overhead in responses.
