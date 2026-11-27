@@ -70,6 +70,20 @@ The db-mcp server can be started with various options. CLI flags override corres
 | `--metrics-export <type>` | Export Prometheus metrics at `/metrics` in both `http` and `stdio` modes (`prometheus`) |
 | `--tool-filter <filter>` | Tool filter string (shortcuts or groups) |
 
+### Global Options & Subcommands
+
+Global flags apply across commands: `--debug`, `--verbose`, `-q, --quiet`, `--log-level <level>`, `--json`, and `--version`.
+
+Available subcommands (with `start` as the default command):
+
+| Command | Subcommands / Key Options | Purpose |
+| ------- | ------------------------- | ------- |
+| `start` | `[options]` | Start the `db-mcp` server (default) |
+| `init` | `-y, --yes`, `-f, --force`, `--dry-run`, `-c, --config` | Interactive wizard to create `db-mcp.config.json` |
+| `doctor` / `check` | `-c, --config`, `--json` | Validate current configuration and database accessibility |
+| `auth` | `generate`, `status` | Generate bearer tokens or inspect configured auth mode |
+| `config` | `dump`, `validate`, `set`, `init` | Inspect, validate, or update configuration files |
+
 ---
 
 ## Environment Variables
