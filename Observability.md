@@ -66,7 +66,7 @@ In HTTP mode, external scrapers (Prometheus, Datadog Agent, VictoriaMetrics, Ope
 
 ```bash
 node dist/cli.js --transport http --port 3100 --no-auth-enforcement \
-  --metrics-export prometheus --allowed-io-roots ./data \
+  --metrics-export prometheus --allowed-io-roots "$(pwd)/data" \
   --sqlite-native ./data/db.sqlite --audit-log ./data/audit.db --audit-reads
 ```
 

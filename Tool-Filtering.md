@@ -30,13 +30,13 @@ If you prefer individual tool calls, use a shortcut or custom group combination.
 | `spatial`    | 28      | 35      | +4         | Core, Geo, Vector                        |
 | `dev-schema` | 45      | 45      | +4         | Core, Schema, Introspection, Migration   |
 | `minimal`    | 13      | 13      | +4         | Core only                                |
-| `full`       | 157     | 177     | +4         | Everything enabled (+ 7 audit/admin = 168 WASM / 188 Native MCP total) |
+| `full`       | 157     | 177     | +4         | Everything enabled (+ up to 7 server/audit tools = 168 WASM / 188 Native max) |
 
 ---
 
 ## Tool Groups
 
-> +4 built-in tools (`server_info`, `server_health`, `list_adapters`, `sqlite_execute_code`) are injected unless excluded (e.g., `-codemode`, `-all`, `-starter`). There are also 7 server-level admin/audit tools, making the total MCP tool count **188 Native / 168 WASM**.
+> +4 built-in tools (`server_info`, `server_health`, `list_adapters`, `sqlite_execute_code`) are injected unless excluded (e.g., `-codemode`, `-all`, `-starter`). Up to 7 server-level admin/audit tools also register when `admin` is enabled (`sqlite_server_config` always, `sqlite_audit_search` with `--audit-log`, and 5 `sqlite_audit_*` backup tools with `--audit-log --audit-backup`), making the maximum MCP tool count **188 Native / 168 WASM**.
 
 | Group           | WASM | Native | + Built-in | Description                                  |
 | --------------- | ---- | ------ | ---------- | -------------------------------------------- |

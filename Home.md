@@ -117,7 +117,7 @@ The codebase is organized into modular components under `src/`:
 | `performance`   | 6     | Query explain, anomaly and bloat detection |
 | `monitoring`    | 5     | Active locks, memory usage, DB stats       |
 
-> +4 built-in tools (`server_info`, `server_health`, `list_adapters`, `sqlite_execute_code`) are injected into default presets (`sqlite_execute_code` is excluded by `-codemode`, `-all`, and `-starter`), plus 7 server-level admin/audit tools enabled when `admin` tools are included (`188` Native / `168` WASM total MCP tools). See [Tool Reference](Tool-Reference) for the complete inventory.
+> +4 built-in tools (`server_info`, `server_health`, `list_adapters`, `sqlite_execute_code`) are injected into default presets (`sqlite_execute_code` is excluded by `-codemode`, `-all`, and `-starter`), plus up to 7 server-level admin/audit tools when `admin` is enabled (`sqlite_server_config` always, `sqlite_audit_search` with `--audit-log`, and 5 `sqlite_audit_*` backup tools with `--audit-log --audit-backup`; `188` Native / `168` WASM max MCP tools). See [Tool Reference](Tool-Reference) for the complete inventory.
 
 ---
 

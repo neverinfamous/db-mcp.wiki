@@ -13,7 +13,7 @@ db-mcp provides enterprise-grade security with OAuth 2.1 authentication, granula
 ```bash
 node dist/cli.js \
   --transport http --port 3000 \
-  --allowed-io-roots ./data \
+  --allowed-io-roots "$(pwd)/data" \
   --oauth-enabled \
   --oauth-issuer http://localhost:8080/realms/db-mcp \
   --oauth-audience db-mcp-server \
