@@ -206,7 +206,13 @@ Find SHA tags at [Docker Hub](https://hub.docker.com/r/writenotenow/db-mcp/tags)
 
 ## Keycloak Integration
 
-For a `db-mcp` server configuration file (`--config`) showing how to connect `db-mcp` to a Keycloak OAuth 2.1 identity provider, see [`config/db-mcp.keycloak.example.json`](https://github.com/neverinfamous/db-mcp/blob/main/config/db-mcp.keycloak.example.json).
+For a `db-mcp` server configuration file (`--config`) showing how to connect `db-mcp` to a Keycloak OAuth 2.1 identity provider, see [`config/db-mcp.keycloak.example.json`](https://github.com/neverinfamous/db-mcp/blob/main/config/db-mcp.keycloak.example.json). The example was reviewed against Keycloak 26.8.2 (current stable).
+
+**Keycloak notes (26.6+):**
+
+- Add an **Audience mapper** to the client (Client → Client scopes → dedicated scope → Add mapper → Audience) so tokens carry `aud: db-mcp-server`.
+- `start-dev` binds to `localhost` by default; add `--http-host=0.0.0.0` when Keycloak runs in a container.
+- Keycloak's default clock skew for not-before checks is now 10 seconds; `clockTolerance: 60` in the example remains appropriate.
 
 ---
 
