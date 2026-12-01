@@ -29,6 +29,8 @@ If you have an existing database named `data.db` and you want to encrypt it:
    sqlite> PRAGMA key = 'your-super-secret-key-here';
    ```
 
+   For a raw 256-bit hex key instead of a passphrase, use `PRAGMA key = "x'<64-hex>'";` (or `PRAGMA hexkey = '<64-hex>';`).
+
 3. Attach your existing plaintext database:
 
    ```sql
@@ -62,6 +64,13 @@ Or using CLI flags exclusively:
 
 ```bash
 db-mcp --sqlite-native ./encrypted_data.db --encryption-key "your-super-secret-key-here"
+```
+
+Or with a raw 256-bit hex key (64 hex chars; automatically applied via `PRAGMA hexkey`):
+
+```bash
+DB_ENCRYPTION_KEY="x'0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'" \
+db-mcp --sqlite-native ./encrypted_data.db
 ```
 
 ## Considerations
