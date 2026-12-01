@@ -251,7 +251,7 @@ Runtime locks, WAL size, memory estimation, database stats, and SQLite compile-t
 
 ## Server Management & Audit Tools (7 tools)
 
-> These server-level tools are registered outside `TOOL_GROUPS` (not in the `admin` group) and are **not** exposed in Code Mode.
+> These server-level tools are registered outside `TOOL_GROUPS` (separate from the 26 `admin` adapter tools and **not** exposed in Code Mode), though `--tool-filter` gates all 7 under the `admin` group (`sqlite_audit_search` also requires `--audit-log`; the 5 `sqlite_audit_*` backup tools also require `--audit-log --audit-backup`).
 
 | MCP Tool Name                 | Code Mode Name | Description                                                       |
 | :---------------------------- | :------------- | :---------------------------------------------------------------- |

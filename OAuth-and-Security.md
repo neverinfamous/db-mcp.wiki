@@ -49,7 +49,7 @@ docker run --rm -p 3000:3000 \
 
 - **RFC 9728** — OAuth 2.0 Protected Resource Metadata
 - **RFC 8414** — Authorization Server Metadata discovery (SSRF-guarded)
-- **RFC 7591** — Dynamic Client Registration
+- **RFC 7591** — Authorization server `registration_endpoint` metadata discovery and TypeScript types (no client registration endpoint or flow is implemented)
 
 ---
 

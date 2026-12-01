@@ -27,7 +27,7 @@ Common issues and solutions for db-mcp.
 
 | Symptom                                    | Cause                                    | Solution                                                     |
 | ------------------------------------------ | ---------------------------------------- | ------------------------------------------------------------ |
-| `Cannot find module 'better-sqlite3'`      | Native bindings not compiled              | Run `pnpm rebuild better-sqlite3` or `pnpm run build:native` |
+| `Cannot find module 'better-sqlite3'`      | Native bindings not compiled              | Run `pnpm rebuild better-sqlite3`                            |
 | `SQLITE_CANTOPEN: unable to open database` | Database path doesn't exist              | Create the directory first, or use `:memory:`                |
 | `SQLITE_READONLY: attempt to write`        | Database file is read-only               | Check file permissions: `chmod 644 database.db`              |
 | Server starts but no tools appear           | Missing `--sqlite` or `--sqlite-native`  | Specify a database path in CLI args                          |
