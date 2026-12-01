@@ -92,7 +92,7 @@ Common issues and solutions for db-mcp.
 | Symptom                                    | Cause                                    | Solution                                                     |
 | ------------------------------------------ | ---------------------------------------- | ------------------------------------------------------------ |
 | `Blocked pattern detected`                  | Code contains restricted patterns        | Remove `eval()`, `require()`, `import()`, or similar         |
-| `Execution timeout`                         | Code exceeded 30s limit                  | Optimize code or reduce query scope                          |
+| `Code execution timed out` / `CODEMODE_TIMEOUT` | Code exceeded default 30s (or custom) timeout | Optimize code, reduce query scope, or pass higher `timeout` (up to 30000ms) |
 | `Rate limit exceeded`                       | More than 60 executions/minute           | Wait and retry, or reduce execution frequency                |
 | `_truncated: true` response                 | Output exceeds hardcoded 10MB `maxResultSize` cap | Filter data or paginate queries in Code Mode             |
 | `Method ... is not available in readonly mode` / `TypeError` (`undefined` method) | Readonly mode (`readonly: true`) or native-only method on WASM | Set `readonly: false`, switch to `--sqlite-native`, or check `sqlite.help()` |
