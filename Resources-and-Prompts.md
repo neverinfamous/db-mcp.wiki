@@ -12,8 +12,8 @@ Live database state — automatically available to connected agents:
 
 | URI                         | Description                                                    | Min Config    |
 | --------------------------- | -------------------------------------------------------------- | ------------- |
-| `sqlite://schema`           | Complete database schema (tables, columns, types, constraints) | Any backend   |
-| `sqlite://tables`           | Table listing with row counts and metadata                     | Any backend   |
+| `sqlite://schema`           | Complete database schema (tables, columns, types, indexes)     | Any backend   |
+| `sqlite://tables`           | Table listing with metadata and column definitions             | Any backend   |
 | `sqlite://indexes`          | All indexes with column details                                | Any backend   |
 | `sqlite://views`            | All view definitions                                           | Any backend   |
 | `sqlite://health`           | Database health and connection status (connected, latency, version, backend details) | Any backend |
