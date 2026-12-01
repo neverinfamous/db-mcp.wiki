@@ -157,7 +157,7 @@ Statistical analysis — descriptive stats, percentiles, correlation, regression
 | `sqlite_stats_hypothesis`     | `sqlite.stats.statsHypothesis`    | Perform statistical hypothesis tests: one-sample t-test, two-sample t-test, or chi-square test.                         |
 | `sqlite_stats_sample`         | `sqlite.stats.statsSample`        | Get a random sample of rows for exploratory analysis. Configurable sample size (default 20, max 50).                    |
 | `sqlite_window_row_number`    | `sqlite.stats.windowRowNumber`    | Assign sequential row numbers based on ordering (`sqlite_stats_windowRowNumber` on WASM).                               |
-| `sqlite_window_rank`          | `sqlite.stats.windowRank`         | Calculate rank of rows: RANK, DENSE_RANK, PERCENT_RANK (`sqlite_stats_windowRank` on WASM).                             |
+| `sqlite_window_rank`          | `sqlite.stats.windowRank`         | Calculate rank of rows: RANK, DENSE_RANK, PERCENT_RANK, CUME_DIST (`sqlite_stats_windowRank` on WASM).                  |
 | `sqlite_window_lag_lead`      | `sqlite.stats.windowLagLead`      | Access previous (LAG) or next (LEAD) row values (`sqlite_stats_windowLagLead` on WASM).                                 |
 | `sqlite_window_running_total` | `sqlite.stats.windowRunningTotal` | Calculate running (cumulative) total (`sqlite_stats_windowRunningTotal` on WASM).                                       |
 | `sqlite_window_moving_avg`    | `sqlite.stats.windowMovingAvg`    | Calculate moving (rolling) average (`sqlite_stats_windowMovingAvg` on WASM).                                            |
@@ -231,7 +231,7 @@ Query plan explanation, cost estimation, index hit rates, anomaly detection, blo
 | `sqlite_index_hit_rate`         | `sqlite.performance.indexHitRate`         | Retrieves index usage statistics (hit rates). Requires `SQLITE_ENABLE_STMT_SCANSTATUS` or `sqlite_stat1` table.                                                      |
 | `sqlite_detect_query_anomalies` | `sqlite.performance.detectQueryAnomalies` | Detects data distribution anomalies in numeric columns using z-score analysis across numeric columns. Returns per-column counts, deviations, and overall risk level. |
 | `sqlite_detect_bloat_risk`      | `sqlite.performance.detectBloatRisk`      | Scores database and tables by fragmentation/bloat risk using PRAGMA + dbstat metrics. Returns per-table risk scores (0–100) and actionable recommendations.            |
-| `sqlite_detect_schema_risks`    | `sqlite.performance.detectSchemaRisks`    | Scores tables by schema health risk: missing FK indexes, missing PKs, wide tables (>20 columns), and large unindexed tables. Returns risk scores (0–100).            |
+| `sqlite_detect_schema_risks`    | `sqlite.performance.detectSchemaRisks`    | Scores tables by schema health risk: missing FK indexes, missing PKs, wide tables (>=20 columns), and large unindexed tables. Returns risk scores (0–100).           |
 
 ---
 
