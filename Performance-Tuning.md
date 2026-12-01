@@ -73,25 +73,29 @@ The `db-mcp` server offers two distinct paradigms for database interaction: issu
 
 ## 5. Framework & Hot-Path Benchmarks
 
-Performance benchmarks (`pnpm run bench`, 9 suites / 127 benchmarks powered by Vitest bench) continuously validate that framework plumbing, security checks, and schema validation add negligible overhead relative to SQLite I/O:
+Performance benchmarks (`pnpm run bench`, 9 suites / 132 benchmarks powered by Vitest bench) continuously validate that framework plumbing, security checks, and schema validation add negligible overhead relative to SQLite I/O:
 
 | Suite | Representative Operation | Throughput (hz) | Mean Latency |
 | :--- | :--- | :---: | :---: |
-| **Handler Dispatch** | Tool lookup (`Map.get` / `toolRegistry.get`) | `10.35M – 10.62M / sec` | `~0.1 µs` |
-| **Handler Dispatch** | Full lookup → handler → serialize pipeline | `2.24M / sec` | `~0.5 µs` |
-| **Resource & Prompts** | Resource URI lookup & template scan | `10.33M – 10.82M / sec` | `~0.1 µs` |
-| **Transport & Auth** | OAuth scope checks (`hasAdminScope`, `hasWriteScope`, `hasReadScope`) | `7.96M – 9.35M / sec` | `~0.1–0.2 µs` |
-| **Transport & Auth** | Bearer token extraction (`extractBearerToken`) | `4.30M – 7.86M / sec` | `~0.2–0.3 µs` |
-| **Transport & Auth** | HTTP rate limit check (single IP / 100 random IPs) | `3.66M / sec` / `58.9K / sec` | `~0.3 µs` / `17.9 µs` |
-| **Utilities** | Identifier validation & quoting (`validateIdentifier`, `quoteIdentifier`, `sanitizeIdentifier`) | `3.49M – 8.80M / sec` | `~0.1–0.3 µs` |
-| **Utilities** | SQL & WHERE clause validation (`validateQuery`, `sanitizeWhereClause`) | `165K – 2.05M / sec` | `~0.5–6.7 µs` |
-| **Database Operations** | Schema & metadata cache hit (`METADATA_CACHE_TTL_MS`) | `4.81M – 5.99M / sec` | `~0.2 µs` |
-| **Database Operations** | Query result → JSON / column-keyed objects (2 rows / 100 rows) | `2.33M–4.52M / sec` / `76.7K–93.7K / sec` | `~0.2–0.4 µs` / `11–13.6 µs` |
-| **Schema Parsing** | Zod schema parse (`ListTables`, `DescribeTable`, `ReadQuery`, `WriteQuery`) | `2.78M – 9.48M / sec` | `~0.1–0.6 µs` |
-| **Tool Filtering** | `getAllToolNames()` (cached) / `parseToolFilter("codemode")` | `9.65M / sec` / `1.23M / sec` | `~0.1 µs` / `~0.9 µs` |
-| **Logger & Sanitization** | Filtered `logger.debug()` (no-op) / `logger.info()` with sanitization | `10.12M / sec` / `65.8K–105.1K / sec` | `~0.1 µs` / `11.6–18.6 µs` |
-| **Code Mode** | `validateCode()` blocked early rejection / safe short code (50 chars) | `1.71M / sec` / `355.5K / sec` | `~0.6 µs` / `~2.9 µs` |
-| **Code Mode** | Sandbox execution (trivial / console capture / 13-group API bindings) | `381–413 / sec` / `208 / sec` | `~2.5–2.7 ms` / `~5.2 ms` |
+| **Handler Dispatch** | Tool lookup (`toolMap.get()` single / full adapter catalog) | `4.51M – 8.07M / sec` | `~0.2–0.3 µs` |
+| **Handler Dispatch** | End-to-end dispatch (`interceptor.around` / `sqlite_read_query` → JSON / `sqlite_list_tables`) | `6.78K – 8.16K / sec` | `~244–259 µs` |
+| **Resource & Prompts** | `adapter.getToolDefinitions()` (cached catalog) | `9.16M / sec` | `~0.1 µs` |
+| **Resource & Prompts** | Real resource YAML handlers (`sqlite://indexes`, `meta`, `tables`, `schema`) | `708 – 8.32K / sec` | `~0.15–1.71 ms` |
+| **Resource & Prompts** | Real prompt handlers (`sqlite_query_builder`, `explain_schema`, `optimization`) | `5.96K – 370.1K / sec` | `~3.7–325 µs` |
+| **Transport & Auth** | OAuth scope checks (`hasReadScope`, `hasWriteScope`, `hasAdminScope`, `scopeGrantsToolAccess`) | `2.32M – 5.88M / sec` | `~0.2–1.1 µs` |
+| **Transport & Auth** | Bearer token extraction (`extractBearerToken`) | `1.83M – 5.00M / sec` | `~0.3–0.9 µs` |
+| **Transport & Auth** | `CodeModeSecurityManager.checkRateLimit` (single client / 100-client rotation) | `490K – 555K / sec` | `~2.6–3.8 µs` |
+| **Utilities** | Identifier validation & quoting (`validateIdentifier`, `sanitizeIdentifier`, `quoteIdentifier`, `sanitizeTableName`) | `2.28M – 6.91M / sec` | `~0.2–0.6 µs` |
+| **Utilities** | SQL & WHERE validation (`scanSqlCommentsAndLiterals`, `validateQuery`, `sanitizeWhereClause`) | `198K – 2.28M / sec` | `~0.5–7.6 µs` |
+| **Database Operations** | `SchemaManager` cache hit (`listTables`, `describeTable`, `getAllIndexes`) / cache miss | `594K – 649K / sec` / `4.53K / sec` | `~2.5–5.5 µs` / `~661 µs` |
+| **Database Operations** | SQLite query execution (Native `:memory:` / disk / WASM point read / 100-row range) | `1.96K – 58.3K / sec` | `~33–654 µs` |
+| **Schema Parsing** | Simple dual-schema parse (`DescribeTable`, `ListTables`, `ReadQuery`, `WriteQuery`) | `26.3K – 83.4K / sec` | `~14.5–53.4 µs` |
+| **Schema Parsing** | Complex domain parse / `z.toJSONSchema()` registration conversion | `3.26K – 56.2K / sec` / `815 – 3.89K / sec` | `~26–478 µs` / `~0.27–1.82 ms` |
+| **Tool Filtering** | `getAllToolNames()` (cached) / `parseToolFilter("codemode")` | `9.06M / sec` / `513K / sec` | `~0.1 µs` / `~3.3 µs` |
+| **Logger & Sanitization** | Filtered `logger.debug()` (no-op) / `logger.info()` (simple–1KB) | `3.08M / sec` / `8.89K – 94.3K / sec` | `~0.7 µs` / `~12–166 µs` |
+| **Logger & Sanitization** | `AuditInterceptor.around(read bypass)` / `write log + flush` | `56.8K / sec` / `767 / sec` | `~36.6 µs` / `~4.1 ms` |
+| **Code Mode** | `validateCode()` blocked early rejection / cached hit / uncached short code | `1.17M / sec` / `1.10M / sec` / `98.1K / sec` | `~1.5–14.8 µs` |
+| **Code Mode** | `isolated-vm` execution (pool trivial / direct trivial / console capture / real & cached guarded `SqliteApi`) | `216 / sec` / `110 / sec` / `85 / sec` / `68–70 / sec` | `~10.3–17.3 ms` |
 
 ---
 

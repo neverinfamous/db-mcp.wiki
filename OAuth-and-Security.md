@@ -134,7 +134,7 @@ Code Mode executes in a process-level V8 isolate with defense-in-depth protectio
 | **Hard timeout**              | V8 isolate CPU timeout plus host wall-clock promise guard (500ms–30s, default 30s)     |
 | **Result size cap**           | Output capped at 10MB (`maxResultSize` in `SecurityConfig`)                            |
 | **Rate limiting**             | 60 executions per minute per client (enforced prior to code AST validation)            |
-| **Sandbox pool**              | LRU pool of 10 sandboxes prevents memory exhaustion                                    |
+| **Sandbox pool**              | Concurrency-capped pool (`10` max, `2` warm idle) prevents memory exhaustion           |
 | **Readonly enforcement**      | `readonly` / `readOnly` / `read_only` OR barrier returns structured `CODEMODE_READONLY_VIOLATION` responses |
 
 ---
