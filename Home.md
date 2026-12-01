@@ -56,13 +56,13 @@ The codebase is organized into modular components under `src/`:
 - **`auth/`** — OAuth 2.1 implementation and granular scope enforcement.
 - **`cli/` & `cli.ts`** — CLI entry point, Commander subcommands (`start`, `init`, `doctor`, `auth`, `config`), config/env loading, and server bootstrap.
 - **`codemode/`** — Code Mode API constants and V8 isolate sandbox runtime.
-- **`constants/`** — System-wide configurations and limits.
+- **`constants/`** — SQLite PRAGMA state constants (`sqlite-pragmas.ts`) and generated server instructions / `sqlite://help` resource payloads (`server-instructions/`).
 - **`filtering/`** — Tool filtering logic, dynamic group selection, and configuration.
 - **`observability/`** — `MetricsRegistry`, `SystemDb` SQLite sidecar, Prometheus `/metrics` exposition, and OpenTelemetry `gen_ai.*` instruments.
 - **`server/`** — Core MCP server implementation, tool registration, and resource subscription management.
 - **`transports/`** — Streamable HTTP (`/mcp`) transport and session management (`stdio` lives in `server/transports.ts`).
 - **`types/`** — Core type definitions.
-- **`utils/`** — Core utilities including cache management.
+- **`utils/`** — Core utilities (identifier/WHERE/path validation, structured errors & logging, redaction, prompt-injection sanitization, token estimation, and streaming).
 - **`index.ts`** — Package exports and entry point.
 - **`version.ts`** — Package version.
 

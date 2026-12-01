@@ -338,7 +338,7 @@ Schema migration tracking — initialize, record, apply, rollback, and audit mig
 
 ## outputSchema Registry
 
-Every tool in db-mcp has a mandatory `outputSchema` defined via Zod. The Vitest invariant test (`tests/adapters/tool-output-schemas.test.ts`) enforces this — adding a tool without an outputSchema will fail CI.
+Every adapter tool (178 Native / 158 WASM) and all 7 server management/audit tools define a Zod `outputSchema` (the 3 built-in server tools — `server_info`, `server_health`, `list_adapters` — omit `outputSchema`). The Vitest invariant test (`tests/adapters/tool-output-schemas.test.ts`) enforces this across all adapter tools in CI.
 
 All schemas are centralized in `src/adapters/sqlite/schemas/` with named exports. **No inline `z.object()` definitions** exist in handler files.
 
