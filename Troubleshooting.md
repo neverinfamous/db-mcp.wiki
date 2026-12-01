@@ -63,15 +63,15 @@ Common issues and solutions for db-mcp.
 
 | Symptom                                    | Cause                                    | Solution                                                     |
 | ------------------------------------------ | ---------------------------------------- | ------------------------------------------------------------ |
-| `Extension loading not supported`           | WASM backend doesn't support extensions  | Switch to `--sqlite-native`                                  |
-| `Cannot load SpatiaLite`                    | Missing extension binary                 | Mount `mod_spatialite.so` and set `SPATIALITE_PATH`          |
+| `Tool ... not found` / `EXTENSION_MISSING` | SpatiaLite/CSV/R-Tree extensions unavailable in WASM | Switch to `--sqlite-native`                                  |
+| `Extension 'SpatiaLite' is not installed or available` / `SpatiaLite extension not found` | Missing extension binary or not loaded | Mount `mod_spatialite.so`, set `SPATIALITE_PATH`, and pass `--spatialite` (or call `sqlite_spatialite_load`) |
 | Extension missing in Docker image          | Loadable extensions are not pre-bundled  | Mount the extension `.so` into the container and set env var |
 
 ### CSV Extension
 
 | Symptom                                    | Cause                                    | Solution                                                     |
 | ------------------------------------------ | ---------------------------------------- | ------------------------------------------------------------ |
-| `csv extension not loaded`                  | Missing `--csv` flag or binary           | Add `--csv` flag and set `CSV_EXTENSION_PATH`                |
+| `Extension 'csv' is not installed or available` | Missing `--csv` flag or binary       | Add `--csv` flag and set `CSV_EXTENSION_PATH`                |
 | CSV table creation fails                    | Invalid file path in container           | Ensure CSV file is accessible inside the container via volume mount |
 
 ---
@@ -94,8 +94,8 @@ Common issues and solutions for db-mcp.
 | `Blocked pattern detected`                  | Code contains restricted patterns        | Remove `eval()`, `require()`, `import()`, or similar         |
 | `Execution timeout`                         | Code exceeded 30s limit                  | Optimize code or reduce query scope                          |
 | `Rate limit exceeded`                       | More than 60 executions/minute           | Wait and retry, or reduce execution frequency                |
-| `Result too large`                          | Output exceeds result size cap (10MB default) | Filter data or paginate queries in Code Mode             |
-| `Method not available`                      | Readonly mode or wrong backend           | Check `sqlite.help()` for available methods                  |
+| `_truncated: true` response                 | Output exceeds hardcoded 10MB `maxResultSize` cap | Filter data or paginate queries in Code Mode             |
+| `Method ... is not available in readonly mode` / `TypeError` (`undefined` method) | Readonly mode (`readonly: true`) or native-only method on WASM | Set `readonly: false`, switch to `--sqlite-native`, or check `sqlite.help()` |
 | `isolated-vm` build fails                   | Missing native build tools               | Use Docker (pre-built), or install build essentials           |
 
 ---
