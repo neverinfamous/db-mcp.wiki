@@ -43,7 +43,7 @@ Read/write queries, row counts/existence, datetime helpers, and optimistic concu
 | `sqlite_date_diff`          | `sqlite.core.dateDiff`          | Calculate the difference between two date/time columns, returning the result in days, hours, minutes, or seconds.                                                      |
 | `sqlite_enable_versioning`  | `sqlite.core.enableVersioning`  | Add a `_version` column and an AFTER UPDATE trigger to enforce optimistic concurrency control on a table.                                                              |
 | `sqlite_disable_versioning` | `sqlite.core.disableVersioning` | Remove the `_version` column and concurrency trigger from a versioned table.                                                                                           |
-| `sqlite_check_version`      | `sqlite.core.checkVersion`      | Get the current `_version` of a row. Returns null if row doesn't exist.                                                                                                |
+| `sqlite_check_version`      | `sqlite.core.checkVersion`      | Read the current `_version` of a specific row for optimistic concurrency control (returns `RESOURCE_NOT_FOUND` if row does not exist).                                  |
 | `sqlite_conditional_update` | `sqlite.core.conditionalUpdate` | Safely update a row, incrementing `_version` atomically. Will fail if `expectedVersion` does not match the database state.                                             |
 
 ---
