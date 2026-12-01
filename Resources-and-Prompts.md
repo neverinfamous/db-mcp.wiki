@@ -16,9 +16,9 @@ Live database state — automatically available to connected agents:
 | `sqlite://tables`           | Table listing with row counts and metadata                     | Any backend   |
 | `sqlite://indexes`          | All indexes with column details                                | Any backend   |
 | `sqlite://views`            | All view definitions                                           | Any backend   |
-| `sqlite://health`           | Database health metrics (size, page count, integrity status)   | Any backend   |
+| `sqlite://health`           | Database health and connection status (connected, latency, version, backend details) | Any backend |
 | `sqlite://meta`             | Connection info, adapter capabilities, and runtime PRAGMA values | Any backend |
-| `sqlite://audit`            | Recent audit log entries with session summary                  | `--audit-log` |
+| `sqlite://audit`            | Recent audit log entries (last 50) and backup statistics         | `--audit-log` |
 | `sqlite://compile_options`  | SQLite compile-time options                                    | Any backend   |
 | `sqlite://pragma`           | Common PRAGMA values (journal_mode, page_size, etc.)           | Any backend   |
 | `sqlite://metrics`          | Internal server observability metrics and timings              | Any backend   |

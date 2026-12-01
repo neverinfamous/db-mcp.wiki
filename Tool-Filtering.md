@@ -1,6 +1,6 @@
 # Tool Filtering
 
-AI-enabled IDEs like Cursor have tool limits. With 188 total MCP tools (177 domain group tools) in the native backend, use **shortcuts** or **groups** to enable only what you need (`-all` and `-starter` exclude `codemode` as well).
+AI-enabled IDEs like Cursor have tool limits. With 188 total MCP tools (177 domain group tools) in the native backend, use **shortcuts** or **groups** to enable only what you need (`-codemode`, `-all`, or any negated shortcut such as `-starter` exclude `codemode` as well).
 
 ---
 

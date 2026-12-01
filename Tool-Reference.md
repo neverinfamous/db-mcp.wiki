@@ -295,9 +295,9 @@ Geospatial operations — Haversine distance/radius queries and SpatiaLite advan
 | `sqlite_spatialite_load`         | `sqlite.geo.spatialiteLoad`        | Load SpatiaLite extension for geospatial capabilities. Required before using other spatial tools. `[NATIVE ONLY]` |
 | `sqlite_spatialite_create_table` | `sqlite.geo.spatialiteCreateTable` | Create a spatial table with geometry column using SpatiaLite. `[NATIVE ONLY]`                                     |
 | `sqlite_spatialite_query`        | `sqlite.geo.spatialiteQuery`       | Execute spatial SQL queries using SpatiaLite functions (`ST_Distance`, `ST_Within`, etc.). `[NATIVE ONLY]`        |
-| `sqlite_spatialite_analyze`      | `sqlite.geo.spatialiteAnalyze`     | Perform spatial analysis: nearest neighbor, point in polygon, distance matrix. `[NATIVE ONLY]`                    |
+| `sqlite_spatialite_analyze`      | `sqlite.geo.spatialiteAnalyze`     | Perform spatial analysis: nearest neighbor, point in polygon, distance matrix, `spatial_extent`. `[NATIVE ONLY]`  |
 | `sqlite_spatialite_index`        | `sqlite.geo.spatialiteIndex`       | Create, drop, or check spatial R-Tree index on geometry column. `[NATIVE ONLY]`                                   |
-| `sqlite_spatialite_transform`    | `sqlite.geo.spatialiteTransform`   | Perform geometry operations: buffer, intersection, union, centroid, simplify. `[NATIVE ONLY]`                     |
+| `sqlite_spatialite_transform`    | `sqlite.geo.spatialiteTransform`   | Perform geometry operations: buffer, intersection, union, difference, centroid, envelope, simplify. `[NATIVE ONLY]` |
 | `sqlite_spatialite_import`       | `sqlite.geo.spatialiteImport`      | Import geometry data from WKT or GeoJSON into a spatial table. `[NATIVE ONLY]`                                    |
 
 ---
