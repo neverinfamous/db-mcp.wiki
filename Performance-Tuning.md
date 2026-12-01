@@ -92,3 +92,14 @@ Performance benchmarks (`pnpm run bench`, 9 suites / 126 benchmarks powered by V
 | **Logger & Sanitization** | Filtered `logger.debug()` (no-op) / `logger.info()` with sanitization | `10.12M / sec` / `65.8K–105.1K / sec` | `~0.1 µs` / `11.6–18.6 µs` |
 | **Code Mode** | `validateCode()` blocked early rejection / safe short code (50 chars) | `1.71M / sec` / `355.5K / sec` | `~0.6 µs` / `~2.9 µs` |
 | **Code Mode** | Sandbox execution (trivial / console capture / 13-group API bindings) | `381–413 / sec` / `208 / sec` | `~2.5–2.7 ms` / `~5.2 ms` |
+
+---
+
+## 6. Linear Complexity & Algorithmic Guarantees
+
+All SQL parsers, preprocessors, validators, and dotted target resolvers enforce bounded or linear-time execution on adversarial inputs:
+
+- **Single-Pass SQL & Expression Scanners (`O(N)`):** Comment stripping (`stripSqlComments`), trigger/statement splitting (`risks-sql-parser.ts`), trigger body validation (`hasSingleBalancedTriggerBody`), error-suggestion matching (`findSuggestion` with a `<= 1,024`-char head/tail window + keyword precheck), and index expression determinism scanning (`findTimeDependentUsage` stack evaluator with quoted-identifier tracking and early exit) run in linear time without quadratic rescanning or overlapping `\s*` regex backtracking.
+- **Bounded AST Parser Fallback:** `node-sql-parser` validation and AST parsing (`query-validation.ts`, `sql-ast.ts`) short-circuit cleanly above `2,048` characters rather than exhausting PEG parser time on thousands of tokens.
+- **Diagnostics Tokenization & Alias Caches:** `sqlite_query_plan`, `sqlite_index_audit`, and query cost estimators use sticky `/y` tokenization, a precomputed paren-close map, and 32-entry FIFO caches so per-plan-row lookups stay `O(1)` after one `O(N)` scan.
+- **Single-Query Catalog Prefiltering (`pragma_table_list`):** Dotted `table.column` / `schema.table.column` fallbacks across `core`, `stats`, `text`, `FTS5`, and `vector` helpers load a single `pragma_table_list` catalog snapshot (`namesLower`, `pairsLower`, `schemasLower`) and bound unquoted table-prefix scans to `<= 1,030` raw chars before issuing `PRAGMA table_xinfo` or table validation queries.
