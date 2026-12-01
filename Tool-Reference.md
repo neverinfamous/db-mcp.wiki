@@ -7,7 +7,7 @@ Complete reference of all 188 Native / 168 WASM db-mcp tools organized by 13 dom
 | Scope           | What it includes                                           |  Native |    WASM | Notes                                           |
 | --------------- | ---------------------------------------------------------- | ------: | ------: | ----------------------------------------------- |
 | **Group tools** | 13 adapter-registered domain groups (excluding Code Mode)  |     177 |     157 | Accessible via Code Mode `sqlite.help()`        |
-| **Audit tools** | 7 server-level audit & admin tools (`server_config`, audit) |       7 |       7 | MCP-only — not exposed in Code Mode             |
+| **Audit tools** | 7 server-level audit & admin tools (`sqlite_server_config`, audit) |       7 |       7 | MCP-only — not exposed in Code Mode             |
 | **Inventory**   | Group + Audit                                              | **184** | **164** | All functional tools                            |
 | **Built-in**    | `server_info`, `server_health`, `list_adapters`, `sqlite_execute_code` | 4 | 4 | Always on (Code Mode can be excluded via rules) |
 | **MCP total**   | Inventory + Built-in (`tools/list`)                        | **188** | **168** | **What a client sees via `tools/list`**         |

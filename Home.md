@@ -36,7 +36,7 @@ The **db-mcp SQLite MCP Server** enables AI assistants (AntiGravity, Claude, Cur
 
 ### 🤖 AI Integration
 
-- **[Resources & Prompts](Resources-and-Prompts)** — MCP resources and AI-powered prompts
+- **[Resources & Prompts](Resources-and-Prompts)** — MCP resources, AI-powered prompts, and bundled SEP-2640 agent skills
 
 ### 🔐 Enterprise Features
 
@@ -59,7 +59,7 @@ The codebase is organized into modular components under `src/`:
 - **`constants/`** — SQLite PRAGMA state constants (`sqlite-pragmas.ts`) and generated server instructions / `sqlite://help` resource payloads (`server-instructions/`).
 - **`filtering/`** — Tool filtering logic, dynamic group selection, and configuration.
 - **`observability/`** — `MetricsRegistry`, `SystemDb` SQLite sidecar, Prometheus `/metrics` exposition, and OpenTelemetry `gen_ai.*` instruments.
-- **`server/`** — Core MCP server implementation, tool registration, and resource subscription management.
+- **`server/`** — Core MCP server implementation, tool registration, bundled SEP-2640 skills (`bundled-skills.ts`), and resource subscription management.
 - **`transports/`** — Streamable HTTP (`/mcp`) transport and session management (`stdio` lives in `server/transports.ts`).
 - **`types/`** — Core type definitions.
 - **`utils/`** — Core utilities (identifier/WHERE/path validation, structured errors & logging, redaction, prompt-injection sanitization, token estimation, and streaming).
@@ -77,9 +77,9 @@ The codebase is organized into modular components under `src/`:
 | **188 Token-Optimized Tools**    | The most comprehensive SQLite MCP server available (`188` Native / `168` WASM MCP total). Every response includes `_meta.tokenEstimate` and tools support `compact`, `nodesOnly`, `maxOutliers` parameters — letting agents control payload size. |
 | **Dual SQLite Backends**         | WASM (sql.js) for zero-compilation portability, Native (better-sqlite3) for full features including transactions, FTS5, and SpatiaLite GIS.                                                                            |
 | **OAuth 2.1 + Granular Control** | Enterprise-ready security with RFC 9728/8414 compliance, granular scopes (`full`, `read`, `write`, `admin`), and Keycloak integration.                                                                                            |
-| **Audit Trails & DDL Snapshots** | Track what AI is doing with JSONL logs, automatically snapshot schemas before destructive operations, and review diffs before restoring.                                                                                           |
+| **Audit Trails & DDL Snapshots** | Track what AI is doing with SQLite `SystemDb` or `stderr` JSONL logs, automatically snapshot schemas before destructive operations, and review diffs before restoring.                                                            |
 | **Observability & Metrics**      | Expose Prometheus metrics at `/metrics` and persist a structured `system.db` sidecar for telemetry across server restarts.                                                                                                         |
-| **Resources & Prompts**          | Agents automatically read real-time schema, health, and configuration metadata. Built-in prompt workflows guide schema exploration, query building, optimization, and migration.                                                   |
+| **Resources, Prompts & Skills**  | Agents automatically read real-time schema, health, and configuration metadata. Built-in prompt workflows guide schema exploration, query building, optimization, and migration, alongside read-only SEP-2640 agent skills (`sqlite`, `opentelemetry`, `datadog`). |
 | **Smart Tool Filtering**         | 13 domain tool groups (+ Code Mode) & 7 shortcuts let you stay within IDE limits while exposing exactly what you need. Code Mode provides access to all tools through a single endpoint.                                       |
 | **Enterprise Infrastructure**    | SQL injection protection, sandboxed code execution, CORS deny-all default, fail-closed scope enforcement, 7 security headers, rate limiting, slowloris timeouts, non-root Docker, and build provenance.                           |
 

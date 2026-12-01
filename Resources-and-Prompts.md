@@ -73,6 +73,15 @@ AI-powered prompt workflows that guide agents through common database tasks:
 
 ---
 
+## Bundled Agent Skills (SEP-2640)
+
+`db-mcp` bundles three read-only agent skills in `skills/` (`sqlite`, `opentelemetry`, and `datadog`) and serves them over the MCP skills protocol (SEP-2640):
+
+- **Protocol endpoints:** Compatible clients call `skills/list` and `skills/get`, or read `skill://<name>/SKILL.md` resources directly (for example, `skill://sqlite/SKILL.md`).
+- **OAuth scope gating:** Over HTTP when OAuth is enabled, skill requests require authentication and `read` scope (`skills/` assets are never executed server-side).
+
+---
+
 ## Agent Access Patterns
 
 ### Schema Discovery
