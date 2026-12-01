@@ -1,7 +1,5 @@
 # Docker Deployment Setup Guide
 
-_Last Updated: November 26, 2026_
-
 ## 🚀 Automated Docker Deployment
 
 This repository uses a **gatekeeper-orchestrated CI/CD pipeline** that fans out all security checks in parallel and gates Docker + npm publishing behind ALL of them. Publishing is triggered by tag pushes (`v*`) only.
@@ -10,7 +8,7 @@ This repository uses a **gatekeeper-orchestrated CI/CD pipeline** that fans out 
 
 ### ✅ Production-Ready Deployment
 
-- **Version**: 5.0.1 (Production/Stable)
+- **Version**: See [GitHub Releases](https://github.com/neverinfamous/db-mcp/releases) (Production/Stable)
 - **Base Image**: `node:24-alpine` (Alpine Linux)
 - **Docker Hub**: `writenotenow/db-mcp`
 - **Platforms**: `linux/amd64`, `linux/arm64` (Apple Silicon support)
@@ -119,7 +117,7 @@ gh release create vX.Y.Z --title "vX.Y.Z" --notes-file releases/vX.Y.Z-release-n
 - **Multi-stage builds** keep images lean
 - **Layer caching** speeds up builds
 - **GitHub Actions cache** reduces build times
-- **Non-root user** for container security
+- **Non-root user** (`appuser:appgroup`, UID/GID `1001:1001`) for container security
 
 ### Supply Chain Security
 
@@ -151,8 +149,11 @@ docker run -i --rm -e FORCE_IN_MEMORY_RATE_LIMIT=true writenotenow/db-mcp:latest
 docker run -i --rm -e FORCE_IN_MEMORY_RATE_LIMIT=true writenotenow/db-mcp:latest --sqlite :memory:
 
 # Mount database file
-docker run -i --rm -e FORCE_IN_MEMORY_RATE_LIMIT=true -v $(pwd):/workspace writenotenow/db-mcp:latest --sqlite-native /workspace/database.db
+docker run -i --rm -e FORCE_IN_MEMORY_RATE_LIMIT=true -v ./data:/app/data writenotenow/db-mcp:latest --sqlite-native /app/data/database.db
 ```
+
+> [!NOTE]
+> The container runs as non-root `appuser:appgroup` (`1001:1001`) with `/app/data` created as `chmod 700`. When bind-mounting `./data:/app/data`, ensure host directory ownership matches (`mkdir -p ./data && chown -R 1001:1001 ./data`) or use a named Docker volume to avoid `EACCES` errors.
 
 ## 🚨 Troubleshooting
 

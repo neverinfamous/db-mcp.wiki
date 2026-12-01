@@ -46,7 +46,7 @@ Using the `DB_MCP_TOOL_FILTER` environment variable or the `--tool-filter` CLI f
 - **`minimal` (`core`):** Exposes 13 core CRUD tools (+4 built-ins).
 - **Full Mount (`full` or no filter):** Exposes all tools (188 Native / 168 WASM MCP total). High latency and high token cost.
 
-- **`core,schema,introspection`:** Exposes 39 domain group tools (+4 built-ins). Ideal for schema exploration and general-purpose reasoning agents. Reduces the tool description payload by ~78%.
+- **`core,schema,introspection`:** Exposes 39 domain group tools (+3 server built-ins, plus implicit `sqlite_execute_code` unless `-codemode` is passed). Ideal for schema exploration and general-purpose reasoning agents. Reduces the tool description payload by ~78%.
 
 ```bash
 # Mount only the necessary tool groups
@@ -73,7 +73,7 @@ The `db-mcp` server offers two distinct paradigms for database interaction: issu
 
 ## 5. Framework & Hot-Path Benchmarks
 
-Performance benchmarks (`pnpm run bench`, 9 suites / 126 benchmarks powered by Vitest bench) continuously validate that framework plumbing, security checks, and schema validation add negligible overhead relative to SQLite I/O:
+Performance benchmarks (`pnpm run bench`, 9 suites / 127 benchmarks powered by Vitest bench) continuously validate that framework plumbing, security checks, and schema validation add negligible overhead relative to SQLite I/O:
 
 | Suite | Representative Operation | Throughput (hz) | Mean Latency |
 | :--- | :--- | :---: | :---: |
@@ -100,6 +100,6 @@ Performance benchmarks (`pnpm run bench`, 9 suites / 126 benchmarks powered by V
 All SQL parsers, preprocessors, validators, and dotted target resolvers enforce bounded or linear-time execution on adversarial inputs:
 
 - **Single-Pass SQL & Expression Scanners (`O(N)`):** Comment stripping (`stripSqlComments`), trigger/statement splitting (`risks-sql-parser.ts`), trigger body validation (`hasSingleBalancedTriggerBody`), error-suggestion matching (`findSuggestion` with a `<= 1,024`-char head/tail window + keyword precheck), and index expression determinism scanning (`findTimeDependentUsage` stack evaluator with quoted-identifier tracking and early exit) run in linear time without quadratic rescanning or overlapping `\s*` regex backtracking.
-- **Bounded AST Parser Fallback:** `node-sql-parser` validation and AST parsing (`query-validation.ts`, `sql-ast.ts`) short-circuit cleanly above `2,048` characters rather than exhausting PEG parser time on thousands of tokens.
+- **Bounded AST Parser Fallback:** `sqlite-parser` validation and AST parsing (`query-validation.ts`, `sql-ast.ts`) short-circuit cleanly above `2,048` characters rather than exhausting PEG parser time on thousands of tokens.
 - **Diagnostics Tokenization & Alias Caches:** `sqlite_query_plan`, `sqlite_index_audit`, and query cost estimators use sticky `/y` tokenization, a precomputed paren-close map, and 32-entry FIFO caches so per-plan-row lookups stay `O(1)` after one `O(N)` scan.
 - **Single-Query Catalog Prefiltering (`pragma_table_list`):** Dotted `table.column` / `schema.table.column` fallbacks across `core`, `stats`, `text`, `FTS5`, and `vector` helpers load a single `pragma_table_list` catalog snapshot (`namesLower`, `pairsLower`, `schemasLower`) and bound unquoted table-prefix scans to `<= 1,030` raw chars before issuing `PRAGMA table_xinfo` or table validation queries.

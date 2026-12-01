@@ -138,7 +138,8 @@ Code Mode executes inside a secure V8 isolate with defense-in-depth protections:
 | Code input size         | 50KB       | Maximum code payload                             |
 | Result output size      | 10MB       | Hardcoded `maxResultSize` (`10 * 1024 * 1024`)   |
 | Rate limit              | 60/min     | Per-client execution rate (checked pre-AST validation) |
-| Sandbox pool            | 10 max     | LRU pool prevents memory exhaustion              |
+| Sandbox pool            | 10 max (2 warm idle) | Concurrency-capped pool prevents memory exhaustion (`minInstances: 2` LIFO idle stack) |
+| Isolate memory limit    | 128 MB     | Per-isolate V8 heap limit                        |
 | RPC call quota          | 50/exec    | Maximum API calls per execution                  |
 
 ### Additional Protections

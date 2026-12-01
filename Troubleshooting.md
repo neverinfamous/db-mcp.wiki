@@ -51,7 +51,7 @@ Common issues and solutions for db-mcp.
 | Expected tools not appearing                | Wrong filter expression                  | Check `server_info` tool output for active groups            |
 | Too many tools overwhelming IDE             | No filter applied                        | Use `--tool-filter codemode` (recommended)                   |
 | Shortcut doesn't include expected group     | Shortcut has fixed composition           | Use explicit groups: `--tool-filter core,json,stats`         |
-| `+group` syntax not adding tools            | Missing base filter                      | Start with a shortcut: `--tool-filter starter,+stats`        |
+| `+group` enabled only that group instead of adding to all tools | Leading `+` enters whitelist mode (starts from empty set) | Start with a base preset: `--tool-filter starter,+stats` (or `full` for everything) |
 
 > **Tip:** Use `server_info` to see exactly which tools are active in your current configuration.
 

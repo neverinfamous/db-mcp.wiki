@@ -154,7 +154,7 @@ Example configurations are available in the repository under [`examples/observab
 
 ### Prometheus
 
-Add a scrape job to your `prometheus.yml` (`examples/observability/docker-compose.monitoring.yml` runs `prom/prometheus:v3.16.0` on `http://localhost:9099` alongside `db-mcp-monitoring` on `http://localhost:3120`):
+Add a scrape job to your `prometheus.yml` (`examples/observability/docker-compose.monitoring.yml` runs `prom/prometheus` using the pinned tag in that file on `http://localhost:9099` alongside `db-mcp-monitoring` on `http://localhost:3120`):
 
 ```yaml
 global:
@@ -206,10 +206,9 @@ services:
         }]
 ```
 
-> Use Docker Autodiscovery v2 labels as the **single** Datadog scrape source—never pair AD labels with a duplicate static `openmetrics.d/conf.yaml` in the Datadog Agent container.
-
 > [!NOTE]
-> Datadog automatically translates standard Prometheus `_total` suffixes into `.count` metrics (e.g., `db_mcp_tool_calls_total` becomes `db_mcp.db_mcp_tool_calls.count`).
+> - Use Docker Autodiscovery v2 labels as the **single** Datadog scrape source—never pair AD labels with a duplicate static `openmetrics.d/conf.yaml` in the Datadog Agent container.
+> - Datadog automatically translates standard Prometheus `_total` suffixes into `.count` metrics (e.g., `db_mcp_tool_calls_total` becomes `db_mcp.db_mcp_tool_calls.count`).
 
 **Datadog Container Hardening Best Practices:**
 - Set `DD_EXTRA_PERFORMANCE_METRICS: false` on the Datadog Agent container to avoid deprecated high-overhead system metrics.
@@ -218,7 +217,7 @@ services:
 
 ### Grafana
 
-`examples/observability/docker-compose.monitoring.yml` runs `grafana/grafana:13.3.2` (`mem_limit: 768m`) on `http://localhost:3011` (`admin` / `admin`) with the Prometheus datasource and `examples/observability/grafana-dashboard.json` (`db-mcp Overview`) **auto-provisioned** on startup. *(After upgrading Grafana container versions, perform a browser hard refresh `Ctrl+Shift+R` if cached SPA panel chunks show `"Error loading: stat"`.)*
+`examples/observability/docker-compose.monitoring.yml` runs `grafana/grafana` using the pinned tag in that file (`mem_limit: 768m`) on `http://localhost:3011` (`admin` / `admin`) with the Prometheus datasource and `examples/observability/grafana-dashboard.json` (`db-mcp Overview`) **auto-provisioned** on startup. *(After upgrading Grafana container versions, perform a browser hard refresh `Ctrl+Shift+R` if cached SPA panel chunks show `"Error loading: stat"`.)*
 
 ### Loki & Grafana Alloy (`--audit-log stderr`)
 

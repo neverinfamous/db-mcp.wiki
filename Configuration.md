@@ -91,7 +91,7 @@ Available subcommands (with `start` as the default command):
 | Variable | Default | Description |
 | -------- | ------- | ----------- |
 | `MCP_HOST` | `127.0.0.1` | Host/IP to bind to (CLI: `--server-host`) |
-| `SQLITE_DATABASE` | — | SQLite database path (CLI: `--sqlite` / `--sqlite-native`) |
+| `SQLITE_DATABASE` | — | SQLite database path — selects the WASM backend by default (CLI: `--sqlite`; use `--sqlite-native` or config file for native) |
 | `DB_ENCRYPTION_KEY` | — | SQLCipher encryption key (CLI: `--encryption-key`) (Native only) |
 | `DB_MCP_TOOL_FILTER` | — | Tool filter string (CLI: `--tool-filter`) |
 | `METRICS_EXPORT` | — | Export Prometheus `/metrics` on HTTP or stdio `--port` (CLI: `--metrics-export`) |

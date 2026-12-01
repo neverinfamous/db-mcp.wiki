@@ -4,7 +4,7 @@
 
 ---
 
-### 🚀 Getting Started
+## 🚀 Getting Started
 
 - [Quick Start](Quick-Start)
 - [Configuration](Configuration)
@@ -16,20 +16,20 @@
 
 ---
 
-### 🔌 SQLite
+## 🔌 SQLite
 
 - [Extensions](SQLite-Extensions)
 - [Database Encryption](Database-Encryption)
 
 ---
 
-### 🤖 AI Integration
+## 🤖 AI Integration
 
 - [Resources & Prompts](Resources-and-Prompts)
 
 ---
 
-### 🔐 Enterprise
+## 🔐 Enterprise
 
 - [OAuth & Security](OAuth-and-Security)
 - [Audit Trail](Audit-Trail)
@@ -40,7 +40,7 @@
 
 ---
 
-### 🔗 External Links
+## 🔗 External Links
 
 - [🔍 AI Wiki Search](https://search.adamic.tech)
 - [GitHub Repository](https://github.com/neverinfamous/db-mcp)

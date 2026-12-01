@@ -48,7 +48,7 @@ Dynamic documentation (up to 14 resources: `sqlite://help` plus all 13 domain gr
 | `sqlite://help/schema`       | Schema group tool reference               |
 | `sqlite://help/monitoring`   | Monitoring group tool reference           |
 
-> **Tip:** Help resources respect `--tool-filter`. If you run with `--tool-filter core,json`, only `sqlite://help/core` and `sqlite://help/json` appear (plus `sqlite://help`). This keeps the agent's context focused.
+> **Tip:** Help resources respect `--tool-filter`. If you run with `--tool-filter core,json`, only `sqlite://help/core` and `sqlite://help/json` appear (plus `sqlite://help`), keeping the agent's context focused. Note that `--tool-filter codemode` exposes all 13 group help resources (in addition to `sqlite://help`).
 
 ---
 
@@ -98,7 +98,7 @@ Agents typically start by reading `sqlite://schema` and `sqlite://tables` to und
 ## Related
 
 - **[Observability](Observability)** — `sqlite://metrics`, Prometheus `/metrics`, and OpenTelemetry telemetry
-- **[Code Mode](Code-Mode)** — Access resources programmatically via `sqlite.*` API
+- **[Code Mode](Code-Mode)** — Execute multi-step tool workflows programmatically via the `sqlite.*` API
 - **[Tool Filtering](Tool-Filtering)** — Help resources respect your filter
 - **[Audit Trail](Audit-Trail)** — `sqlite://audit` resource details
 - **[Tool Reference](Tool-Reference)** — Complete tool inventory

@@ -102,13 +102,16 @@ docker run --rm -i \
 
 ## Loading Extensions at Runtime
 
-Extensions are loaded during server startup when the corresponding CLI flag is passed. The server validates:
+Extension loading combines a fail-closed startup backend check with connection-time candidate probing:
 
-1. The extension binary exists at the specified path
-2. The Native backend is active (extensions don't work with WASM)
-3. SQLite has `ENABLE_LOAD_EXTENSION` compiled in
+1. **Startup backend check (`src/cli/core/start-merge-helpers.ts`):** Passing `--csv` or `--spatialite` fails closed at startup with a `FATAL` error if paired with the WASM backend (`--sqlite`) or if no native `better-sqlite3` database is configured (`--sqlite-native` or `backend: "better-sqlite3"`).
+2. **Connection-time candidate probing (`src/adapters/sqlite-native/extensions.ts`):** When the native connection opens (initially with `PRAGMA trusted_schema = OFF`), the server probes candidate paths in order via `db.loadExtension()`:
+   - `SPATIALITE_PATH` (on Windows, also temporarily prepending its directory to `PATH` for dependent DLLs) or `CSV_EXTENSION_PATH`
+   - Local `extensions/` bundle paths (`mod_spatialite` / `xsv0`)
+   - Standard system library paths (`mod_spatialite.*` / `xsv0` / `csv.*`)
+3. **SpatiaLite `trusted_schema` activation:** After SpatiaLite loads cleanly on the native connection, the loader sets `PRAGMA trusted_schema = ON` (required because upstream `mod_spatialite` triggers such as `GeometryConstraints` and `MakePoint` are not marked `SQLITE_INNOCUOUS`).
 
-If loading fails, the server logs a warning and continues without the extension — affected tools return structured errors explaining the extension is unavailable.
+If no candidate path succeeds via `db.loadExtension()`, the server logs a warning and continues without the extension — affected tools return structured errors explaining the extension is unavailable.
 
 ---
 

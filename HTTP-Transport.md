@@ -6,6 +6,7 @@ For remote access, web-based clients, or HTTP-compatible MCP hosts, use the HTTP
 
 ## Starting the Server
 
+> [!IMPORTANT]
 > **Auth Enforcement:** HTTP transport fails closed by default unless OAuth 2.1 (`--oauth-enabled`) or `MCP_AUTH_TOKEN` is configured, or `--no-auth-enforcement` is passed explicitly for trusted local development.
 
 ### Node.js
@@ -32,9 +33,9 @@ docker run --rm -p 3000:3000 \
   --allowed-io-roots /app/data
 ```
 
-> Use `-e REDIS_URL=...` instead of `FORCE_IN_MEMORY_RATE_LIMIT=true` for distributed multi-instance production deployments.
-
-> **Important:** Use `--server-host 0.0.0.0` to bind to all interfaces in Docker. Without this, the server may only listen on `localhost` inside the container.
+> [!IMPORTANT]
+> - Use `--server-host 0.0.0.0` to bind to all interfaces in Docker; without this, the server may only listen on `localhost` inside the container.
+> - Use `-e REDIS_URL=...` instead of `FORCE_IN_MEMORY_RATE_LIMIT=true` for distributed multi-instance production deployments.
 
 ---
 
@@ -71,7 +72,8 @@ In stateless mode:
 
 | Method | Endpoint   | Purpose                                                                |
 | ------ | ---------- | ---------------------------------------------------------------------- |
-| `GET`  | `/health`  | Health check (bypasses rate limiting, always available for monitoring) |
+| `GET`  | `/`        | Server info, active mode (`stateful`/`stateless`), and available endpoints (always public on `GET`/`HEAD`) |
+| `GET`  | `/health`  | Health check (always public on `GET`/`HEAD`; bypasses rate limiting) |
 | `GET`  | `/metrics` | Prometheus metrics export (bypasses rate limiting; requires `--metrics-export prometheus` and `read` scope when OAuth/`MCP_AUTH_TOKEN` is active unless added to `oauth.publicPaths`) |
 
 ---
@@ -98,10 +100,20 @@ The HTTP transport includes comprehensive security protections:
 
 ## Configuration Reference
 
-| Variable              | Default     | Description                                                |
-| --------------------- | ----------- | ---------------------------------------------------------- |
-| `MCP_HOST`            | `127.0.0.1` | Host/IP to bind to (`0.0.0.0` in Docker; CLI: `--server-host`) |
-| `MCP_RATE_LIMIT_MAX`  | `100`       | Max requests/minute per IP                                 |
+| Variable                          | Default                                | Description                                                                                                                          |
+| --------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `MCP_HOST`                        | `127.0.0.1`                            | Host/IP to bind to (CLI: `--server-host`; falls back to `HOST`; Docker image sets `0.0.0.0`)                                         |
+| `ALLOWED_IO_ROOTS`                | — (**Required**)                       | JSON array or comma-separated list of absolute paths allowed for IO operations (CLI: `--allowed-io-roots`; HTTP fails closed if omitted) |
+| `MCP_AUTH_TOKEN`                  | —                                      | Static bearer token for HTTP `/mcp` & `/metrics` auth (min 32 chars recommended; grants `admin` scope, keeps `GET`/`HEAD` `/health` & `/` public) |
+| `NO_AUTH_ENFORCEMENT`             | `false`                                | Bypass auth enforcement when `true` (`false`/unset fails closed without OAuth or `MCP_AUTH_TOKEN`; CLI: `--no-auth-enforcement`)      |
+| `MCP_ALLOW_INSECURE_NON_LOOPBACK` | `false`                                | Dev-only opt-in (`true`) required to bind unauthenticated HTTP transport to non-loopback addresses (e.g., `0.0.0.0`)                 |
+| `ALLOWED_HOSTS`                   | Loopback (`localhost`, `127.0.0.1`, `::1`) | Comma-separated `Host` header allowlist (DNS rebinding guard; loopback hosts are always allowed)                                    |
+| `MCP_ENABLE_HSTS`                 | `false`                                | Enable `Strict-Transport-Security` header (`max-age=31536000; includeSubDomains` by default) when `true` (CLI: `--enable-hsts`)       |
+| `MCP_RATE_LIMIT_MAX`              | `100`                                  | Max requests per 60s window per IP (clamped to `1`–`10000`)                                                                         |
+| `REDIS_URL`                       | —                                      | Redis connection URL for distributed HTTP rate limiting (required when `NODE_ENV=production` unless `FORCE_IN_MEMORY_RATE_LIMIT=true`) |
+| `FORCE_IN_MEMORY_RATE_LIMIT`      | `false`                                | Opt into per-process in-memory rate limiting (`true`) when `NODE_ENV=production` without `REDIS_URL`                                 |
+
+For full CLI flags, OAuth variables, and server configuration details, see [Configuration](Configuration).
 
 ---
 
@@ -154,7 +166,6 @@ docker run --rm -p 3000:3000 \
 ## Related
 
 - **[Observability](Observability)** — Prometheus `/metrics` and OpenTelemetry configuration
-
 - **[OAuth & Security](OAuth-and-Security)** — Authentication and security configuration
 - **[Audit Trail](Audit-Trail)** — Audit logging for HTTP deployments
 - **[Quick Start](Quick-Start)** — MCP client configuration

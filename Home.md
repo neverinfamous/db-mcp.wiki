@@ -1,13 +1,10 @@
 # SQLite MCP Server Wiki
 
-_Status: Production/Stable_
-
 [![GitHub](https://img.shields.io/badge/GitHub-neverinfamous/db--mcp-blue?logo=github)](https://github.com/neverinfamous/db-mcp)
 ![GitHub Release](https://img.shields.io/github/v/release/neverinfamous/db-mcp)
 [![npm](https://img.shields.io/npm/v/db-mcp)](https://www.npmjs.com/package/db-mcp)
 [![Docker Pulls](https://img.shields.io/docker/pulls/writenotenow/db-mcp)](https://hub.docker.com/r/writenotenow/db-mcp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-![Status](https://img.shields.io/badge/status-Production%2FStable-brightgreen)
 
 ---
 
@@ -57,7 +54,7 @@ The codebase is organized into modular components under `src/`:
 - **`adapters/`** — SQLite specific logic, implementing both Native (better-sqlite3) and WASM (sql.js) backends, plus prompt and resource handlers.
 - **`audit/`** — Audit interceptor, logger (`SystemDb` & `stderr` JSONL), and pre-mutation DDL backup manager.
 - **`auth/`** — OAuth 2.1 implementation and granular scope enforcement.
-- **`cli.ts`** — CLI argument parsing, server bootstrap, and entry point.
+- **`cli/` & `cli.ts`** — CLI entry point, Commander subcommands (`start`, `init`, `doctor`, `auth`, `config`), config/env loading, and server bootstrap.
 - **`codemode/`** — Code Mode API constants and V8 isolate sandbox runtime.
 - **`constants/`** — System-wide configurations and limits.
 - **`filtering/`** — Tool filtering logic, dynamic group selection, and configuration.

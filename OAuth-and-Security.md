@@ -164,7 +164,7 @@ Code Mode executes in a process-level V8 isolate with defense-in-depth protectio
 | **Multi-stage build**     | Build-time dependencies excluded from runtime image                |
 | **Build provenance**      | Cryptographic proof of build process (SLSA)                        |
 | **SBOM**                  | Software Bill of Materials available                               |
-| **Security scanning**     | Docker Scout blocks critical/high CVEs in CI pipeline              |
+| **Security scanning**     | CI pipeline blocks fixable critical/high/medium/low CVEs (Docker Scout & Trivy) |
 | **Volume mounting**       | Database files mounted as volumes — no data baked into image       |
 | **SHA-pinned images**     | Available for supply chain security (`@sha256:<digest>`)           |
 
@@ -206,7 +206,7 @@ Find SHA tags at [Docker Hub](https://hub.docker.com/r/writenotenow/db-mcp/tags)
 
 ## Keycloak Integration
 
-For a `db-mcp` server configuration file (`--config`) showing how to connect `db-mcp` to a Keycloak OAuth 2.1 identity provider, see [`config/db-mcp.keycloak.example.json`](https://github.com/neverinfamous/db-mcp/blob/main/config/db-mcp.keycloak.example.json). The example was reviewed against Keycloak 26.8.2 (current stable).
+For a `db-mcp` server configuration file (`--config`) showing how to connect `db-mcp` to a Keycloak OAuth 2.1 identity provider, see [`config/db-mcp.keycloak.example.json`](https://github.com/neverinfamous/db-mcp/blob/main/config/db-mcp.keycloak.example.json). The example was reviewed against Keycloak 26.x.
 
 **Keycloak notes (26.6+):**
 
