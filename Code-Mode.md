@@ -128,7 +128,7 @@ Code Mode executes inside a secure V8 isolate with defense-in-depth protections:
 
 ### Blocked Patterns
 
-31 static regex rules reject code containing `require()`, `import()`, `eval()`, `Function()`, `global`, `globalThis`, `__proto__`, `constructor.constructor`, `Reflect.*`, `Symbol.*`, `new Proxy()`, `fetch()`, `WebSocket`, `Object.getPrototypeOf`, `Object.defineProperty`, and filesystem/network/child_process references. Code comments are stripped and `\u`/`\x` escapes are blocked prior to validation to prevent evasion.
+32 static regex rules reject code containing `require()`, `import()`, `eval()`, `Function()`, `global`, `globalThis`, `__proto__`, `constructor.constructor`, `Reflect.*`, `Symbol.*`, `new Proxy()`, `fetch()`, `WebSocket`, `Object.getPrototypeOf`, `Object.defineProperty`, and filesystem/network/child_process references. Code comments are stripped and `\u`/`\x` escapes are blocked prior to validation to prevent evasion.
 
 ### Resource Limits
 
