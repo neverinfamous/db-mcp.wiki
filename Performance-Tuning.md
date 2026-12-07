@@ -65,7 +65,7 @@ The `db-mcp` server offers two distinct paradigms for database interaction: issu
 ### When to Use Code Mode (`sqlite_execute_code`)
 - **Multi-step data pipelines:** Code Mode allows the agent to execute a script that queries the database, processes the data in JavaScript, queries another table based on those results, and returns a single, summarized JSON payload.
 - **Token Efficiency:** Code Mode drastically reduces token usage. Instead of the LLM receiving large intermediate SQL results in the context window, the sandboxed script processes the data server-side and only returns the final answer.
-- **Performance:** Eliminates the network latency of multi-step LLM reasoning loops. The script runs entirely within a native V8 isolate on the server.
+- **Performance:** Eliminates the network latency of multi-step LLM reasoning loops. The script runs entirely within a native V8 isolate on the server, backed by `SandboxPool` with multi-slot prewarm and lazy `Proxy` binding materialization.
 
 *Rule of Thumb: If a question requires more than two sequential queries to answer, prompt the agent to use Code Mode.*
 
@@ -73,7 +73,7 @@ The `db-mcp` server offers two distinct paradigms for database interaction: issu
 
 ## 5. Framework & Hot-Path Benchmarks
 
-Performance benchmarks (`pnpm run bench`, 9 suites / 132 benchmarks powered by Vitest bench) continuously validate that framework plumbing, security checks, and schema validation add negligible overhead relative to SQLite I/O:
+Performance benchmarks (`pnpm run bench`, running `vitest bench --run --no-file-parallelism` sequentially across 9 suites / 39 benchmarks) continuously validate that framework plumbing, security checks, and schema validation add negligible overhead relative to SQLite I/O. Key architectural optimizations include `SandboxPool` multi-slot prewarming, two-phase vector similarity scanning, and `runAsyncChunkLoop` microtask trampolines for chunked async operations:
 
 | Suite | Representative Operation | Throughput (hz) | Mean Latency |
 | :--- | :--- | :---: | :---: |
