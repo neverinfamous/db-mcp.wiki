@@ -95,6 +95,9 @@ Every tool is mapped to a scope. Tools within the `core` group default to `read`
 - **WHERE clause validation** — Unicode-normalized validation prevents injection through SQL-like characters
 - **Read query enforcement** — `sqlite_read_query` rejects `INSERT`, `UPDATE`, `DELETE`, `DROP`, `CREATE`, `ALTER` statements
 - **Path Traversal Prevention** — `getUnsafeWin32PathReason()`, `assertSafeIoPath()`, and `validateSameDirPath()` reject Win32 device/UNC/ADS paths, reserved device names (`CON`, `PRN`, `AUX`, `NUL`, `COM1..9`, `LPT1..9`), and percent-encoded traversal/separators (`%2e%2e`, `%2f`, `%5c`, `%00`) using symlink-aware `resolveRealpath` validation against `ALLOWED_IO_ROOTS`.
+- **Mutating SpatiaLite Function Guards** — Read-only queries reject `MUTATING_SPATIALITE_FUNCTIONS`, and authenticated write queries require `admin` or `full` scope (`DB_ADMIN_REQUIRED`) for DDL, `PRAGMA`, or mutating SpatiaLite functions.
+- **`pragma_database_list` Scope Gating & Path Redaction** — Direct SQL references to `pragma_database_list` require `admin` or `full` scope when authenticated (`DB_ADMIN_REQUIRED`), while `PRAGMA database_list` / `sqlite_pragma_database_list` redact host file paths (`<redacted>`) for authenticated non-admin/non-full callers.
+- **Prompt Injection Sanitization** — `sanitizePromptInjection()` escapes LLM control/fence tags and redacts external Markdown links/images across tool outputs, resources, prompts, audit tools, and Code Mode results.
 
 ### Structured Error Handling
 
@@ -133,7 +136,7 @@ Code Mode executes in a process-level V8 isolate with defense-in-depth protectio
 | **RPC allowlist**             | Only authorized API methods are bridgeable via private lexical-closure C++ `Reference` |
 | **Hard timeout**              | V8 isolate CPU timeout plus host wall-clock promise guard (500ms–30s, default 30s)     |
 | **Result size cap**           | Output capped at 10MB (`maxResultSize` in `SecurityConfig`)                            |
-| **Rate limiting**             | 60 executions per minute per client (enforced prior to code AST validation)            |
+| **Rate limiting**             | 60 executions per minute per client (enforced prior to code AST validation; configurable via `MCP_CODEMODE_RATE_LIMIT`, max `10,000`; `NODE_ENV=production` requires `REDIS_URL` or `FORCE_IN_MEMORY_RATE_LIMIT=true`) |
 | **Sandbox pool**              | Concurrency-capped pool (`10` max, `2` warm idle) prevents memory exhaustion           |
 | **Readonly enforcement**      | `readonly` / `readOnly` / `read_only` OR barrier returns structured `CODEMODE_READONLY_VIOLATION` responses |
 
@@ -145,7 +148,7 @@ Code Mode executes in a process-level V8 isolate with defense-in-depth protectio
 | -------------------------- | ----------------------------------------------------------------------- |
 | **Security headers**       | CSP, X-Content-Type-Options, X-Frame-Options, Cache-Control, and more  |
 | **CORS deny-all**          | No cross-origin requests unless `corsOrigins` (`HttpTransportConfig`) is explicitly configured; wildcard patterns parse strict `URL.hostname` |
-| **Rate limiting**          | 100 requests/minute per IP (429 + Retry-After on exceed)               |
+| **Rate limiting**          | 100 requests/minute per IP (`429` + `Retry-After` on exceed; `NODE_ENV=production` requires `REDIS_URL` or `FORCE_IN_MEMORY_RATE_LIMIT=true`) |
 | **Body size limits**       | Configurable via `maxBodyBytes` (`HttpTransportConfig`, default 1MB)   |
 | **Slowloris protection**   | Fixed HTTP & stdio `/metrics` timeouts (`120s` request, `65s` keep-alive, `66s` headers) |
 | **DNS rebinding guard**    | `setupHostValidation()` rejects missing/malformed `Host` headers (`@/?#\`) |

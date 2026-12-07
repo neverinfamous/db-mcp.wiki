@@ -103,12 +103,12 @@ The codebase is organized into modular components under `src/`:
 | `core`          | 13    | Basic CRUD operations                      |
 | `schema`        | 16    | DDL schema management (tables, indexes)    |
 | `json`          | 25    | JSON/JSONB operations, analysis            |
-| `text`          | 20    | Text processing + FTS5 + advanced search   |
+| `text`          | 20    | Text processing + FTS5 (5 Native-only) + advanced search |
 | `stats`         | 20    | Descriptive, inference, window functions   |
 | `vector`        | 11    | Vector storage, similarity search          |
 | `admin`         | 26    | DB maintenance, backup, virtual tables     |
 | `transactions`  | 8     | Commit, rollback, savepoints (Native only) |
-| `geo`           | 11    | Geospatial + SpatiaLite (Native only)      |
+| `geo`           | 11    | Geospatial + SpatiaLite (7 Native-only)    |
 | `introspection` | 10    | Schema mapping, FK graph, analysis         |
 | `migration`     | 6     | Schema migration tracking (opt-in)         |
 | `performance`   | 6     | Query explain, anomaly and bloat detection |

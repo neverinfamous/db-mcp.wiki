@@ -59,7 +59,7 @@ Advanced GIS capabilities — geometry operations, spatial queries, coordinate t
 | **Env Var**     | `SPATIALITE_PATH` — path to the SpatiaLite extension binary  |
 | **Backend**     | Native only                                                  |
 | **Docker**      | Requires mounting `mod_spatialite.so` and setting `SPATIALITE_PATH` |
-| **Tools**       | 7 tools: `spatialite_load`, `spatialite_create_table`, `spatialite_query`, `spatialite_analyze`, `spatialite_index`, `spatialite_transform`, `spatialite_import` |
+| **Tools**       | 7 tools: `sqlite_spatialite_load`, `sqlite_spatialite_create_table`, `sqlite_spatialite_query`, `sqlite_spatialite_analyze`, `sqlite_spatialite_index`, `sqlite_spatialite_transform`, `sqlite_spatialite_import` |
 
 **Usage:**
 
@@ -110,6 +110,7 @@ Extension loading combines a fail-closed startup backend check with connection-t
    - Local `extensions/` bundle paths (`mod_spatialite` / `xsv0`)
    - Standard system library paths (`mod_spatialite.*` / `xsv0` / `csv.*`)
 3. **SpatiaLite `trusted_schema` activation:** After SpatiaLite loads cleanly on the native connection, the loader sets `PRAGMA trusted_schema = ON` (required because upstream `mod_spatialite` triggers such as `GeometryConstraints` and `MakePoint` are not marked `SQLITE_INNOCUOUS`).
+4. **Extension security controls:** `validateExtensionEnvPath()` requires `SPATIALITE_PATH` and `CSV_EXTENSION_PATH` to be absolute paths to regular files (rejecting relative paths, null bytes, and Win32 UNC/device prefixes). When OAuth is enabled, `sqlite_spatialite_load` requires `admin` scope, `sqlite_spatialite_create_table`/`index`/`import` require `write` scope, and `sqlite_spatialite_query`/`analyze`/`transform` require `read` scope.
 
 If no candidate path succeeds via `db.loadExtension()`, the server logs a warning and continues without the extension — affected tools return structured errors explaining the extension is unavailable.
 

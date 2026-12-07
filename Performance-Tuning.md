@@ -73,7 +73,7 @@ The `db-mcp` server offers two distinct paradigms for database interaction: issu
 
 ## 5. Framework & Hot-Path Benchmarks
 
-Performance benchmarks (`pnpm run bench`, running `vitest bench --run --no-file-parallelism` sequentially across 9 suites / 39 benchmarks) continuously validate that framework plumbing, security checks, and schema validation add negligible overhead relative to SQLite I/O. Key architectural optimizations include `SandboxPool` multi-slot prewarming, two-phase vector similarity scanning, and `runAsyncChunkLoop` microtask trampolines for chunked async operations:
+Performance benchmarks (`pnpm run bench`, running `vitest bench --run --no-file-parallelism` sequentially across 9 suites / 39 benchmark groups) continuously validate that framework plumbing, security checks, and schema validation add negligible overhead relative to SQLite I/O. Key architectural optimizations include `SandboxPool` multi-slot prewarming, two-phase vector similarity scanning, and `runAsyncChunkLoop` microtask trampolines for chunked async operations:
 
 | Suite | Representative Operation | Throughput (hz) | Mean Latency |
 | :--- | :--- | :---: | :---: |

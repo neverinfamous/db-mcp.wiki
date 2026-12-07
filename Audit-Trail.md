@@ -109,7 +109,7 @@ Read entries are **compact** — `args`, `user`, and `scopes` are omitted to kee
 
 ## Agent Access (`sqlite://audit`)
 
-When audit logging is enabled, the `sqlite://audit` [resource](Resources-and-Prompts) (`text/yaml`) exposes recent audit entries, backup statistics, and a `_meta.tokenEstimate` summary:
+When audit logging is enabled, the `sqlite://audit` [resource](Resources-and-Prompts) (`text/yaml`) exposes the last 50 audit entries, backup statistics, and a `_meta.tokenEstimate` summary (requires `admin` or `full` OAuth scope when OAuth is enabled):
 
 ```yaml
 entries:

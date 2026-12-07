@@ -134,7 +134,7 @@ gh release create vX.Y.Z --title "vX.Y.Z" --notes-file releases/vX.Y.Z-release-n
 - ✅ **Test suite** — Vitest unit tests
 - ✅ **E2E tests** — Playwright with SQLite test database
 - ✅ **Runtime** — Node.js 24.x (CI workflow `lint-and-test.yml` + Alpine Docker base)
-- ✅ **Documentation drift** — Copilot-powered doc consistency audit on PRs
+- ✅ **Dockerfile patch drift** — Checks `package.json` dependency overrides and Dockerfile npm cleanup (`dockerfile-patch-drift.yml`)
 
 ### Manual Testing
 
