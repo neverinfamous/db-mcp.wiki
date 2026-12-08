@@ -26,10 +26,13 @@ Run with volume mount:
 ```bash
 docker run -i --rm \
   -e FORCE_IN_MEMORY_RATE_LIMIT=true \
-  -v $(pwd):/workspace \
+  -v ./data:/app/data \
   writenotenow/db-mcp:latest \
-  --sqlite-native /workspace/database.db
+  --sqlite-native /app/data/database.db
 ```
+
+> [!NOTE]
+> The container runs as non-root `appuser:appgroup` (`1001:1001`) with `/app/data` created as `chmod 700`. Ensure host directory ownership matches (`mkdir -p ./data && chown -R 1001:1001 ./data`) or use a named Docker volume to avoid `EACCES` errors.
 
 ### Option 2: Node.js (From Source)
 
@@ -85,7 +88,8 @@ Add to your MCP configuration file (`~/.cursor/mcp.json` or equivalent):
 }
 ```
 
-> **Note:** Code Mode (`--tool-filter codemode`) is the recommended default — a single tool providing access to all capabilities via a secure sandbox. See [Tool Filtering](Tool-Filtering) for alternatives.
+> [!TIP]
+> Code Mode (`--tool-filter codemode`) is the recommended default — a single tool providing access to all capabilities via a secure sandbox. See [Tool Filtering](Tool-Filtering) for alternatives.
 
 ### Docker Configuration
 
@@ -116,7 +120,8 @@ Add to your MCP configuration file (`~/.cursor/mcp.json` or equivalent):
 }
 ```
 
-> **Docker Note:** Volume-mount your database directory so the container can access it.
+> [!NOTE]
+> Volume-mount your database directory (`/app/data`) so the container can access it.
 
 ### Configuration Variants
 

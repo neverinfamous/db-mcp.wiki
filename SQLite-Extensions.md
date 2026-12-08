@@ -11,9 +11,10 @@ These extensions are compiled into SQLite and require no additional configuratio
 | Extension | Purpose                                     | Tools        | Notes                                        |
 | --------- | ------------------------------------------- | ------------ | -------------------------------------------- |
 | **JSON1** | JSON/JSONB operations                       | 25 (json)    | Foundation for the `json` tool group         |
-| **FTS5**  | Full-text search with BM25 ranking          | 5 (text)     | Native backend only; powers `fts_*` tools    |
-| **R-Tree**| Spatial indexing for range queries           | 1 (admin)    | Used by `create_rtree_table`                 |
+| **FTS5**  | Full-text search with BM25 ranking          | 5 (text)     | Native backend only; powers `sqlite_fts_*` tools    |
+| **R-Tree**| Spatial indexing for range queries           | 1 (admin)    | Used by `sqlite_create_rtree_table`                 |
 
+> [!NOTE]
 > **JSON1** is available in both WASM and Native backends. **FTS5** and **R-Tree index creation** require the Native backend (`--sqlite-native`).
 
 ---
@@ -82,7 +83,8 @@ docker run --rm -i \
   --spatialite --sqlite-native /app/data/database.db
 ```
 
-> **Docker Note:** Neither the AMD64 nor ARM64 image pre-installs SpatiaLite or CSV binaries; mount the extension shared library and set `SPATIALITE_PATH` / `CSV_EXTENSION_PATH` if needed.
+> [!NOTE]
+> **Docker:** Neither the AMD64 nor ARM64 image pre-installs SpatiaLite or CSV binaries; mount the extension shared library and set `SPATIALITE_PATH` / `CSV_EXTENSION_PATH` if needed.
 
 ---
 
@@ -96,7 +98,8 @@ docker run --rm -i \
 | **CSV**        | ❌    | ✅     | ⚠️            | ⚠️            | `--csv`        |
 | **SpatiaLite** | ❌    | ✅     | ⚠️            | ⚠️            | `--spatialite` |
 
-> ⚠️ Loadable extensions (CSV and SpatiaLite) are not bundled in the Docker image. Mount the binary and set `CSV_EXTENSION_PATH` or `SPATIALITE_PATH`.
+> [!WARNING]
+> Loadable extensions (CSV and SpatiaLite) are not bundled in the Docker image. Mount the binary and set `CSV_EXTENSION_PATH` or `SPATIALITE_PATH`.
 
 ---
 

@@ -18,14 +18,14 @@ Live database state — automatically available to connected agents:
 | `sqlite://views`            | All view definitions                                           | Any backend   |
 | `sqlite://health`           | Database health and connection status (connected, latency, version, backend details) | Any backend |
 | `sqlite://meta`             | Connection info, adapter capabilities, `database_list`, and `journal_mode` (see `sqlite://pragma` for full PRAGMAs) | Any backend |
-| `sqlite://audit`            | Recent audit log entries (last 50) and backup statistics         | `--audit-log` |
+| `sqlite://audit`            | Recent audit log entries (last 50) and backup statistics         | `--audit-log` (requires `admin` or `full` scope under OAuth) |
 | `sqlite://compile_options`  | SQLite compile-time options                                    | Any backend   |
 | `sqlite://pragma`           | Common PRAGMA values (journal_mode, page_size, etc.)           | Any backend   |
 | `sqlite://metrics`          | Internal server observability metrics and timings              | Any backend   |
 | `sqlite://table/{tableName}/schema` | Schema definition for a specific table                 | Any backend   |
 
 **Resource Subscriptions**  
-`sqlite://schema`, `sqlite://tables`, `sqlite://table/{tableName}/schema`, and `sqlite://health` support live update push notifications via MCP resource subscriptions. When subscribed, structural changes will trigger an automatic push notification. `sqlite://health` polls in the background and sends a notification every 60 seconds.
+`sqlite://schema`, `sqlite://tables`, `sqlite://table/{tableName}/schema`, and `sqlite://health` support live update push notifications via MCP resource subscriptions (rejected in `--stateless-http` mode). When subscribed, structural changes will trigger an automatic push notification. `sqlite://health` polls in the background and sends a notification every 60 seconds.
 
 ### Help Resources
 
@@ -48,7 +48,8 @@ Dynamic documentation (up to 14 resources: `sqlite://help` plus all 13 domain gr
 | `sqlite://help/schema`       | Schema group tool reference               |
 | `sqlite://help/monitoring`   | Monitoring group tool reference           |
 
-> **Tip:** Help resources respect `--tool-filter`. If you run with `--tool-filter core,json`, only `sqlite://help/core` and `sqlite://help/json` appear (plus `sqlite://help`), keeping the agent's context focused. Note that `--tool-filter codemode` exposes all 13 group help resources (in addition to `sqlite://help`).
+> [!TIP]
+> Help resources respect `--tool-filter`. If you run with `--tool-filter core,json`, only `sqlite://help/core` and `sqlite://help/json` appear (plus `sqlite://help`), keeping the agent's context focused. Note that `--tool-filter codemode` exposes all 13 group help resources (in addition to `sqlite://help`).
 
 ---
 
@@ -69,6 +70,7 @@ AI-powered prompt workflows that guide agents through common database tasks:
 | `sqlite_hybrid_search_workflow` | Hybrid FTS5 + vector search workflow using Reciprocal Rank Fusion (`bm25() ASC`)     |
 | `sqlite_demo`                   | Interactive demo of MCP capabilities                                                 |
 
+> [!NOTE]
 > **Usage:** Agents can invoke prompts to get structured guidance. For example, an agent might invoke `sqlite_explain_schema` to systematically understand a database before writing queries.
 
 ---
@@ -88,7 +90,7 @@ AI-powered prompt workflows that guide agents through common database tasks:
 
 Agents typically start by reading `sqlite://schema` and `sqlite://tables` to understand the database structure before making tool calls:
 
-```
+```text
 1. Read sqlite://schema → understand tables, columns, types
 2. Read sqlite://health → check database status
 3. Invoke sqlite_explain_schema prompt → guided exploration

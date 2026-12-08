@@ -17,6 +17,7 @@ Common issues and solutions for db-mcp.
 | Event loop blocking under load                | WASM synchronous execution                 | Switch to `--sqlite-native` for production                  |
 | `sqlite_read_query` returns at most 50 rows      | Default `limit` is 50 (max 2,000) on both backends | Pass explicit `limit` (up to 2,000) or use `LIMIT`/`OFFSET` / cursor pagination |
 
+> [!TIP]
 > **Rule of thumb:** Use `--sqlite-native` for production. WASM (`--sqlite`) is for portability and quick prototyping where native compilation isn't available.
 
 ---
@@ -53,7 +54,8 @@ Common issues and solutions for db-mcp.
 | Shortcut doesn't include expected group     | Shortcut has fixed composition           | Use explicit groups: `--tool-filter core,json,stats`         |
 | `+group` enabled only that group instead of adding to all tools | Leading `+` enters whitelist mode (starts from empty set) | Start with a base preset: `--tool-filter starter,+stats` (or `full` for everything) |
 
-> **Tip:** Use `server_info` to see exactly which tools are active in your current configuration.
+> [!TIP]
+> Use `server_info` to see exactly which tools are active in your current configuration.
 
 ---
 
@@ -93,9 +95,9 @@ Common issues and solutions for db-mcp.
 | ------------------------------------------ | ---------------------------------------- | ------------------------------------------------------------ |
 | `Blocked pattern detected`                  | Code contains restricted patterns        | Remove `eval()`, `require()`, `import()`, or similar         |
 | `Code execution timed out` / `CODEMODE_TIMEOUT` | Code exceeded default 30s (or custom) timeout | Optimize code, reduce query scope, or pass higher `timeout` (up to 30000ms) |
-| `Rate limit exceeded`                       | More than 60 executions/minute           | Wait and retry, or reduce execution frequency                |
+| `Rate limit exceeded` / `CODEMODE_RATE_LIMITED` | More than 60 executions/minute (default) | Wait and retry, reduce execution frequency, or raise `MCP_CODEMODE_RATE_LIMIT` (max `10,000`) |
 | `_truncated: true` response                 | Output exceeds hardcoded 10MB `maxResultSize` cap | Filter data or paginate queries in Code Mode             |
-| `Method ... is not available in readonly mode` / `TypeError` (`undefined` method) | Readonly mode (`readonly: true`) or native-only method on WASM | Set `readonly: false`, switch to `--sqlite-native`, or check `sqlite.help()` |
+| `CODEMODE_READONLY_VIOLATION` / `Method ... is not available in readonly mode` / `TypeError` (`undefined` method) | Readonly mode (`readonly: true`) or native-only method on WASM | Set `readonly: false`, switch to `--sqlite-native`, or check `sqlite.help()` |
 | `isolated-vm` build fails                   | Missing native build tools               | Use Docker (pre-built), or install build essentials           |
 
 ---

@@ -75,6 +75,7 @@ In stateless mode:
 | `GET`  | `/`        | Server info, active mode (`stateful`/`stateless`), and available endpoints (always public on `GET`/`HEAD`) |
 | `GET`  | `/health`  | Health check (always public on `GET`/`HEAD`; bypasses rate limiting) |
 | `GET`  | `/metrics` | Prometheus metrics export (bypasses rate limiting; requires `--metrics-export prometheus` and `read` scope when OAuth/`MCP_AUTH_TOKEN` is active unless added to `oauth.publicPaths`) |
+| `GET`  | `/.well-known/oauth-protected-resource` | RFC 9728 OAuth 2.1 protected resource metadata (registered when `--oauth-enabled` is active; always public on `GET`/`HEAD`) |
 
 ---
 
@@ -90,10 +91,11 @@ The HTTP transport includes comprehensive security protections:
 | **Rate Limiting**          | 100 requests/minute per IP (configurable via `MCP_RATE_LIMIT_MAX`)       |
 | **CORS**                   | Deny-all by default (`corsOrigins` in `HttpTransportConfig`); wildcards parse strict `URL.hostname` |
 | **Trust Proxy**            | Rate limiting supports reverse proxies via `trustedProxyIps` (`HttpTransportConfig`) |
-| **Slowloris Protection**   | Protected via internal HTTP transport defaults                            |
+| **Slowloris Protection**   | Protected via internal HTTP transport defaults (`120s` request timeout, `65s` keep-alive, `66s` headers timeout, `1 MB` max body) |
 | **HSTS**                   | Opt-in via `--enable-hsts` (`MCP_ENABLE_HSTS`) for HTTPS deployments      |
-| **Session Ownership & Cap**| Sessions bound to `req.auth.sub`, capped at `MAX_SESSIONS_PER_PRINCIPAL = 50`; public bypass scoped to `GET`/`HEAD` |
+| **Session Ownership & Cap**| Sessions bound to `req.auth.sub`, capped at `MAX_SESSIONS_PER_PRINCIPAL = 50` (`1000` global max, `30m` idle / `24h` absolute TTL); public bypass scoped to `GET`/`HEAD` |
 
+> [!NOTE]
 > See [OAuth & Security](OAuth-and-Security) for authentication configuration.
 
 ---
@@ -132,6 +134,7 @@ docker run --rm -p 3000:3000 \
   --allowed-io-roots /app/data
 ```
 
+> [!TIP]
 > Use `-e REDIS_URL=...` instead of `FORCE_IN_MEMORY_RATE_LIMIT=true` for distributed multi-instance production deployments.
 
 ### HTTP with OAuth

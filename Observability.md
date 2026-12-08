@@ -240,7 +240,7 @@ When shipping container `stderr` JSONL logs (`--audit-log stderr`) or bind-mount
 |---|---|---|---|
 | `--metrics-export prometheus` | `METRICS_EXPORT=prometheus` | _disabled_ | Enables the Prometheus exposition endpoint on `/metrics` (HTTP & stdio modes) |
 | `--port, -p <port>` | — | `3000` (HTTP) / `3105` (stdio) | Listener port for HTTP transport or the dedicated stdio `/metrics` listener |
-| `--server-host <host>` | `MCP_HOST=<host>` | `127.0.0.1` (HTTP & stdio) | Bind address for HTTP transport or stdio `/metrics` listener (non-loopback stdio `/metrics` also requires `MCP_ALLOW_UNAUTHENTICATED_METRICS=true`) |
+| `--server-host <host>` | `MCP_HOST=<host>` (fallback: `HOST`) | `127.0.0.1` (HTTP & stdio) | Bind address for HTTP transport or stdio `/metrics` listener (non-loopback stdio `/metrics` also requires `MCP_ALLOW_UNAUTHENTICATED_METRICS=true`) |
 | — | `MCP_ALLOW_UNAUTHENTICATED_METRICS` | `false` | Opt-in required to bind unauthenticated stdio `/metrics` listener to non-loopback hosts (e.g., `0.0.0.0`) |
 | — | `ALLOWED_HOSTS` | Loopback (+ `host.docker.internal` & RFC1918 on `0.0.0.0` stdio `/metrics` with `MCP_ALLOW_UNAUTHENTICATED_METRICS=true`) | Comma-separated `Host` header allowlist for HTTP transport and stdio `/metrics` |
 | `--audit-log <path>` | `AUDIT_LOG=<path>` | _disabled_ | Path to the SQLite `SystemDb` database (or `stderr` for JSONL) |

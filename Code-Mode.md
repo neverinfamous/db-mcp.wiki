@@ -19,8 +19,6 @@ All `sqlite.*` API calls are forwarded to the host via private lexical-closure `
 - **RPC allowlist** — host-side validation prevents isolates from invoking unauthorized API methods
 - **Full API access** — all 13 domain tool groups available via `sqlite.*` namespaces
 
-
-
 ---
 
 ## Code Mode Only (Maximum Token Savings)
@@ -48,7 +46,8 @@ If you control your own setup, run with **only Code Mode enabled**:
 
 This exposes just `sqlite_execute_code` plus built-in tools. The agent writes JavaScript against the typed `sqlite.*` SDK in one execution.
 
-> **Tip:** Instruct your AI agent to prefer Code Mode over individual tool calls:
+> [!TIP]
+> Instruct your AI agent to prefer Code Mode over individual tool calls:
 >
 > _"When using db-mcp, prefer `sqlite_execute_code` (Code Mode) for multi-step database operations to minimize token usage."_
 
@@ -128,7 +127,7 @@ Code Mode executes inside a secure V8 isolate with defense-in-depth protections:
 
 ### Blocked Patterns
 
-32 static regex rules reject code containing `require()`, `import()`, `eval()`, `Function()`, `global`, `globalThis`, `__proto__`, `constructor.constructor`, `Reflect.*`, `Symbol.*`, `new Proxy()`, `fetch()`, `WebSocket`, `Object.getPrototypeOf`, `Object.defineProperty`, and filesystem/network/child_process references. Code comments are stripped and `\u`/`\x` escapes are blocked prior to validation to prevent evasion.
+31 static regex rules reject code containing `require()`, `import()`, `eval()`, `Function()`, `global`, `globalThis`, `__proto__`, `constructor.constructor`, `Reflect.*`, `Symbol`, `new Proxy()`, `fetch()`, `WebSocket`, `Object.getPrototypeOf`, `Object.defineProperty`, and filesystem/network/child_process references. Code comments are stripped and `\u`/`\x` escapes are blocked prior to validation to prevent evasion.
 
 ### Resource Limits
 

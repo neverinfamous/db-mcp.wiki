@@ -20,7 +20,8 @@ If you prefer individual tool calls, use a shortcut or custom group combination.
 
 ## Shortcuts (Predefined Bundles)
 
-> **Note:** Native includes FTS5 (5), transactions (8), and SpatiaLite (7) not available in WASM. Window functions (6) work on both backends (`sqlite_window_*` on Native; `sqlite_stats_window*` on WASM).
+> [!NOTE]
+> Native includes FTS5 (5), transactions (8), and SpatiaLite (7) not available in WASM. Window functions (6) work on both backends (`sqlite_window_*` on Native; `sqlite_stats_window*` on WASM).
 
 | Shortcut     | WASM    | Native  | + Built-in | What's Included                          |
 | ------------ | ------- | ------- | ---------- | ---------------------------------------- |
@@ -36,6 +37,7 @@ If you prefer individual tool calls, use a shortcut or custom group combination.
 
 ## Tool Groups
 
+> [!NOTE]
 > +4 built-in tools (`server_info`, `server_health`, `list_adapters`, `sqlite_execute_code`) are injected unless excluded (e.g., `-codemode`, `-all`, `-starter`). Up to 7 server-level admin/audit tools also register when `admin` is enabled (`sqlite_server_config` always, `sqlite_audit_search` with `--audit-log`, and 5 `sqlite_audit_*` backup tools with `--audit-log --audit-backup`), making the maximum MCP tool count **188 Native / 168 WASM**.
 
 | Group           | WASM | Native | + Built-in | Description                                  |
@@ -73,7 +75,7 @@ If you prefer individual tool calls, use a shortcut or custom group combination.
 
 ## Custom Tool Selection
 
-You can list individual tool names (without `+` prefix) to create a custom whitelist — note that `sqlite_execute_code` (`codemode` group) remains enabled implicitly unless excluded with `-codemode`, and the 3 built-in tools (`server_info`, `server_health`, `list_adapters`) are always registered:
+You can list individual tool names (without `+` prefix) to create a custom whitelist — note that `sqlite_execute_code` (`codemode` group) remains enabled implicitly unless excluded with `-codemode`, and the 3 built-in tools (`server_info`, `server_health`, `list_adapters`) are always registered. The same filter syntax can be passed via `DB_MCP_TOOL_FILTER` (or `TOOL_FILTER` fallback) instead of `--tool-filter`:
 
 ```bash
 # Enable 3 selected adapter tools (+ implicit codemode and 3 built-ins; add ,-codemode to exclude Code Mode)

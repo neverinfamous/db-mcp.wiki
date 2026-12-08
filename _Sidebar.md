@@ -19,7 +19,6 @@
 ## 🔌 SQLite
 
 - [Extensions](SQLite-Extensions)
-- [Database Encryption](Database-Encryption)
 
 ---
 
@@ -32,6 +31,7 @@
 ## 🔐 Enterprise
 
 - [OAuth & Security](OAuth-and-Security)
+- [Database Encryption](Database-Encryption)
 - [Audit Trail](Audit-Trail)
 - [Observability](Observability)
 - [Capacity Planning](Capacity-Planning)

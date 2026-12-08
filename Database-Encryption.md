@@ -7,7 +7,7 @@ This guide covers how to encrypt an existing `db-mcp` plaintext SQLite database 
 
 ## Prerequisites
 
-You will need the `sqlcipher` command-line utility installed on your system.
+At runtime, `db-mcp` dynamically imports the optional `better-sqlite3-multiple-ciphers` package (installed automatically unless optional dependencies are skipped). To encrypt an existing plaintext database, you will also need the `sqlcipher` command-line utility installed on your system:
 
 - **macOS**: `brew install sqlcipher`
 - **Ubuntu/Debian**: `sudo apt-get install sqlcipher`
@@ -66,7 +66,7 @@ Or using CLI flags exclusively:
 db-mcp --sqlite-native ./encrypted_data.db --encryption-key "your-super-secret-key-here"
 ```
 
-Or with a raw 256-bit hex key (64 hex chars; automatically applied via `PRAGMA hexkey`):
+Or with a raw 256-bit hex key in SQLCipher literal syntax (`x'<64-hex>'` or `X'<64-hex>'`; automatically applied via `PRAGMA hexkey`):
 
 ```bash
 DB_ENCRYPTION_KEY="x'0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'" \

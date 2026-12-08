@@ -41,9 +41,9 @@ Exposing all 188 Native / 168 WASM MCP tools simultaneously carries a performanc
 Using the `DB_MCP_TOOL_FILTER` environment variable or the `--tool-filter` CLI flag lets you selectively mount only the tools your agent needs.
 
 - **`codemode` (Recommended):** Exposes `sqlite_execute_code` plus built-in health/discovery tools, cutting tool-definition token overhead by 70–90% while preserving programmatic access to all 13 domain groups via the `sqlite.*` SDK.
-- **`starter` (`core,schema,json`):** Exposes 54 domain group tools (+4 built-ins). Ideal for general-purpose CRUD, DDL, and JSON workloads.
+- **`starter` (`core,schema,json`):** Exposes 54 domain group tools (+3 server built-ins + `sqlite_execute_code`). Ideal for general-purpose CRUD, DDL, and JSON workloads.
 - **`search` (`core,text,vector`):** Exposes 44 domain group tools on Native (39 on WASM). Ideal for RAG and hybrid FTS5 + vector search agents.
-- **`minimal` (`core`):** Exposes 13 core CRUD tools (+4 built-ins).
+- **`minimal` (`core`):** Exposes 13 core CRUD tools (+3 server built-ins + `sqlite_execute_code`).
 - **Full Mount (`full` or no filter):** Exposes all tools (188 Native / 168 WASM MCP total). High latency and high token cost.
 
 - **`core,schema,introspection`:** Exposes 39 domain group tools (+3 server built-ins, plus implicit `sqlite_execute_code` unless `-codemode` is passed). Ideal for schema exploration and general-purpose reasoning agents. Reduces the tool description payload by ~78%.

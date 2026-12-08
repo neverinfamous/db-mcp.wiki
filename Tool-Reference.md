@@ -12,6 +12,7 @@ Complete reference of all 188 Native / 168 WASM db-mcp tools organized by 13 dom
 | **Built-in**    | `server_info`, `server_health`, `list_adapters`, `sqlite_execute_code` | 4 | 4 | Always on (Code Mode can be excluded via rules) |
 | **MCP total**   | Inventory + Built-in (`tools/list`)                        | **188** | **168** | **What a client sees via `tools/list`**         |
 
+> [!TIP]
 > Use [Tool Filtering](Tool-Filtering) to select the groups you need. See [Code Mode](Code-Mode) for the `sqlite.*` API that exposes every domain group tool through sandboxed JavaScript.
 
 ---
@@ -251,6 +252,7 @@ Runtime locks, WAL size, memory estimation, database stats, and SQLite compile-t
 
 ## Server Management & Audit Tools (7 tools)
 
+> [!NOTE]
 > These server-level tools are registered outside `TOOL_GROUPS` (separate from the 26 `admin` adapter tools and **not** exposed in Code Mode), though `--tool-filter` gates all 7 under the `admin` group (`sqlite_audit_search` also requires `--audit-log`; the 5 `sqlite_audit_*` backup tools also require `--audit-log --audit-backup`).
 
 | MCP Tool Name                 | Code Mode Name | Description                                                       |

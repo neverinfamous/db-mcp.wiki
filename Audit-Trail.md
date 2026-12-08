@@ -80,13 +80,14 @@ Each entry contains the following structured fields (emitted as JSONL lines in `
 | `timestamp`     | ISO 8601 string        | UTC timestamp of the invocation                    |
 | `requestId`     | UUID string            | Correlation ID for the MCP request                 |
 | `tool`          | string                 | MCP tool name (e.g., `sqlite_write_query`)         |
-| `category`      | `read`/`write`/`admin` | Derived from the tool's OAuth scope group          |
+| `category`      | `read`/`write`/`admin` | Derived from the tool's OAuth scope group (schema union also includes `auth`/`error`) |
 | `scope`         | string                 | Required OAuth scope for this tool                 |
 | `user`          | string or null         | OAuth `sub` claim (null for reads and no-OAuth)    |
 | `scopes`        | string[]               | OAuth scopes granted to the caller                 |
 | `durationMs`    | number                 | Execution time in milliseconds                     |
 | `success`       | boolean                | Whether the tool completed without error           |
 | `error`         | string?                | Error message (present only on failure)            |
+| `backup`        | string?                | Relative path to pre-mutation snapshot (when `--audit-backup` triggers a snapshot) |
 | `args`          | object?                | Tool input arguments (omitted when redacted)       |
 | `tokenEstimate` | number?                | Estimated output token count (~3 bytes/token JSON, ~3.5 SQL, ~4 text) |
 

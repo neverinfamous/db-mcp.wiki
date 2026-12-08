@@ -81,8 +81,16 @@ Available subcommands (with `start` as the default command):
 | `start` | `[options]` | Start the `db-mcp` server (default) |
 | `init` | `-y, --yes`, `-f, --force`, `--dry-run` | Interactive wizard to create `db-mcp.config.json` |
 | `doctor` / `check` | `-c, --config`, `--json` | Validate current configuration and database accessibility |
-| `auth` | `generate`, `status` | Generate bearer tokens or inspect configured auth mode |
-| `config` | `dump`, `validate`, `set`, `init` | Inspect, validate, or update configuration files |
+| `auth` | `generate` (`generate-token`), `status [-c]` | Generate bearer tokens or inspect configured auth mode |
+| `config` | `dump [-c]`, `validate [-c]`, `set [-c]`, `init` | Inspect, validate, or update configuration files |
+
+---
+
+## Configuration Files
+
+When `--config` / `-c <path>` is omitted, `db-mcp` auto-discovers configuration in the current working directory in this order (first match wins): `package.json` (under `"db-mcp"`), `.db-mcprc.json`, `.db-mcprc.yaml`, `.db-mcprc.yml`, `db-mcp.config.json`, `db-mcp.config.yaml`, `db-mcp.config.yml`. Only `.json`, `.yaml`, and `.yml` files are accepted, and symbolic links are rejected.
+
+Top-level schema keys: `transport`, `port`, `host`, `databases` (max 1 entry), `oauth`, `authToken`, `toolFilter`, `statelessHttp`, `enableHSTS`, `audit`, `noAuthEnforcement`, `metricsExport`, and `allowedIoRoots`. See [`db-mcp.config.example.yaml`](https://github.com/neverinfamous/db-mcp/blob/main/db-mcp.config.example.yaml) for a complete example.
 
 ---
 
@@ -122,3 +130,5 @@ Available subcommands (with `start` as the default command):
 | `AUDIT_READS` | `false` | Also log read-scoped tool invocations (CLI: `--audit-reads`) |
 | `AUDIT_BACKUP` | `false` | Enable pre-mutation DDL snapshots (CLI: `--audit-backup`) |
 | `AUDIT_BACKUP_DATA` | `false` | Include sample data rows in snapshots (CLI: `--audit-backup-data`) |
+| `NODE_ENV` | — | Set to `production` to enforce strict HTTP auth and require `REDIS_URL` (unless `FORCE_IN_MEMORY_RATE_LIMIT=true`) |
+| `CI` / `NONINTERACTIVE` | — | Disables interactive CLI prompts (e.g., `db-mcp init` requires `--yes` when set) |

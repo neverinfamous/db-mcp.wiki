@@ -20,7 +20,7 @@ The scale of your SQLite database directly influences db-mcp's performance, but 
 
 Vector embeddings are stored as JSON arrays in db-mcp and processed in memory via V8 JavaScript.
 
-- **Storage Overhead**: Each 1536-dimensional vector (e.g., OpenAI `text-embedding-3-small`) requires roughly ~6KB of storage. 100,000 vectors will consume about ~600MB.
+- **Storage Overhead**: By default, `sqlite_vector_store` serializes vectors as JSON text arrays, where each 1536-dimensional vector (e.g., OpenAI `text-embedding-3-small`) requires roughly ~15–25KB of storage (~1.5–2.5GB for 100,000 vectors). Binary `Float32Array` BLOB storage (also supported by `sqlite_vector_search`) reduces this to ~6KB per 1536-dim vector (~600MB for 100,000 vectors).
 - **Memory Footprint**: Because similarity calculations (cosine, dot, euclidean) are computed in JavaScript, vector searches require fetching the vector column into the Node.js process. Searching across large datasets will temporarily increase V8 heap usage.
 - **Recommendation**: Filter down the search space with standard `WHERE` clauses before calculating distances to prevent memory pressure.
 
@@ -45,16 +45,16 @@ SQLite does not automatically reclaim disk space from deleted rows.
 
 ### When to use `ANALYZE`
 - **Use case**: If complex queries suddenly slow down after major data bulk-loads.
-- **How**: Execute `ANALYZE;`. This updates the internal statistics table (`sqlite_stat1`), allowing the query planner to choose optimal indexes.
+- **How**: Execute via `sqlite_analyze` (or `ANALYZE;` with `admin` scope / Code Mode). This updates the internal statistics table (`sqlite_stat1`), allowing the query planner to choose optimal indexes.
 
 ### Database Splitting
-If a database exceeds 50GB and contains disjointed domains (e.g., analytical logs vs. core application state), consider splitting it into multiple databases and attaching them via the `ATTACH DATABASE` SQL command.
+If a database exceeds 50GB and contains disjointed domains (e.g., analytical logs vs. core application state), consider splitting it into multiple databases and attaching them via the `sqlite_attach_database` admin tool (direct `ATTACH DATABASE` SQL statements are blocked by query validation; attached file paths must reside within `ALLOWED_IO_ROOTS`).
 
 ## 5. Token Budget Planning
 
 Passing raw database results to an LLM context window is the most common scaling bottleneck in MCP servers.
 
 - **Code Mode is your primary shield**: Use `sqlite_execute_code` for data aggregation. Instead of fetching 10,000 rows to find an anomaly, instruct the agent to write a script that processes the 10,000 rows within the V8 sandbox and returns only the 5 anomalous rows.
-- **Limits and Pagination**: db-mcp enforces a default `LIMIT 50` on generic queries. 
-- **Cursor Pagination**: `sqlite_read_query` enforces a default `LIMIT 50` and returns an offset-encoded `nextCursor` (`cursor` parameter) to page through bounded batches without oversized responses. For O(1) deep paging across very large tables, use explicit indexed keyset predicates (e.g. `WHERE id > ? ORDER BY id LIMIT 50`) rather than high offsets.
+- **Limits and Pagination**: Generic queries enforce a default `LIMIT 50` (max `2000` on `sqlite_read_query`).
+- **Cursor Pagination**: `sqlite_read_query` returns an offset-encoded `nextCursor` (`cursor` parameter) to page through bounded batches without oversized responses. For O(1) deep paging across very large tables, use explicit indexed keyset predicates (e.g. `WHERE id > ? ORDER BY id LIMIT 50`) rather than high offsets.
 - **Proactive Formatting**: Encourage agents to use the `compact: true` or `nodesOnly: true` flags where applicable to reduce JSON structural overhead in responses.

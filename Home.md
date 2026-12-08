@@ -1,14 +1,14 @@
 # SQLite MCP Server Wiki
 
-[![GitHub](https://img.shields.io/badge/GitHub-neverinfamous/db--mcp-blue?logo=github)](https://github.com/neverinfamous/db-mcp)
-![GitHub Release](https://img.shields.io/github/v/release/neverinfamous/db-mcp)
+[![GitHub Release](https://img.shields.io/github/v/release/neverinfamous/db-mcp)](https://github.com/neverinfamous/db-mcp/releases)
 [![npm](https://img.shields.io/npm/v/db-mcp)](https://www.npmjs.com/package/db-mcp)
 [![Docker Pulls](https://img.shields.io/docker/pulls/writenotenow/db-mcp)](https://hub.docker.com/r/writenotenow/db-mcp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
 ---
 
-> 🤖 **Can't find what you're looking for?** Try our [**AI-Powered Wiki Search**](https://search.adamic.tech) — Ask questions in natural language and get instant answers with source attribution.
+> [!TIP]
+> **Can't find what you're looking for?** Try our [**AI-Powered Wiki Search**](https://search.adamic.tech) — Ask questions in natural language and get instant answers with source attribution.
 
 ---
 
@@ -94,6 +94,7 @@ The codebase is organized into modular components under `src/`:
 | **Cross-platform**   | ✅ Pure JavaScript            | Compiled natively               |
 | **Performance**      | ⚠️ Synchronous (blocks loop) | 🚀 High-performance, concurrent |
 
+> [!NOTE]
 > **Backend Choice:** Use `--sqlite-native` for full features (transactions, FTS5, SpatiaLite, native SQL window functions). Use `--sqlite` for WASM mode (zero native dependencies, cross-platform; includes WASM window functions). See [Quick Start](Quick-Start) for configuration.
 
 ### Tool Groups
@@ -114,6 +115,7 @@ The codebase is organized into modular components under `src/`:
 | `performance`   | 6     | Query explain, anomaly and bloat detection |
 | `monitoring`    | 5     | Active locks, memory usage, DB stats       |
 
+> [!NOTE]
 > +4 built-in tools (`server_info`, `server_health`, `list_adapters`, `sqlite_execute_code`) are injected into default presets (`sqlite_execute_code` is excluded by `-codemode`, `-all`, or any negated shortcut such as `-starter`), plus up to 7 server-level admin/audit tools when `admin` is enabled (`sqlite_server_config` always, `sqlite_audit_search` with `--audit-log`, and 5 `sqlite_audit_*` backup tools with `--audit-log --audit-backup`; `188` Native / `168` WASM max MCP tools). See [Tool Reference](Tool-Reference) for the complete inventory.
 
 ---

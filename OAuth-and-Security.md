@@ -82,6 +82,7 @@ Every tool is mapped to a scope. Tools within the `core` group default to `read`
 | `sqlite_drop_index`         | `admin`        | Destructive DDL (`schema`)           |
 | `sqlite_audit_*`            | `admin`        | Audit backup/search tools            |
 
+> [!IMPORTANT]
 > **Fail-closed:** If a token lacks the required scope, the request is rejected (HTTP `403` / MCP scope error) and hidden from `tools/list`, `resources/list`, `resources/templates/list`, and `prompts/list` via protocol patches (while `resources/read` and `prompts/get` fail closed). There is no fallback.
 
 ---
@@ -130,7 +131,7 @@ Code Mode executes in a process-level V8 isolate with defense-in-depth protectio
 | **Proxy nullified**           | `Proxy` constructor replaced to block Proxy-based escape vectors                       |
 | **Blocked globals**           | `require`, `process`, `module`, `exports` strictly undefined (`global`/`globalThis` blocked by AST/pattern validation) |
 | **Blocked timers**            | `setTimeout`, `setInterval`, `setImmediate` — no async scheduling                      |
-| **Static pattern analysis**   | 32 regex rules reject dangerous patterns (`import()`, `__proto__`, `constructor.constructor`, etc.) |
+| **Static pattern analysis**   | 31 regex rules reject dangerous patterns (`import()`, `__proto__`, `constructor.constructor`, etc.) |
 | **Unicode escape blocking**   | `\u` and `\x` escape sequences blocked to prevent obfuscation                          |
 | **Comment stripping**         | Code comments stripped before validation to prevent evasion                             |
 | **RPC allowlist**             | Only authorized API methods are bridgeable via private lexical-closure C++ `Reference` |

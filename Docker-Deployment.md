@@ -36,10 +36,15 @@ Before the Docker deployment workflow can run, add these secrets to your GitHub 
 - **Value**: Docker Hub access token (NOT your password)
 - **Description**: Docker Hub access token for secure authentication
 
-#### `NPM_TOKEN`
+#### `DOCKERHUB_DESC_TOKEN` *(Optional)*
+
+- **Value**: Docker Hub access token for README sync
+- **Description**: Optional token for `peter-evans/dockerhub-description` in `docker-publish.yml` (falls back to `DOCKER_PASSWORD` if unset)
+
+#### `NPM_TOKEN` *(Fallback for OIDC Trusted Publishing)*
 
 - **Value**: npm access token (for npm publishing)
-- **Description**: Required for `publish-npm.yml` workflow (invoked by `docker-publish.yml` on `v*` tag pushes)
+- **Description**: Used by `publish-npm.yml` (invoked by `docker-publish.yml` on `v*` tag pushes) as a fallback when npm OIDC Trusted Publishing is not configured
 
 ### 3. Generate Docker Hub Access Token (If Needed)
 
@@ -64,7 +69,7 @@ Before the Docker deployment workflow can run, add these secrets to your GitHub 
 - **Native Backend**: better-sqlite3 with 188 total MCP tools (177 group tools + server/Code Mode, including transactions, window functions, FTS5, and SpatiaLite support)
 - **WASM Fallback**: sql.js with 168 total MCP tools (157 group tools, pure JavaScript with WASM window functions, zero native dependencies)
 - **Base**: Node.js 24 on Alpine Linux
-- **Observability Stack**: [`examples/observability/docker-compose.monitoring.yml`](https://github.com/neverinfamous/db-mcp/blob/main/examples/observability/docker-compose.monitoring.yml) launches `db-mcp-monitoring` (`:3120`), Prometheus (`prom/prometheus:v3.16.0` on `:9099`), and Grafana (`grafana/grafana:13.3.2` on `:3011`) with auto-provisioned dashboards and Datadog OpenMetrics labels — see [Observability](Observability).
+- **Observability Stack**: [`examples/observability/docker-compose.monitoring.yml`](https://github.com/neverinfamous/db-mcp/blob/main/examples/observability/docker-compose.monitoring.yml) launches `db-mcp-monitoring` (`:3120`), pinned Prometheus (`:9099`), and Grafana (`:3011`) images with auto-provisioned dashboards and Datadog OpenMetrics labels — see [Observability](Observability).
 
 ### Supported Platforms
 
@@ -89,7 +94,7 @@ When you push a `v*` tag and all gates pass, the pipeline creates:
 
 ### PR Checks
 
-- ✅ **Pull requests** → Runs `lint-and-test`, `codeql`, `secrets-scanning`, `e2e` individually
+- ✅ **Pull requests** → Runs `lint-and-test`, `codeql`, `secrets-scanning`, `e2e`, `security-update`, and `dockerfile-patch-drift` (path-filtered to `Dockerfile`, `package.json`, `pnpm-lock.yaml`) individually
 
 ### Release Workflow
 
@@ -155,6 +160,10 @@ docker run -i --rm -e FORCE_IN_MEMORY_RATE_LIMIT=true -v ./data:/app/data writen
 > [!NOTE]
 > The container runs as non-root `appuser:appgroup` (`1001:1001`) with `/app/data` created as `chmod 700`. When bind-mounting `./data:/app/data`, ensure host directory ownership matches (`mkdir -p ./data && chown -R 1001:1001 ./data`) or use a named Docker volume to avoid `EACCES` errors.
 
+### Production Docker Compose
+
+For hardened single-host deployments, use [`docker-compose.prod.yml`](https://github.com/neverinfamous/db-mcp/blob/main/docker-compose.prod.yml) in the repository root, which configures `cap_drop: ALL`, `no-new-privileges: true`, `read_only: true`, `/tmp` `tmpfs`, loopback port binding (`127.0.0.1:3100:3100`), a named `db-data` volume, and CPU/memory resource limits.
+
 ## 🚨 Troubleshooting
 
 ### Common Issues
@@ -185,6 +194,6 @@ docker run -i --rm -e FORCE_IN_MEMORY_RATE_LIMIT=true -v ./data:/app/data writen
 
 ## 📚 Additional Resources
 
-- **GitHub Repository**: https://github.com/neverinfamous/db-mcp
-- **GitHub Wiki**: https://github.com/neverinfamous/db-mcp/wiki
-- **Docker Hub**: https://hub.docker.com/r/writenotenow/db-mcp
+- **[GitHub Repository](https://github.com/neverinfamous/db-mcp)**
+- **[GitHub Wiki](https://github.com/neverinfamous/db-mcp/wiki)**
+- **[Docker Hub](https://hub.docker.com/r/writenotenow/db-mcp)**
