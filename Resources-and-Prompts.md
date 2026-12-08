@@ -17,7 +17,7 @@ Live database state — automatically available to connected agents:
 | `sqlite://indexes`          | All indexes with column details                                | Any backend   |
 | `sqlite://views`            | All view definitions                                           | Any backend   |
 | `sqlite://health`           | Database health and connection status (connected, latency, version, backend details) | Any backend |
-| `sqlite://meta`             | Connection info, adapter capabilities, and runtime PRAGMA values | Any backend |
+| `sqlite://meta`             | Connection info, adapter capabilities, `database_list`, and `journal_mode` (see `sqlite://pragma` for full PRAGMAs) | Any backend |
 | `sqlite://audit`            | Recent audit log entries (last 50) and backup statistics         | `--audit-log` |
 | `sqlite://compile_options`  | SQLite compile-time options                                    | Any backend   |
 | `sqlite://pragma`           | Common PRAGMA values (journal_mode, page_size, etc.)           | Any backend   |
@@ -56,18 +56,18 @@ Dynamic documentation (up to 14 resources: `sqlite://help` plus all 13 domain gr
 
 AI-powered prompt workflows that guide agents through common database tasks:
 
-| Prompt Name                     | Description                                      |
-| ------------------------------- | ------------------------------------------------ |
-| `sqlite_explain_schema`         | Explain database structure and relationships     |
-| `sqlite_query_builder`          | Help construct SQL queries for common operations |
-| `sqlite_data_analysis`          | Analyze data patterns and provide insights       |
-| `sqlite_optimization`           | Analyze and suggest database optimizations       |
-| `sqlite_migration`              | Help create database migration scripts           |
-| `sqlite_debug_query`            | Debug SQL queries that aren't working            |
-| `sqlite_documentation`          | Generate documentation for the database schema (supports optional `format` `argsSchema`) |
-| `sqlite_summarize_table`        | Intelligent table analysis and summary           |
-| `sqlite_hybrid_search_workflow` | Hybrid FTS5 + vector search workflow             |
-| `sqlite_demo`                   | Interactive demo of MCP capabilities             |
+| Prompt Name                     | Description                                                                          |
+| ------------------------------- | ------------------------------------------------------------------------------------ |
+| `sqlite_explain_schema`         | Explain database structure and relationships (embeds compact YAML schema)            |
+| `sqlite_query_builder`          | Help construct SQL queries (pre-fetches compact YAML schemas for named tables)       |
+| `sqlite_data_analysis`          | Analyze data patterns and insights (pre-fetches target table YAML schema)            |
+| `sqlite_optimization`           | Analyze and suggest database/index optimizations (deduplicated compact YAML)         |
+| `sqlite_migration`              | Help create database migration scripts                                               |
+| `sqlite_debug_query`            | Debug SQL queries that aren't working                                                |
+| `sqlite_documentation`          | Generate database schema documentation (compact YAML; optional `format` `argsSchema`) |
+| `sqlite_summarize_table`        | Intelligent table summary (pre-fetches target table YAML schema)                     |
+| `sqlite_hybrid_search_workflow` | Hybrid FTS5 + vector search workflow using Reciprocal Rank Fusion (`bm25() ASC`)     |
+| `sqlite_demo`                   | Interactive demo of MCP capabilities                                                 |
 
 > **Usage:** Agents can invoke prompts to get structured guidance. For example, an agent might invoke `sqlite_explain_schema` to systematically understand a database before writing queries.
 
@@ -97,9 +97,9 @@ Agents typically start by reading `sqlite://schema` and `sqlite://tables` to und
 
 ### Token Efficiency
 
-- **Data resources** provide immediate context without tool calls
+- **Data resources** provide immediate compact YAML context without tool calls (`sqlite://meta` stays slim with adapter info, `database_list`, and `journal_mode`, while `sqlite://pragma` serves full PRAGMA tuning)
 - **Help resources** are filtered to avoid irrelevant documentation
-- **Prompts** guide multi-step workflows without agent improvisation
+- **Prompts** embed compact, deduplicated YAML schemas directly (saving round-trips and ~35–50% tokens vs. pretty-printed JSON)
 - Combine with **Code Mode** for maximum token savings
 
 ---
