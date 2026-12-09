@@ -73,29 +73,30 @@ The `db-mcp` server offers two distinct paradigms for database interaction: issu
 
 ## 5. Framework & Hot-Path Benchmarks
 
-Performance benchmarks (`pnpm run bench`, running `vitest bench --run --no-file-parallelism` sequentially across 9 suites / 39 benchmark groups) continuously validate that framework plumbing, security checks, and schema validation add negligible overhead relative to SQLite I/O (ranges reflect typical idle-to-moderate host CPU load). Key architectural optimizations include `SandboxPool` multi-slot prewarming, `WeakMap`-cached `combinedTokenRe` Code Mode pre-screening, `WeakSet` root-validation schema guards, two-phase vector similarity scanning with zero-copy `Float32Array` BLOB decoding, and `runAsyncChunkLoop` microtask trampolines for chunked async operations:
+Performance benchmarks (`pnpm run bench`, running `vitest bench --run --no-file-parallelism` sequentially across 9 suites / 40 benchmark groups) continuously validate that framework plumbing, security checks, and schema validation add negligible overhead relative to SQLite I/O (ranges reflect typical idle-to-moderate host CPU load). Key architectural optimizations include `SandboxPool` multi-slot prewarming, `analyzePatternDelimiters` top-level alternation precompiler + `WeakMap`-cached `combinedTokenRe` Code Mode pre-screening, `findUnsafeFunctionName` / `findMutatingSpatialiteFunction` linear `ReadonlySet` SQL scanners, `sanitizeAngleTags` linear `<` scanner, `WeakSet` root-validation schema guards (`verifiedCodeModeBindParams`, `VectorBatchStoreValidationSchema`), two-phase vector similarity scanning with zero-copy `Float32Array` BLOB decoding, and `runAsyncChunkLoop` microtask trampolines for chunked async operations:
 
 | Suite | Representative Operation | Throughput (hz) | Mean Latency |
 | :--- | :--- | :---: | :---: |
-| **Handler Dispatch** | Tool lookup (`toolMap.get()` single / full adapter catalog) | `0.86M – 9.67M / sec` | `~0.1–1.5 µs` |
-| **Handler Dispatch** | End-to-end dispatch (`interceptor.around` / `sqlite_read_query` → JSON / `sqlite_list_tables`) | `1.59K – 19.1K / sec` | `~0.08–1.10 ms` |
-| **Resource & Prompts** | `adapter.getToolDefinitions()` (cached catalog, `x500` batch) | `422K – 784K batches/sec` | `~1.4–3.1 µs / batch` |
-| **Resource & Prompts** | Real resource YAML handlers (`sqlite://indexes`, `meta`, `tables`, `schema`) | `451 – 2.92K / sec` | `~0.35–2.69 ms` |
-| **Resource & Prompts** | Real prompt handlers (`sqlite_query_builder`, `explain_schema`, `optimization`) | `16.3K – 508.5K / sec` | `~2.1–64.2 µs` |
-| **Transport & Auth** | OAuth scope checks (`hasReadScope`, `hasWriteScope`, `hasAdminScope`, `scopeGrantsToolAccess`) | `4.4M – 9.64M / sec` | `~0.1–0.4 µs` |
-| **Transport & Auth** | Bearer token extraction (`extractBearerToken`) | `3.16M – 9.48M / sec` | `~0.1–0.4 µs` |
-| **Transport & Auth** | `CodeModeSecurityManager.checkRateLimit` (single client / 100-client rotation) | `~874K / sec` | `~1.5–1.6 µs` |
-| **Utilities** | Identifier validation & quoting (`validateIdentifier`, `sanitizeIdentifier`, `quoteIdentifier`, `sanitizeTableName`) | `3.03M – 6.67M / sec` | `~0.2–0.4 µs` |
-| **Utilities** | SQL & WHERE validation (`scanSqlCommentsAndLiterals`, `validateQuery`, `sanitizeWhereClause`) | `68.9K – 3.92M / sec` | `~0.3–14.9 µs` |
-| **Database Operations** | `SchemaManager` cache hit (`x25` batch: `listTables`, `describeTable`, `getAllIndexes`) / cache miss | `94.5K – 173.2K batches/sec` / `13.9K / sec` | `~0.2–0.6 µs / lookup` / `~82 µs` |
-| **Database Operations** | SQLite query execution (Native `:memory:` / disk / WASM `x25` point read / 100-row range) | `1.77K – 7.82K batches/sec` (`44K–195K ops/s`) / `9.72K / sec` | `~5.3–38.4 µs / op` / `~106 µs` |
-| **Schema Parsing** | Simple dual-schema parse (`x50` batch: `DescribeTable`, `ListTables`, `ReadQuery`, `WriteQuery`) | `2.40K – 8.90K batches/sec` (`120K–445K/s`) | `~2.4–9.2 µs / parse` |
-| **Schema Parsing** | Complex domain parse (`x25` batch) / `z.toJSONSchema()` registration conversion | `736 – 4.81K batches/sec` / `2.08K – 6.74K / sec` | `~8.9–55.7 µs / parse` / `~155–517 µs` |
-| **Tool Filtering** | `getAllToolNames()` (`x100` batch) / `parseToolFilter("codemode")` | `56.8K – 345.3K batches/sec` / `88.8K – 484.2K / sec` | `~2.9–47 µs / batch` / `~3.0–21 µs` |
-| **Logger & Sanitization** | Filtered `logger.debug()` (no-op) / `logger.info()` (simple–1KB) | `8.1M – 10.5M / sec` / `15.0K – 99.1K / sec` | `~0.1–0.2 µs` / `~12–79 µs` |
-| **Logger & Sanitization** | `AuditInterceptor.around(read bypass)` / `write log + flush` | `227.9K / sec` / `5.14K / sec` | `~5.2 µs` / `~2.6 ms` |
-| **Code Mode** | `validateCode()` blocked early rejection / cached hit / uncached short / uncached 10KB | `2.53M` / `2.10M–2.67M` / `413K` / `4.64K / sec` | `~0.5–3.0 µs` (`222 µs` 10KB) |
-| **Code Mode** | `isolated-vm` execution (pool trivial / direct trivial / console capture / real & cached guarded `SqliteApi`) | `573` / `315` / `285` / `165–187 / sec` | `~3.3–6.6 ms` |
+| **Handler Dispatch** | Tool lookup (`toolMap.get()` single / full catalog) & `formatHandlerError` | `5.27M – 8.55M / sec` / `1.31M / sec` | `~0.1–0.2 µs` / `~0.9 µs` |
+| **Handler Dispatch** | End-to-end dispatch (`interceptor.around` / `sqlite_read_query` → JSON / `sqlite_list_tables`) | `10.7K – 18.1K / sec` | `~0.08–0.13 ms` |
+| **Resource & Prompts** | `adapter.getToolDefinitions()` (cached catalog, `x500` batch) | `547K batches/sec` | `~2.0 µs / batch` |
+| **Resource & Prompts** | Real resource YAML handlers (`sqlite://indexes`, `meta`, `tables`, `schema`) | `236 – 1.67K / sec` | `~0.68–4.74 ms` |
+| **Resource & Prompts** | Real prompt handlers (`sqlite_query_builder`, `optimization`, `explain_schema` with live DB introspection) | `316 – 1.49K / sec` | `~0.84–3.51 ms` |
+| **Transport & Auth** | OAuth scope checks (`hasReadScope`, `hasWriteScope`, `hasAdminScope`, `scopeGrantsToolAccess`) | `5.60M – 6.76M / sec` | `~0.2–0.3 µs` |
+| **Transport & Auth** | Bearer token extraction (`extractBearerToken`) | `2.26M – 4.93M / sec` | `~0.3–0.6 µs` |
+| **Transport & Auth** | `CodeModeSecurityManager.checkRateLimit` (single client / 100-client rotation) | `753K – 812K / sec` | `~1.6–1.8 µs` |
+| **Utilities** | Identifier validation & quoting (`validateIdentifier`, `sanitizeIdentifier`, `quoteIdentifier`, `sanitizeTableName`) | `2.11M – 3.16M / sec` | `~0.4–0.5 µs` |
+| **Utilities** | SQL & WHERE validation (`scanSqlCommentsAndLiterals`, `validateQuery`, `sanitizeWhereClause`) | `44.3K – 2.31M / sec` | `~0.5–24.8 µs` |
+| **Database Operations** | `SchemaManager` cache hit (`x25` batch: `listTables`, `describeTable`, `getAllIndexes`) / cache miss | `58.2K – 100.0K batches/sec` / `8.12K / sec` | `~0.5–0.8 µs / lookup` / `~144 µs` |
+| **Database Operations** | `ReadWriteLock` uncontended read / `4x concurrent reads + 1x write` | `1.69M / sec` / `232K / sec` | `~0.8 µs` / `~7.2 µs` |
+| **Database Operations** | SQLite query execution (Native `:memory:` / disk / WASM `x25` point read / 100-row range) | `830 – 3.84K batches/sec` / `2.70K / sec` | `~11–65 µs / op` / `~530 µs` |
+| **Schema Parsing** | Simple dual-schema parse (`x50` batch: `DescribeTable`, `ListTables`, `ReadQuery`, `WriteQuery`) | `1.17K – 3.50K batches/sec` (`58K–175K/s`) | `~6.9–19.6 µs / parse` |
+| **Schema Parsing** | Complex domain parse (`x25` batch) / `z.toJSONSchema()` registration conversion | `591 – 2.82K batches/sec` / `999 – 2.21K / sec` | `~15.9–80.1 µs / parse` / `~0.58–1.15 ms` |
+| **Tool Filtering** | `getAllToolNames()` (`x100` batch) / `parseToolFilter("codemode")` | `377K batches/sec` / `716K / sec` | `~3.4 µs / batch` / `~1.8 µs` |
+| **Logger & Sanitization** | Filtered `logger.debug()` (no-op) / `logger.info()` (simple–1KB) | `7.24M / sec` / `11.2K – 65.5K / sec` | `~0.2 µs` / `~21–109 µs` |
+| **Logger & Sanitization** | `AuditInterceptor.around(read bypass)` / `write log + flush` | `100.7K / sec` / `2.39K / sec` | `~14.3 µs` / `~1.22 ms` |
+| **Code Mode** | `validateCode()` blocked early rejection / cached hit / uncached short / uncached 10KB | `289K` / `1.35M–1.47M` / `194K` / `3.35K / sec` | `~1.1–7.4 µs` (`347 µs` 10KB) |
+| **Code Mode** | `isolated-vm` execution (pool trivial / direct trivial / console capture / real & cached guarded `SqliteApi`) | `123` / `169` / `136` / `87–99 / sec` | `~6.2–12.5 ms` |
 
 ---
 
@@ -103,7 +104,7 @@ Performance benchmarks (`pnpm run bench`, running `vitest bench --run --no-file-
 
 All SQL parsers, preprocessors, validators, and dotted target resolvers enforce bounded or linear-time execution on adversarial inputs:
 
-- **Single-Pass SQL & Expression Scanners (`O(N)`):** Comment stripping (`stripSqlComments`), trigger/statement splitting (`risks-sql-parser.ts`), trigger body validation (`hasSingleBalancedTriggerBody`), error-suggestion matching (`findSuggestion` with a `<= 1,024`-char head/tail window + keyword precheck), and index expression determinism scanning (`findTimeDependentUsage` stack evaluator with quoted-identifier tracking and early exit) run in linear time without quadratic rescanning or overlapping `\s*` regex backtracking.
+- **Single-Pass SQL & Expression Scanners (`O(N)`):** Comment stripping (`stripSqlComments`), trigger/statement splitting (`risks-sql-parser.ts`), trigger body validation (`hasSingleBalancedTriggerBody`), unsafe/SpatiaLite function scanners (`findUnsafeFunctionName`, `findMutatingSpatialiteFunction`), angle-tag sanitization (`sanitizeAngleTags`), top-level regex delimiter analysis (`analyzePatternDelimiters`), error-suggestion matching (`findSuggestion` with a `<= 1,024`-char head/tail window + keyword precheck), and index expression determinism scanning (`findTimeDependentUsage` stack evaluator with quoted-identifier tracking and early exit) run in linear time without quadratic rescanning or overlapping `\s*` regex backtracking.
 - **Bounded AST Parser Fallback:** `sqlite-parser` validation and AST parsing (`query-validation.ts`, `sql-ast.ts`) short-circuit cleanly above `2,048` characters rather than exhausting PEG parser time on thousands of tokens.
 - **Diagnostics Tokenization & Alias Caches:** `sqlite_query_plan`, `sqlite_index_audit`, and query cost estimators use sticky `/y` tokenization, a precomputed paren-close map, and 32-entry FIFO caches so per-plan-row lookups stay `O(1)` after one `O(N)` scan.
 - **Single-Query Catalog Prefiltering (`pragma_table_list`):** Dotted `table.column` / `schema.table.column` fallbacks across `core`, `stats`, `text`, `FTS5`, and `vector` helpers load a single `pragma_table_list` catalog snapshot (`namesLower`, `pairsLower`, `schemasLower`) and bound unquoted table-prefix scans to `<= 1,030` raw chars before issuing `PRAGMA table_xinfo` or table validation queries.
