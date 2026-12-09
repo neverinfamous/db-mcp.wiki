@@ -43,7 +43,7 @@
 
 The observability pipeline consists of five key components:
 
-1. **`MetricsRegistry`**: A high-performance in-memory streaming aggregator that tracks tool calls, execution latencies, token consumption, schema cache performance, HTTP errors, and runtime stats. Latency percentiles ($p50$, $p95$, $p99$) are computed using a bounded circular buffer (1,000 samples per tool) to prevent unbounded memory growth. *(Tool metrics record directly across adapter tools, Code Mode inner tools, and server tools even when `--audit-log` or `--audit-reads` is disabled.)*
+1. **`MetricsRegistry`**: A high-performance in-memory streaming aggregator that tracks tool calls, cumulative execution durations, categorized tool errors, execution latencies, token consumption, resource read volumes, schema cache performance, Redis rate-limiting health, HTTP bandwidth/errors, server metadata, and runtime stats. Latency percentiles ($p50$, $p95$, $p99$) and Redis Lua P95 latency are computed using bounded circular buffers (1,000 samples) to prevent unbounded memory growth. *(Tool metrics record directly across adapter tools, Code Mode inner tools, and server tools even when `--audit-log` or `--audit-reads` is disabled.)*
 2. **`SystemDb` Sidecar**: When `--audit-log <path>` (other than `stderr`) is configured, audit rows and metrics snapshots are persisted to a WAL-mode SQLite database (`audit_logs` and `metrics_snapshots` tables, flushed every 5 minutes and on shutdown), and `MetricsRegistry` polls `audit_logs` every 1 second (`syncFromDb`) to aggregate deltas across concurrent/stdio processes. See [Audit Trail](Audit-Trail) for audit details.
 3. **Prometheus `/metrics` Endpoint**: Passing `--metrics-export prometheus` exposes a standard Prometheus text endpoint at `/metrics` in **both** HTTP transport mode (mounted on `--port`, default `3000`) and stdio transport mode (spawns a lightweight Express `/metrics`-only listener on `--port`, default `3105`, bound to `--server-host`, default `127.0.0.1`).
 4. **`sqlite://metrics` MCP Resource**: Registered as a standard MCP resource (`sqlite://metrics`) returning YAML-formatted (`text/yaml`) streaming metric summaries across **all** transport modes.
@@ -95,6 +95,8 @@ All metrics exposed via the Prometheus exposition endpoint:
 |---|---|---|---|
 | `db_mcp_tool_calls_total` | counter | `tool` | Total invocations per tool |
 | `db_mcp_tool_errors_total` | counter | `tool` | Total execution errors per tool |
+| `db_mcp_tool_errors_by_category_total` | counter | `tool`, `category` | Total execution errors per tool grouped by canonical `ErrorCategory` (omitted when zero errors have occurred) |
+| `db_mcp_tool_duration_seconds_total` | counter | `tool` | Cumulative execution duration per tool in seconds (persisted across restarts via `SystemDb`) |
 | `db_mcp_tool_tokens_total` | counter | `tool` | Combined input + output token estimate |
 | `db_mcp_tool_latency_ms_p50` | gauge | `tool` | P50 (median) execution latency in milliseconds |
 | `db_mcp_tool_latency_ms_p95` | gauge | `tool` | P95 execution latency in milliseconds |
@@ -103,16 +105,25 @@ All metrics exposed via the Prometheus exposition endpoint:
 | `gen_ai_usage_completion_tokens_total` | counter | `tool` | Approximate output tokens (OTel semantic convention) |
 | `gen_ai_usage_completion_tokens_per_call` | gauge | `tool` | Average output tokens per call (derived gauge) |
 | `db_mcp_resource_reads_total` | counter | `resource` | Total resource read invocations per resource URI |
+| `db_mcp_resource_read_bytes_total` | counter | `resource` | Total UTF-8 payload bytes served across resource reads per resource URI |
 | `db_mcp_cache_hits_total` | counter | — | Schema cache hit count |
 | `db_mcp_cache_misses_total` | counter | — | Schema cache miss count |
 | `db_mcp_cache_items` | gauge | — | Current number of entries in the schema cache |
 | `db_mcp_cache_evictions_total` | counter | — | Total schema cache evictions (TTL expiry + manual clears) |
-| `db_mcp_http_errors_total` | counter | `status_code` | Total HTTP 4xx and 5xx response count by status code |
+| `db_mcp_redis_rate_limit_exceeded_total` | counter | — | Total Redis-backed rate-limit rejections across HTTP and Code Mode |
+| `db_mcp_redis_fallback_to_memory_total` | counter | — | Total fallbacks from Redis to in-memory rate limiting when Redis is unavailable |
+| `db_mcp_redis_connected` | gauge | — | Redis connection status across active subsystems (`1` = connected, `0` = disconnected) |
+| `db_mcp_redis_lua_eval_latency_p95_ms` | gauge | — | P95 Redis Lua rate-limit script evaluation latency in milliseconds |
+| `db_mcp_http_errors_total` | counter | `status_code` | Total HTTP 4xx and 5xx response count by status code (omitted when zero HTTP errors have occurred) |
+| `db_mcp_http_rx_bytes_total` | counter | — | Cumulative HTTP transport request payload bytes received |
+| `db_mcp_http_tx_bytes_total` | counter | — | Cumulative HTTP transport response payload bytes transmitted |
+| `db_mcp_server_info` | gauge | `version`, `adapter`, `node_version`, `platform` | Static server build and runtime metadata gauge (`1`, with `adapter` set write-once to `native`, `wasm`, or `none`) |
 | `db_mcp_uptime_seconds` | gauge | — | Total server uptime in seconds |
 | `nodejs_heap_size_used_bytes` | gauge | — | V8 heap memory currently used in bytes |
 | `nodejs_heap_size_total_bytes` | gauge | — | Total V8 heap memory allocated in bytes |
 | `nodejs_rss_bytes` | gauge | — | Resident Set Size (RSS) process memory in bytes |
 | `nodejs_active_handles_total` | gauge | — | Number of active Node.js event loop handles |
+| `nodejs_active_requests_total` | gauge | — | Number of active Node.js libuv requests |
 
 ---
 
@@ -143,7 +154,7 @@ Tool Execution
    - `gen_ai_usage_completion_tokens_per_call`: Instantaneous ratio of completion tokens to total tool invocations, helping identify tools returning excessively large payloads.
 3. **Token Estimation Heuristic**:
    - Token calculations use a content-aware byte heuristic (~3 bytes/token for JSON, ~3.5 for SQL, ~4 for plain text) on serialized payloads.
-   - `SystemDb` `metrics_snapshots` persists exact `inputTokens` and `outputTokens` counts alongside combined `tokens` so server restarts preserve `gen_ai_usage_*` counter monotonicity without false resets.
+   - `SystemDb` `metrics_snapshots` persists exact `inputTokens`, `outputTokens`, and `total_duration_ms` totals alongside combined `tokens` so server restarts preserve `gen_ai_usage_*` and `db_mcp_tool_duration_seconds_total` counter monotonicity without false resets.
    - This provides low-overhead, zero-dependency token estimation without incurring the runtime latency of a full BPE/tiktoken tokenizer.
 
 ---
@@ -162,6 +173,7 @@ global:
 
 scrape_configs:
   - job_name: 'db-mcp'
+    honor_labels: true
     metrics_path: '/metrics'
     static_configs:
       - targets: ['db-mcp:3100'] # Or ['host.docker.internal:3130'] when scraping a host stdio listener from Docker
@@ -169,7 +181,7 @@ scrape_configs:
 
 ### Datadog
 
-Enable Datadog OpenMetrics Autodiscovery by applying container labels in your `docker-compose.yml` (and import the 15-widget Datadog dashboard JSON from [`examples/observability/datadog-dashboard.json`](https://github.com/neverinfamous/db-mcp/blob/main/examples/observability/datadog-dashboard.json) via the Datadog UI, API, or `pup`):
+Enable Datadog OpenMetrics Autodiscovery by applying container labels in your `docker-compose.yml` (and import the 21-widget Datadog dashboard JSON from [`examples/observability/datadog-dashboard.json`](https://github.com/neverinfamous/db-mcp/blob/main/examples/observability/datadog-dashboard.json) via the Datadog UI, API, or `pup`):
 
 ```yaml
 services:
@@ -258,8 +270,8 @@ For a complete list of server options, see [Configuration](Configuration).
 When `db-mcp` runs in stdio mode, pass `--metrics-export prometheus` (and optionally `--port <port>`, default `3105`, e.g., `--port 3130`) to spawn a lightweight `/metrics`-only HTTP server (`text/plain; version=0.0.4; charset=utf-8`) protected by `Host` header validation (`ALLOWED_HOSTS`; binding to a non-loopback host such as `0.0.0.0` requires `MCP_ALLOW_UNAUTHENTICATED_METRICS=true`, which also auto-allows loopback, `host.docker.internal`, and RFC1918 private IPv4 literals such as the WSL2 gateway IP when `ALLOWED_HOSTS` is unset). Pair with `--audit-log <path>` (and `--audit-reads` if sharing read-tool history across processes via `audit_logs` `requestId`-deduplicated syncing). MCP clients can also read the `sqlite://metrics` (`text/yaml`) resource directly over stdio without any HTTP listener.
 
 ### How are errors and HTTP rejections tracked?
-- **Tool failures**: Both thrown exceptions and graceful MCP error payloads (`{ success: false }`, `isError: true`, `structuredContent.success === false`, and JSON inside `<database_output>`) increment `db_mcp_tool_errors_total{tool}`.
-- **HTTP errors**: `db_mcp_http_errors_total{status_code}` wraps the full HTTP middleware chain so early `403`/`401`/`429` rejections are counted alongside handler errors (`/metrics` is exempt from rate limiting).
+- **Tool failures**: Both thrown exceptions and graceful MCP error payloads (`{ success: false }`, `isError: true`, `structuredContent.success === false`, and JSON inside `<database_output>`) increment `db_mcp_tool_errors_total{tool}` and `db_mcp_tool_errors_by_category_total{tool,category}` (validated against the 12 canonical `ErrorCategory` values).
+- **HTTP traffic & errors**: `db_mcp_http_rx_bytes_total`, `db_mcp_http_tx_bytes_total`, and `db_mcp_http_errors_total{status_code}` wrap the full Express HTTP middleware chain non-destructively so early `403`/`401`/`429` rejections and streaming SSE responses are counted alongside handler traffic (`/metrics` is exempt from rate limiting).
 
 ### Are token estimates exact?
 Token estimates use a content-aware heuristic (~3 bytes/token for JSON payloads, ~3.5 for SQL, ~4 for plain text). While approximate, this provides consistent, fast relative cost accounting without the memory and CPU overhead of running a full LLM tokenizer per request.
