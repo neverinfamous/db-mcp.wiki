@@ -340,7 +340,7 @@ Schema migration tracking — initialize, record, apply, rollback, and audit mig
 
 ## outputSchema Registry
 
-Every adapter tool (178 Native / 158 WASM) and all 7 server management/audit tools define a Zod `outputSchema` (the 3 built-in server tools — `server_info`, `server_health`, `list_adapters` — omit `outputSchema`). The Vitest invariant test (`tests/adapters/tool-output-schemas.test.ts`) enforces this across all adapter tools in CI.
+Every adapter tool (178 Native / 158 WASM) and all 7 server management/audit tools define a Zod `outputSchema` (the 3 built-in server tools — `server_info`, `server_health`, `list_adapters` — omit `outputSchema`). The Vitest invariant test (`tests/adapters/tool-output-schemas.test.ts`) enforces this across all adapter tools in CI. All 7 direct server/audit tools also enforce `outputSchema` at compile time via MCP SDK `ToolCallback<Input, Output>`, and adapter tools can opt into compile-time checking via `defineTool()` (`src/adapters/registration/define-tool.ts`, piloted on the `monitoring` group).
 
 Adapter output schemas are centralized in `src/adapters/sqlite/schemas/` with named exports, and server/audit output schemas live in `src/server/schemas/audit-admin.ts`. **No inline `z.object()` definitions** exist in handler files.
 
