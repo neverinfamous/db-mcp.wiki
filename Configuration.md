@@ -72,7 +72,7 @@ The db-mcp server can be started with various options. CLI flags override corres
 
 ### Global Options & Subcommands
 
-Global flags apply across commands: `--debug`, `--verbose`, `-q, --quiet`, `--log-level <level>`, `--json`, and `--version`.
+Global flags apply across commands: `--debug`, `--verbose`, `-q, --quiet`, `--log-level <level>`, `--json`, and `-V, --version`.
 
 Available subcommands (with `start` as the default command):
 
@@ -90,7 +90,7 @@ Available subcommands (with `start` as the default command):
 
 When `--config` / `-c <path>` is omitted, `db-mcp` auto-discovers configuration in the current working directory in this order (first match wins): `package.json` (under `"db-mcp"`), `.db-mcprc.json`, `.db-mcprc.yaml`, `.db-mcprc.yml`, `db-mcp.config.json`, `db-mcp.config.yaml`, `db-mcp.config.yml`. Only `.json`, `.yaml`, and `.yml` files are accepted, and symbolic links are rejected.
 
-Top-level schema keys: `transport`, `port`, `host`, `databases` (max 1 entry), `oauth`, `authToken`, `toolFilter`, `statelessHttp`, `enableHSTS`, `audit`, `noAuthEnforcement`, `metricsExport`, and `allowedIoRoots`. See [`db-mcp.config.example.yaml`](https://github.com/neverinfamous/db-mcp/blob/main/db-mcp.config.example.yaml) for a complete example.
+Top-level schema keys: `$schema`, `name`, `version`, `transport`, `port`, `host`, `databases` (max 1 entry), `oauth`, `authToken`, `toolFilter`, `statelessHttp`, `enableHSTS`, `audit`, `noAuthEnforcement`, `metricsExport`, and `allowedIoRoots`. See [`db-mcp.config.example.yaml`](https://github.com/neverinfamous/db-mcp/blob/main/db-mcp.config.example.yaml) for a complete example.
 
 ---
 
@@ -108,7 +108,7 @@ Top-level schema keys: `transport`, `port`, `host`, `databases` (max 1 entry), `
 | `OAUTH_AUDIENCE` | — | Expected token audience (CLI: `--oauth-audience`) |
 | `OAUTH_JWKS_URI` | — | JWKS URI, auto-discovered if omitted (CLI: `--oauth-jwks-uri`) |
 | `OAUTH_CLOCK_TOLERANCE` | `30` | Clock tolerance in seconds (CLI: `--oauth-clock-tolerance`) |
-| `MCP_AUTH_TOKEN` | — | Static bearer token for HTTP `/mcp` & `/metrics` auth (min 32 chars recommended; keeps `/health` public) |
+| `MCP_AUTH_TOKEN` | — | Static bearer token for HTTP `/mcp` & `/metrics` auth (min 32 chars recommended; keeps `GET`/`HEAD` `/health` & `/` public) |
 | `ALLOW_HTTP_JWKS` | `false` | Allow plain HTTP for non-loopback OAuth JWKS URIs (testing only) |
 | `ALLOW_HTTP_DISCOVERY` | `false` | Allow plain HTTP for non-loopback OAuth issuer discovery (testing only) |
 | `MCP_ENABLE_HSTS` | `false` | Enable HSTS header |

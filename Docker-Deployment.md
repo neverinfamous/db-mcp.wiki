@@ -94,7 +94,7 @@ When you push a `v*` tag and all gates pass, the pipeline creates:
 
 ### PR Checks
 
-- ✅ **Pull requests** → Runs `lint-and-test`, `codeql`, `secrets-scanning`, `e2e`, `security-update`, and `dockerfile-patch-drift` (path-filtered to `Dockerfile`, `package.json`, `pnpm-lock.yaml`) individually
+- ✅ **Pull requests** → Runs `lint-and-test`, `codeql`, `secrets-scanning`, `e2e`, plus `security-update` and `dockerfile-patch-drift` (both path-filtered to `Dockerfile`, `package.json`, `pnpm-lock.yaml`) individually
 
 ### Release Workflow
 

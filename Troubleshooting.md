@@ -55,7 +55,7 @@ Common issues and solutions for db-mcp.
 | `+group` enabled only that group instead of adding to all tools | Leading `+` enters whitelist mode (starts from empty set) | Start with a base preset: `--tool-filter starter,+stats` (or `full` for everything) |
 
 > [!TIP]
-> Use `server_info` to see exactly which tools are active in your current configuration.
+> Use `server_info` to inspect your active tool groups and filter expression (`toolFilter.enabledGroups` and `toolFilter.raw`).
 
 ---
 
