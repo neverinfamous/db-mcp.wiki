@@ -73,7 +73,7 @@ The `db-mcp` server offers two distinct paradigms for database interaction: issu
 
 ## 5. Framework & Hot-Path Benchmarks
 
-Performance benchmarks (`pnpm run bench`, running `vitest bench --run --no-file-parallelism` sequentially across 9 suites / 40 benchmark groups) continuously validate that framework plumbing, security checks, and schema validation add negligible overhead relative to SQLite I/O (ranges reflect typical idle-to-moderate host CPU load). Key architectural optimizations include `SandboxPool` multi-slot prewarming, `analyzePatternDelimiters` top-level alternation precompiler + `WeakMap`-cached `combinedTokenRe` Code Mode pre-screening, `findUnsafeFunctionName` / `findMutatingSpatialiteFunction` linear `ReadonlySet` SQL scanners, `sanitizeAngleTags` linear `<` scanner, `WeakSet` root-validation schema guards (`verifiedCodeModeBindParams`, `VectorBatchStoreValidationSchema`), two-phase vector similarity scanning with zero-copy `Float32Array` BLOB decoding, and `runAsyncChunkLoop` microtask trampolines for chunked async operations:
+Performance benchmarks (`pnpm run bench`, running `vitest bench --run --no-file-parallelism` sequentially across 9 suites / 40 benchmark groups) continuously validate that framework plumbing, security checks, and schema validation add negligible overhead relative to SQLite I/O (ranges reflect typical idle-to-moderate host CPU load). Key architectural optimizations include async `SandboxPool` multi-slot prewarming, reference-memoized `sqlite://schema|tables|indexes` YAML responses, `analyzePatternDelimiters` top-level alternation precompiler + `WeakMap`-cached `combinedTokenRe` Code Mode pre-screening, `findUnsafeFunctionName` / `findMutatingSpatialiteFunction` linear `ReadonlySet` SQL scanners, `sanitizeAngleTags` linear `<` scanner, `WeakSet` root-validation schema guards (`verifiedCodeModeBindParams`, `VectorBatchStoreValidationSchema`), two-phase vector similarity scanning with zero-copy `Float32Array` BLOB decoding, and `runAsyncChunkLoop` microtask trampolines for chunked async operations:
 
 | Suite | Representative Operation | Throughput (hz) | Mean Latency |
 | :--- | :--- | :---: | :---: |
@@ -95,8 +95,8 @@ Performance benchmarks (`pnpm run bench`, running `vitest bench --run --no-file-
 | **Tool Filtering** | `getAllToolNames()` (`x100` batch) / `parseToolFilter("codemode")` | `377K batches/sec` / `716K / sec` | `~3.4 µs / batch` / `~1.8 µs` |
 | **Logger & Sanitization** | Filtered `logger.debug()` (no-op) / `logger.info()` (simple–1KB) | `5.09M / sec` / `49.8K – 149.4K / sec` | `~0.3 µs` / `~8–29 µs` |
 | **Logger & Sanitization** | `AuditInterceptor.around(read bypass)` / `write log + flush` | `112.2K / sec` / `13.2K / sec` | `~14.1 µs` / `~99 µs` |
-| **Code Mode** | `validateCode()` blocked early rejection / cached hit / uncached short / uncached 10KB | `289K` / `1.35M–1.47M` / `194K` / `3.35K / sec` | `~1.1–7.4 µs` (`347 µs` 10KB) |
-| **Code Mode** | `isolated-vm` execution (pool trivial / direct trivial / console capture / real & cached guarded `SqliteApi`) | `123` / `169` / `136` / `87–99 / sec` | `~6.2–12.5 ms` |
+| **Code Mode** | `validateCode()` blocked early rejection / cached hit / uncached short / realistic uncached 10KB | `299K` / `820K–1.72M` / `381K` / `453 / sec` | `~0.8–4.3 µs` (`2.42 ms` 10KB) |
+| **Code Mode** | `isolated-vm` execution (pool trivial / direct trivial / console capture / real & cached guarded `SqliteApi`) | `471` / `205` / `162` / `125–136 / sec` | `~4.4–8.7 ms` |
 
 ---
 
