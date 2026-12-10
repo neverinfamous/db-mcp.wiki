@@ -23,7 +23,7 @@ export METADATA_CACHE_TTL_MS=3600000
 
 ### Native (`better-sqlite3`)
 **When to use:** Production workloads, large databases on disk, high concurrency.
-- **Speed:** Compiles down to native C/C++ bindings. Consistently 5-10x faster than WASM for complex joins and aggregations.
+- **Speed:** Compiles down to native C/C++ bindings. Consistently 5-10x faster than WASM for complex joins and aggregations. File-backed connections auto-enable `journal_mode = WAL` paired with `synchronous = NORMAL` for high write throughput without per-commit `fsync` stalls.
 - **Features:** Supports `SQLCipher` for encryption at rest, WAL mode, and native extension loading (e.g., `mod_spatialite`).
 - **Memory:** Zero-copy string extraction from SQLite directly into V8 memory.
 
@@ -80,7 +80,7 @@ Performance benchmarks (`pnpm run bench`, running `vitest bench --run --no-file-
 | **Handler Dispatch** | Tool lookup (`toolMap.get()` single / full catalog) & `formatHandlerError` | `5.27M – 8.55M / sec` / `1.31M / sec` | `~0.1–0.2 µs` / `~0.9 µs` |
 | **Handler Dispatch** | End-to-end dispatch (`interceptor.around` / `sqlite_read_query` → JSON / `sqlite_list_tables`) | `10.7K – 18.1K / sec` | `~0.08–0.13 ms` |
 | **Resource & Prompts** | `adapter.getToolDefinitions()` (cached catalog, `x500` batch) | `547K batches/sec` | `~2.0 µs / batch` |
-| **Resource & Prompts** | Real resource YAML handlers (`sqlite://indexes`, `meta`, `tables`, `schema`) | `236 – 1.67K / sec` | `~0.68–4.74 ms` |
+| **Resource & Prompts** | Real resource YAML handlers (`sqlite://indexes`, `meta`, `tables`, `schema` cached / cold) | `1.42K / sec` (`meta`) · `247K – 456K / sec` (cached YAML) · `218 / sec` (cold) | `~2.7–5.5 µs` (cached) / `~5.65 ms` (cold) |
 | **Resource & Prompts** | Real prompt handlers (`sqlite_query_builder`, `optimization`, `explain_schema` with live DB introspection) | `316 – 1.49K / sec` | `~0.84–3.51 ms` |
 | **Transport & Auth** | OAuth scope checks (`hasReadScope`, `hasWriteScope`, `hasAdminScope`, `scopeGrantsToolAccess`) | `5.60M – 6.76M / sec` | `~0.2–0.3 µs` |
 | **Transport & Auth** | Bearer token extraction (`extractBearerToken`) | `2.26M – 4.93M / sec` | `~0.3–0.6 µs` |
@@ -93,8 +93,8 @@ Performance benchmarks (`pnpm run bench`, running `vitest bench --run --no-file-
 | **Schema Parsing** | Simple dual-schema parse (`x50` batch: `DescribeTable`, `ListTables`, `ReadQuery`, `WriteQuery`) | `1.17K – 3.50K batches/sec` (`58K–175K/s`) | `~6.9–19.6 µs / parse` |
 | **Schema Parsing** | Complex domain parse (`x25` batch) / `z.toJSONSchema()` registration conversion | `591 – 2.82K batches/sec` / `999 – 2.21K / sec` | `~15.9–80.1 µs / parse` / `~0.58–1.15 ms` |
 | **Tool Filtering** | `getAllToolNames()` (`x100` batch) / `parseToolFilter("codemode")` | `377K batches/sec` / `716K / sec` | `~3.4 µs / batch` / `~1.8 µs` |
-| **Logger & Sanitization** | Filtered `logger.debug()` (no-op) / `logger.info()` (simple–1KB) | `7.24M / sec` / `11.2K – 65.5K / sec` | `~0.2 µs` / `~21–109 µs` |
-| **Logger & Sanitization** | `AuditInterceptor.around(read bypass)` / `write log + flush` | `100.7K / sec` / `2.39K / sec` | `~14.3 µs` / `~1.22 ms` |
+| **Logger & Sanitization** | Filtered `logger.debug()` (no-op) / `logger.info()` (simple–1KB) | `5.09M / sec` / `49.8K – 149.4K / sec` | `~0.3 µs` / `~8–29 µs` |
+| **Logger & Sanitization** | `AuditInterceptor.around(read bypass)` / `write log + flush` | `112.2K / sec` / `13.2K / sec` | `~14.1 µs` / `~99 µs` |
 | **Code Mode** | `validateCode()` blocked early rejection / cached hit / uncached short / uncached 10KB | `289K` / `1.35M–1.47M` / `194K` / `3.35K / sec` | `~1.1–7.4 µs` (`347 µs` 10KB) |
 | **Code Mode** | `isolated-vm` execution (pool trivial / direct trivial / console capture / real & cached guarded `SqliteApi`) | `123` / `169` / `136` / `87–99 / sec` | `~6.2–12.5 ms` |
 
